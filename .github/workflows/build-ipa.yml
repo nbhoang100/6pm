@@ -17,7 +17,7 @@ jobs:
     permissions:
       contents: write
     runs-on: macos-26-intel
-    timeout-minutes: 120
+    timeout-minutes: 180
 
     env:
       APP_VARIANT: e2e-test
@@ -139,9 +139,11 @@ jobs:
             -workspace "$WORKSPACE" \
             -scheme "$SCHEME" \
             -configuration Release \
+            -jobs 2 \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             -derivedDataPath "$RUNNER_TEMP/build" \
+            COMPILER_INDEX_STORE_ENABLE=NO \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
@@ -278,6 +280,7 @@ jobs:
             "$IPA" \
             spendmate-source.json \
             spendmate-icon.png \
+            "$RUNNER_TEMP/build.log" \
             --target "$GITHUB_SHA" \
             --title "SpendMate ${APP_VERSION}" \
             --notes-file release-notes.md \

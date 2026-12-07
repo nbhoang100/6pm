@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.repository == 'nbhoang100/6pm' && github.ref == 'refs/heads/spendmate-v2.3.0'
+    if: github.repository == 'nbhoang100/6pm' && github.ref == 'refs/heads/spendmate-v3.0.0'
     permissions:
       contents: write
     runs-on: macos-26-intel

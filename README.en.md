@@ -1,0 +1,85 @@
+<div align="center">
+
+<img src="apps/mobile/assets/icon/icon.png" width="128" alt="SpendMate" />
+
+# SpendMate
+
+**Your money. Your rhythm. Your way.**
+
+Personal Finance Companion for iPhone
+
+![Version](https://img.shields.io/badge/Version-3.0.0-005548)
+![Platform](https://img.shields.io/badge/Platform-iOS-black)
+![License](https://img.shields.io/badge/License-Apache%202.0-orange)
+
+[Tiếng Việt](README.md) · English
+
+[Download IPA](https://github.com/nbhoang100/SpendMate/releases/latest) · [SideStore Source](https://github.com/nbhoang100/SpendMate/releases/latest/download/spendmate-source.json)
+
+</div>
+
+## About
+
+SpendMate is a customized personal finance companion for iPhone, based on the open-source 6pm project.
+
+## Features
+
+- Monthly transaction calendar.
+- Income and expense diary.
+- Search and transaction filters.
+- Weekly, monthly and yearly reports.
+- Budget planning and savings pots.
+- Recurring bills and payment reminders.
+- Wallet selection.
+- Numeric keypad and voice input.
+- Up to three photos when recording a transaction.
+- VietQR scanning.
+- AI financial companion.
+- Debt tracking.
+- Data backup and restoration.
+- In-app version checking.
+- Eleven visual themes and ten languages.
+
+## Version 3.0.0
+
+Redesigned screens, batched calendar queries, cached image thumbnails, reduced off-screen animation work and improved navigation.
+
+Actual performance depends on device and usage.
+
+## Installation
+
+Requires iOS 17 or later and a compatible sideloading tool.
+
+Download the IPA from [GitHub Releases](https://github.com/nbhoang100/SpendMate/releases).
+
+SideStore source:
+
+    https://github.com/nbhoang100/SpendMate/releases/latest/download/spendmate-source.json
+
+Release assets become available after successful publication.
+
+Back up your data before updating.
+
+## Development
+
+Requires Node.js 24, pnpm 12 and compatible Xcode tools.
+
+    pnpm install
+    pnpm -r --if-present run typecheck
+    pnpm -r --if-present run test
+
+Built with Expo, React Native, TypeScript, Swift, SQLite, Reanimated and Skia.
+
+[GitHub Actions](https://github.com/nbhoang100/SpendMate/actions/workflows/build-ipa.yml).
+
+Release branch: spendmate-v3.0.0.
+
+## Credits and license
+
+Based on [6pm](https://github.com/at6pm/6pm) by [Odd Eggs Studio](https://oddeggs.studio).
+
+SpendMate is an independent customized fork, not an official 6pm release.
+
+Original copyright and attribution notices are retained.
+
+[Apache License 2.0](LICENSE).

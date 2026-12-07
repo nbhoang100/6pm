@@ -1,111 +1,154 @@
 <div align="center">
 
-<img src="apps/mobile/assets/icon/icon.png" width="128" height="128" alt="The 6pm app icon: a smiling sun setting into a calm sea" />
+<img src="apps/mobile/assets/icon/icon.png" width="128" alt="SpendMate" />
 
-# 6pm
+# SpendMate
 
-**Close your day at six. Wake up to one number.**
+**Quản lý tài chính. Theo cách của bạn.**
 
-A daily money ritual for iPhone and Android. 6pm catches what you spend all day, you swipe once at
-six to close the day, and tomorrow morning you get one number: what's safe to spend today.
+Personal Finance Companion for iPhone
 
-[at6pm.app](https://at6pm.app) · [Tiếng Việt](https://at6pm.app/vi) · [hello@at6pm.app](mailto:hello@at6pm.app)
+![Version](https://img.shields.io/badge/Version-3.0.0-005548)
+![Platform](https://img.shields.io/badge/Platform-iOS-black)
+![iOS](https://img.shields.io/badge/iOS-17%2B-blue)
+![License](https://img.shields.io/badge/License-Apache%202.0-orange)
+![Themes](https://img.shields.io/badge/Themes-11-purple)
+![Languages](https://img.shields.io/badge/Languages-10-green)
 
-[App Store](https://apps.apple.com/app/id6504689878) · [Google Play](https://play.google.com/store/apps/details?id=app.at6pm)
+[Tiếng Việt](#giới-thiệu) · [English](README.en.md)
+
+[Download IPA](https://github.com/nbhoang100/SpendMate/releases/latest) · [SideStore Source](https://github.com/nbhoang100/SpendMate/releases/latest/download/spendmate-source.json) · [Build Status](https://github.com/nbhoang100/SpendMate/actions)
 
 </div>
 
-<p align="center">
-  <img src="apps/mobile/store/screenshots/en-US/01.png" width="24%" alt="Know what's safe to spend today" />
-  <img src="apps/mobile/store/screenshots/en-US/02.png" width="24%" alt="Close your day in one swipe" />
-  <img src="apps/mobile/store/screenshots/en-US/03.png" width="24%" alt="Six ways to log, one inbox" />
-  <img src="apps/mobile/store/screenshots/en-US/07.png" width="24%" alt="Eleven looks, from Sơn Mài to Neon Alley" />
-</p>
+---
 
-## The idea
+## Giới thiệu
 
-Most budget apps want an hour a week. 6pm wants one minute a day.
+SpendMate là ứng dụng quản lý tài chính cá nhân dành cho iPhone, được phát triển dựa trên dự án mã nguồn mở 6pm.
 
-- **One number.** Safe to spend today, worked out from your pay, your bills and what you've spent.
-  Future you is paid first; everything else is split across the days to payday.
-- **Caught all day.** Apple Pay taps, receipt photos, forwarded bank emails, VietQR scans, your voice
-  and a quick keypad all land in one inbox.
-- **The close.** At six, swipe through the day in about a minute: keep, edit or not mine. Done.
-- **Ask before you spend.** "Can I afford dinner on Saturday?" is answered from your own numbers.
-- **Plan and Diary.** Bills and pots fill each pay cycle; every closed day becomes a page.
+## SpendMate 3.0.0 — Big Update
 
-## Looks and companions
-
-Eleven looks, each with its own type, palette, material and motion, follow your real clock from dawn
-to midnight: Basic and Golden Hour for everyone, six classic looks and three living scenes that move
-with the hour. Six companions (the Sunset, Midnight Sun, Nhang, Bánh Bao, Giọt and Hạc Giấy) keep you
-company in seven moods, and your Home Screen icon can follow the one you pick. Serious mode takes the
-jokes, the colour and the companion away.
-
-## Private by design
-
-- 6pm never asks for a bank login and never moves money. It only counts.
-- Your records live on your iPhone. Backup is end-to-end encrypted; the key stays in your iCloud
-  Keychain.
-- Ask can run on the iPhone itself, offline.
-- The close, capture and privacy are free forever.
-
-## Inside this repo
-
-A pnpm monorepo, TypeScript throughout.
-
-| Path | What it is |
+| Tính năng | Mô tả |
 | --- | --- |
-| `apps/mobile` | The iPhone app: Expo and React Native, Reanimated and Skia for motion, SwiftUI widgets, Live Activities and a share extension in `targets/` |
-| `apps/api` | The API at `/api`: Hono on Cloudflare Workers with D1 and R2 |
-| `apps/web` | The website at [at6pm.app](https://at6pm.app): Astro on Cloudflare Workers |
-| `packages/domain` | Money, the pay cycle, the daily number, close time and the parsers (VietQR, amounts, receipts) |
-| `packages/theme` | The looks, time-of-day palettes, colour tokens and motion curves |
-| `packages/i18n` | English and Vietnamese catalogues |
-| `design/prototype` | The interactive design the app is built to, screen for screen |
-| `docs` | Product decisions, tech decisions and the design system |
+| Trang chủ | Lịch giao dịch theo tháng và thao tác nhanh |
+| Nhật ký | Lịch sử thu chi, tìm kiếm và bộ lọc |
+| Báo cáo | Thống kê theo tuần, tháng và năm |
+| Ngân sách | Lập kế hoạch tài chính và quản lý hũ tiền |
+| Chi phí cố định | Quản lý hóa đơn và nhắc thanh toán |
+| Ví tiền | Lựa chọn nguồn tiền khi ghi giao dịch |
+| Nhập giao dịch | Bàn phím số, giọng nói và ảnh hóa đơn |
+| Ảnh giao dịch | Đính kèm tối đa 3 ảnh khi nhập |
+| VietQR | Quét mã QR thanh toán |
+| AI Companion | Trợ lý tài chính |
+| Khoản nợ | Theo dõi khoản vay và cho vay |
+| Sao lưu | Sao lưu và khôi phục dữ liệu |
+| Cập nhật | Kiểm tra phiên bản mới trong ứng dụng |
 
-## Running it
+## Giao diện
 
-You need Node 24, pnpm 12 and, for the app, Xcode with an iOS simulator.
+11 phong cách giao diện:
 
-```sh
-pnpm install
-pnpm test          # unit tests for every package
-pnpm typecheck
-```
+Basic · Golden Hour · Sơn Mài · Glaze · Riso · Monsoon · Café · Neon Alley · Expo · Paper · Lantern.
 
-The app (a development build, on the simulator):
+Giao diện thích ứng theo thời gian trong ngày, kết hợp hiệu ứng chuyển động và các nhân vật đồng hành.
 
-```sh
-cd apps/mobile
-npx expo prebuild -p ios --clean
-npx expo run:ios --no-bundler --device "iPhone 18 Pro"
-EXPO_LOCAL_RUNTIME=1 npx expo start --dev-client
-```
+## Ngôn ngữ
 
-The API and the website:
+Tiếng Việt · English · 日本語 · 한국어 · 简体中文 · ไทย · Bahasa Indonesia · Español · Français · Deutsch.
 
-```sh
-pnpm --filter @6pm/api dev
-pnpm --filter @6pm/web dev
-```
+## Hiệu năng
 
-Server secrets are listed by name in `.env.example`.
+- Truy vấn dữ liệu lịch theo nhóm.
+- Bộ nhớ đệm ảnh thumbnail.
+- Giảm xử lý ảnh kích thước lớn khi hiển thị.
+- Hạn chế hiệu ứng ở màn hình không hoạt động.
+- Cải thiện chuyển tab, cuộn và nhập giao dịch.
 
-## Contributing
+Mức cải thiện thực tế phụ thuộc thiết bị và dữ liệu.
 
-Read [CLAUDE.md](CLAUDE.md) first: it is the working contract for anyone, human or agent, changing
-this code. [docs/product-decisions.md](docs/product-decisions.md) says what 6pm does,
-[docs/tech-decisions.md](docs/tech-decisions.md) how, and
-[docs/design-system.md](docs/design-system.md) how it looks.
+## Cài đặt
 
-Questions, ideas or a bug to report: [hello@at6pm.app](mailto:hello@at6pm.app).
+Yêu cầu iPhone chạy iOS 17 trở lên.
 
-## License
+1. Truy cập [GitHub Releases](https://github.com/nbhoang100/SpendMate/releases).
+2. Tải file IPA.
+3. Cài đặt bằng SideStore.
 
-6pm is open source under the [Apache License 2.0](LICENSE).
+### SideStore Source
+
+    https://github.com/nbhoang100/SpendMate/releases/latest/download/spendmate-source.json
+
+### Cập nhật ứng dụng
+
+Kiểm tra phiên bản mới trong Cài đặt.
+
+Nên sao lưu dữ liệu trước khi nâng cấp.
+
+IPA và nguồn cập nhật sẽ khả dụng sau khi build và phát hành thành công.
+
+## Quyền riêng tư
+
+- Không yêu cầu mật khẩu ngân hàng.
+- Không trực tiếp chuyển tiền.
+- Lưu trữ dữ liệu tài chính trên thiết bị.
+- Hỗ trợ sao lưu và khôi phục.
+- AI trên thiết bị tương thích.
+
+## Công nghệ
+
+| Thành phần | Công nghệ |
+| --- | --- |
+| Mobile | Expo, React Native |
+| Ngôn ngữ | TypeScript, Swift |
+| Animation | Reanimated, Skia |
+| Database | SQLite |
+| Native | SwiftUI, WidgetKit |
+| API | Hono, Cloudflare Workers |
+| Web | Astro |
+| CI/CD | GitHub Actions |
+
+## Cấu trúc dự án
+
+| Thư mục | Nội dung |
+| --- | --- |
+| apps/mobile | Ứng dụng di động |
+| apps/api | Backend API |
+| apps/web | Website dự án gốc |
+| packages/domain | Logic tài chính |
+| packages/theme | Giao diện |
+| packages/i18n | Đa ngôn ngữ |
+| design/prototype | Thiết kế nguyên mẫu |
+| docs | Tài liệu kỹ thuật |
+
+## Phát triển
+
+Yêu cầu Node.js 24, pnpm 12 và Xcode tương thích.
+
+    pnpm install
+    pnpm -r --if-present run typecheck
+    pnpm -r --if-present run test
+
+Build IPA bằng [GitHub Actions](https://github.com/nbhoang100/SpendMate/actions/workflows/build-ipa.yml).
+
+Nhánh phát triển: spendmate-v3.0.0.
+
+## Nguồn gốc và giấy phép
+
+SpendMate là bản phát triển tùy chỉnh dựa trên [6pm](https://github.com/at6pm/6pm) của [Odd Eggs Studio](https://oddeggs.studio).
+
+Không phải bản phát hành chính thức của 6pm.
+
+Giữ nguyên ghi công tác giả và thông báo bản quyền gốc.
+
+[Apache License 2.0](LICENSE).
 
 ---
 
-<p align="center">Made in Saigon by <a href="https://oddeggs.studio">Odd Eggs Studio</a>.</p>
+<div align="center">
+
+**SpendMate**
+
+Your money. Your rhythm. Your way.
+
+</div>

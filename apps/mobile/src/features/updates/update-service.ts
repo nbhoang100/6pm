@@ -1,5 +1,5 @@
 export const RELEASE_PAGE =
-  'https://github.com/nbhoang100/6pm/releases/latest';
+  'https://github.com/nbhoang100/SpendMate/releases/latest';
 
 export const SOURCE_URL =
   `${RELEASE_PAGE}/download/spendmate-source.json`;
@@ -62,7 +62,7 @@ export function parseRelease(data: unknown): AppRelease {
     typeof release.localizedDescription !== 'string' ||
     typeof release.downloadURL !== 'string' ||
     release.downloadURL !==
-      `https://github.com/nbhoang100/6pm/releases/download/spendmate-v${release.version}/SpendMate-${release.version}.ipa` ||
+      `https://github.com/nbhoang100/SpendMate/releases/download/spendmate-v${release.version}/SpendMate-${release.version}.ipa` ||
     !Number.isSafeInteger(release.size) ||
     release.size <= 0
   ) {

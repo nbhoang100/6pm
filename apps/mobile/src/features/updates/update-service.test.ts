@@ -37,7 +37,7 @@ describe('SpendMate release source', () => {
     version: '3.1.0',
     localizedDescription: 'Improvements',
     downloadURL:
-      'https://github.com/nbhoang100/6pm/releases/download/spendmate-v3.1.0/SpendMate-3.1.0.ipa',
+      'https://github.com/nbhoang100/SpendMate/releases/download/spendmate-v3.1.0/SpendMate-3.1.0.ipa',
     size: 68000000,
   };
 

@@ -11,9 +11,13 @@ import {
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { paletteFor, type LookConfig, type LookId } from '@6pm/theme';
+import type { LookConfig, LookId } from '@6pm/theme';
 
-import { PAID_LOOKS } from './products';
+const MAX_BANDS = [
+  ['#30213F', '#21192F', '#15121B'],
+  ['#20403A', '#192C2A', '#15121B'],
+  ['#26364D', '#202638', '#15121B'],
+] as const;
 
 /** CSS `saturate(s)` as a colour matrix. */
 function saturate(s: number): number[] {
@@ -44,15 +48,12 @@ function saturate(s: number): number[] {
   ];
 }
 
-/** The nine paid looks' skies at this hour, top to bottom, each look's own settings applied. */
+/** Fixed Max brand colours, independent of the selected theme. */
 export function paidSkies(
   hour: number,
   configs: Readonly<Partial<Record<LookId, Partial<LookConfig>>>>,
 ): readonly (readonly [string, string, string])[] {
-  return PAID_LOOKS.map((look) => {
-    const { st } = paletteFor({ look, hour, serious: false, config: configs[look] ?? {} });
-    return [st[0], st[1], st[2]] as const;
-  });
+  return MAX_BANDS;
 }
 
 /**
@@ -96,10 +97,10 @@ export function MaxGlow({
           >
             {skies.map(([top, middle, bottom], i) => {
               // Bands are 11.2% wide and spread so the first sits at the left edge, the last at the right.
-              const band = size.w * 0.112;
+              const band = size.w / skies.length;
               const x = (i / (skies.length - 1)) * (size.w - band);
               return (
-                <Rect key={PAID_LOOKS[i]} x={x} y={0} width={band} height={size.h}>
+                <Rect key={i} x={x} y={0} width={band} height={size.h}>
                   <LinearGradient
                     start={vec(0, 0)}
                     end={vec(0, size.h)}

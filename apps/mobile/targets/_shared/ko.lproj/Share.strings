@@ -13,12 +13,12 @@
 "inDong" = "약 {amount}";
 "looking" = "더 자세히 읽는 중…";
 "nameHint" = "누구에게 냈나요";
-"noRate" = "아직 환율이 없어요. 환율이 들어오면 6pm이 그날 환율로 계산해요.";
+"noRate" = "아직 환율이 없어요. 환율이 들어오면 SpendMate이 그날 환율로 계산해요.";
 "readFromBank" = "{bank} 영수증을 이 iPhone에서 읽었어요";
 "readHere" = "영수증을 이 iPhone에서 읽었어요";
 "skip" = "건너뛰기";
 "step" = "{total}개 중 {n}";
-"title" = "6pm에 추가";
+"title" = "SpendMate에 추가";
 "to" = "받는 곳";
 "unknownCurrency" = "통화를 알 수 없어요. 금액을 동 단위로 입력해 주세요.";
 "unknownCurrencyIn" = "통화를 알 수 없어요. 금액을 {currency} 단위로 입력해 주세요.";

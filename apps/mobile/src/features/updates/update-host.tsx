@@ -1,4 +1,5 @@
 import * as Application from 'expo-application';
+import Constants from 'expo-constants';
 import { usePathname } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
 import {
@@ -19,11 +20,18 @@ import { body } from '../../ui/type/fonts';
 import { SettingRow } from '../settings/setting-rows';
 import {
   fetchRelease, isNewerVersion, RELEASE_PAGE,
+  resolveInstalledVersion, shouldCheckForUpdate,
   type AppRelease,
 } from './update-service';
 
-const CHECK_KEY = 'spendmate.update.lastCheck';
-const CHECK_INTERVAL = 24 * 60 * 60 * 1000;
+const CHECK_KEY = 'spendmate.update.lastSuccessfulCheck.v2';
+
+export function installedVersion(): string {
+  return resolveInstalledVersion(
+    Constants.expoConfig?.version,
+    Application.nativeApplicationVersion,
+  );
+}
 
 const UpdateContext = createContext<{
   check: () => void;
@@ -47,7 +55,7 @@ export function UpdateHost({
     mounted.current = true;
     return () => { mounted.current = false; };
   }, []);
-  const current = Application.nativeApplicationVersion ?? '';
+  const current = installedVersion();
 
   const [release, setRelease] = useState<AppRelease | null>(null);
   const [checking, setChecking] = useState(false);
@@ -55,7 +63,12 @@ export function UpdateHost({
   const lastCheck = useRef(0);
 
   const check = useCallback(async (manual: boolean) => {
-    if (Platform.OS !== 'ios' || !current || busy.current) return;
+    if (Platform.OS !== 'ios' || busy.current) return;
+
+    if (!current) {
+      if (manual) toast(t('update.failed'));
+      return;
+    }
 
     if (!manual && pathRef.current !== '/') return;
 
@@ -67,16 +80,8 @@ export function UpdateHost({
           .catch(() => null);
         const stored = Number(saved ?? 0);
         const last = Math.max(lastCheck.current, stored || 0);
-        const elapsed = Date.now() - last;
-
-        if (elapsed >= 0 && elapsed < CHECK_INTERVAL) return;
+        if (!shouldCheckForUpdate(Date.now(), last)) return;
       }
-
-      lastCheck.current = Date.now();
-
-      await SecureStore.setItemAsync(
-        CHECK_KEY, String(lastCheck.current),
-      ).catch(() => undefined);
 
       if (!mounted.current) return;
       setChecking(true);
@@ -85,6 +90,11 @@ export function UpdateHost({
 
       if (!mounted.current || AppState.currentState !== 'active') return;
       if (!manual && pathRef.current !== '/') return;
+
+      lastCheck.current = Date.now();
+      void SecureStore.setItemAsync(
+        CHECK_KEY, String(lastCheck.current),
+      ).catch(() => undefined);
 
       if (isNewerVersion(latest.version, current)) {
         setRelease(latest);
@@ -129,20 +139,11 @@ export function UpdateHost({
   const install = async () => {
     if (!release) return;
 
-    const url =
-      'sidestore://install?url=' +
-      encodeURIComponent(release.downloadURL);
-
     try {
-      await Linking.openURL(url);
+      await Linking.openURL(RELEASE_PAGE);
       setRelease(null);
     } catch {
-      try {
-        await Linking.openURL(RELEASE_PAGE);
-        setRelease(null);
-      } catch {
-        toast(t('update.failed'));
-      }
+      toast(t('update.failed'));
     }
   };
 
@@ -298,7 +299,7 @@ export function UpdateSettingsRow() {
       label={t('update.check')}
       value={update.checking
         ? t('update.checking')
-        : Application.nativeApplicationVersion ?? ''}
+        : installedVersion()}
       {...(update.checking ? {} : { onPress: update.check })}
     />
   );

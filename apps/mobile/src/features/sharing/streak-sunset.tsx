@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import Animated, { ReduceMotion, ZoomIn } from 'react-native-reanimated';
 
-import { shareInksFor } from '@6pm/theme';
+import { shareThemeInks } from '@6pm/theme';
 
 import { useTheme } from '../../ui/theme/theme';
 import { CardArt } from './cards/card-art';
@@ -28,7 +28,7 @@ function sunAt(i: number): { readonly x: number; readonly y: number } {
  */
 export function StreakSunset() {
   const { palette, look, serious } = useTheme();
-  const inks = shareInksFor({ look, serious, dark: palette.dark });
+  const inks = shareThemeInks(look);
   const sun = (i: number): ArtBox => {
     const { x, y } = sunAt(i);
     return {

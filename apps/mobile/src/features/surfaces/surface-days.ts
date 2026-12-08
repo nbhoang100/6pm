@@ -1,6 +1,5 @@
 import {
   addDays,
-  hourOf,
   monthOf,
   monthSuns,
   streakRun,
@@ -11,7 +10,7 @@ import {
   type SurfaceSnapshot,
 } from '@6pm/domain';
 import { localeOf, type Language } from '@6pm/i18n';
-import { BASIC_STRATA, paletteFor } from '@6pm/theme';
+import { spendmatePalette } from '@6pm/theme';
 
 import type { I18n } from '../../i18n/i18n';
 import type { WidgetLook } from './surface-palette';
@@ -21,13 +20,7 @@ const BANDS = 7;
 
 /** The sky an evening closed under, as three stops left to right: one band of the strata. */
 function bandOf(look: WidgetLook, closedAt: string): [string, string, string] {
-  if (look.look === 'basic') return [...BASIC_STRATA];
-  const [top, middle, bottom] = paletteFor({
-    look: look.look,
-    hour: hourOf(new Date(closedAt)),
-    serious: look.serious,
-    ...(look.config ? { config: look.config } : {}),
-  }).st;
+  const [top, middle, bottom] = spendmatePalette(look.look).st;
   return [top, middle, bottom];
 }
 

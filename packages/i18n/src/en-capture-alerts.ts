@@ -89,18 +89,6 @@ export const enCaptureAlerts = {
   'capture.walk.ios.now': 'now',
   'capture.walk.test.alertRow': 'Bank alert · to review',
 
-  'capture.siri.name': 'Say it to Siri',
-  'capture.siri.sub': 'Say “Log in 6pm”, then what it was',
-  'capture.siri.headline': 'Log a spend out loud, without opening 6pm.',
-  'capture.siri.time': 'Nothing to set up',
-  'capture.siri.step1': 'Say “Hey Siri, log in 6pm”',
-  'capture.siri.step1Chip': 'Log in 6pm',
-  'capture.siri.step2': 'Siri asks how much. Say what and how much',
-  'capture.siri.step2Chip': '“phở forty-five k”',
-  'capture.siri.step3': 'It’s in today’s spending straight away',
-  'capture.siri.step3Chip': 'Today',
-  'capture.siri.tip':
-    'Siri doesn’t speak Vietnamese yet, so talk to it in English. To say it in Vietnamese, hold Quick add.',
 
   'capture.backTap.name': 'Back Tap',
   'capture.backTap.sub': 'Tap the back of your iPhone twice to log a spend',

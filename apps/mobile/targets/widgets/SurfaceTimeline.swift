@@ -254,7 +254,9 @@ struct SurfaceTimelineProvider: TimelineProvider {
       let entry = SurfaceEntry(
         date: realNow, state: .setUp, snapshot: loaded, entry: nil,
         tokens: loaded?.tokens(at: realNow) ?? [:])
-      return Timeline(entries: [entry], policy: .never)
+      return Timeline(
+        entries: [entry],
+        policy: .after(realNow.addingTimeInterval(15 * 60)))
     }
     let starts = snapshot.entries.map { surfaceDate($0.from) ?? realNow }
     let end = (starts.last ?? realNow).addingTimeInterval(lastStretch)

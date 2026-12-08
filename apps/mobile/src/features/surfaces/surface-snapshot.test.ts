@@ -1,3 +1,4 @@
+import { spendmatePalette, migrateThemeId } from '@6pm/theme';
 import { describe, expect, it } from '@jest/globals';
 
 import {
@@ -17,7 +18,6 @@ import {
   type SurfaceSnapshot,
 } from '@6pm/domain';
 import { t as translate, type Language } from '@6pm/i18n';
-import { paletteFor } from '@6pm/theme';
 
 import { dayOf, NO_JAR_FIELDS, type MoneySnapshot } from '../../data/money-store';
 import { DEFAULT_PLAN } from '../../data/plan-settings';
@@ -92,7 +92,7 @@ const words =
 const en = words('en');
 const vi = words('vi');
 
-const golden = widgetLook({ max: false, look: 'paper', serious: false });
+const golden = widgetLook({ max: false, look: 'sand', serious: false });
 const writtenAt = new Date('2026-10-09T11:07:00.000Z');
 
 function snapshotOf(
@@ -237,14 +237,14 @@ describe('surfaceSnapshot', () => {
     expect(snap.strings['scanQr']).toBe('Quét QR');
   });
 
-  it('draws free widgets in Golden Hour and Max widgets in the user’s look', () => {
+  it('uses built-in static themes for free and Max widgets', () => {
     const free = snapshotOf(money(today, spends));
     expect(free.maxLook).toBeNull();
     expect(free.palettes).toHaveLength(24);
     expect(free.palettes[18]?.tokens).toMatchObject(
-      widgetTokens(paletteFor({ look: 'golden', hour: 18, serious: false })),
+      widgetTokens(spendmatePalette(migrateThemeId('sand'))),
     );
-    const paper = widgetLook({ max: true, look: 'paper', serious: false });
+    const paper = widgetLook({ max: true, look: 'sand', serious: false });
     const max = surfaceSnapshot({
       money: money(today, spends),
       look: paper,
@@ -255,16 +255,16 @@ describe('surfaceSnapshot', () => {
     });
     expect(max.maxLook).toBe('paper');
     expect(max.palettes[18]?.tokens).toMatchObject(
-      widgetTokens(paletteFor({ look: 'paper', hour: 18, serious: false })),
+      widgetTokens(spendmatePalette(migrateThemeId('sand'))),
     );
-    expect(max.strings['font.display']).toBe('Grandstander');
-    expect(free.strings['font.display']).toBe('BricolageGrotesque');
-    const face = (look: 'lacquer' | 'basic') => displayFamily({ look, serious: false });
-    expect([face('lacquer'), face('basic')]).toEqual(['Prata-Regular', SYSTEM_DISPLAY]);
+    expect(max.strings['font.display']).toBe(SYSTEM_DISPLAY);
+    expect(free.strings['font.display']).toBe(SYSTEM_DISPLAY);
+    const face = (look: 'emerald' | 'sand') => displayFamily({ look, serious: false });
+    expect([face('emerald'), face('sand')]).toEqual([SYSTEM_DISPLAY, SYSTEM_DISPLAY]);
   });
 
   it('uses the serious palette in serious mode', () => {
-    const look = widgetLook({ max: true, look: 'neon', serious: true });
+    const look = widgetLook({ max: true, look: 'midnight', serious: true });
     const snap = surfaceSnapshot({
       money: money(today, spends, true),
       look,
@@ -275,7 +275,7 @@ describe('surfaceSnapshot', () => {
     });
     expect(snap.serious).toBe(true);
     expect(snap.palettes[12]?.tokens).toMatchObject(
-      widgetTokens(paletteFor({ look: 'neon', hour: 12, serious: true })),
+      widgetTokens(spendmatePalette(migrateThemeId('midnight'))),
     );
   });
 
@@ -386,7 +386,7 @@ describe('the postcards', () => {
     expect(snap.month?.title).toBe('THÁNG 10 · CHỐT LÚC SÁU GIỜ');
   });
 
-  it('counts the evenings closed in a row and draws each as the sky it closed under', () => {
+  it('counts consecutive closed evenings with static theme colours', () => {
     const at = (day: string, time: string) => new Date(`${day}T${time}:00`).toISOString();
     const history = [
       closedDay('2026-10-05', at('2026-10-05', '18:04')),
@@ -400,9 +400,9 @@ describe('the postcards', () => {
     expect(snap.streak?.bands).toHaveLength(4);
     const [first, second] = snap.streak?.bands ?? [];
     expect(first).toEqual(
-      paletteFor({ look: 'golden', hour: 18 + 4 / 60, serious: false }).st.slice(0, 3),
+      spendmatePalette(migrateThemeId('sand')).st.slice(0, 3),
     );
-    expect(second).not.toEqual(first);
+    expect(second).toEqual(first);
   });
 
   it('draws the month as suns, with how many came in under the line', () => {
@@ -488,7 +488,7 @@ describe('the postcards', () => {
   it('carries the hide-amounts choice and the look’s widget materials', () => {
     const snap = snapshotOf(money(today, spends), 'en', { hideAmounts: true });
     expect(snap.hideAmounts).toBe(true);
-    expect(snap.look?.id).toBe('golden');
+    expect(snap.look?.id).toBe('sand');
     expect(snap.look?.jar.icon).toBe(true);
     expect(snap.links?.today).toBe('/app?tab=today');
   });

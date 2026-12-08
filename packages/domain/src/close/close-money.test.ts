@@ -43,42 +43,41 @@ describe('money the close asks about', () => {
     { id: 'shopee', moneyIn: true, askMoney: 'refund' as const },
   ];
 
-  it('skips the cards and is asked about after the cash step, in order', () => {
+  it('skips the cards and is asked about after sorting, in order', () => {
     let s = startClose(cards);
     expect(remainingCards(s).map((c) => c.id)).toEqual(['coffee']);
     s = run(s, { type: 'decide', id: 'coffee', verdict: 'kept' }, { type: 'sortedShown' });
-    s = run(s, { type: 'cashDone' });
     expect(s.step).toBe('money');
-    expect(stepPosition(s.step).index).toBe(3);
+    expect(stepPosition(s.step).index).toBe(2);
     expect(moneyQuestion(s)?.id).toBe('salary');
     s = run(s, { type: 'answerMoney', id: 'salary', yes: true });
     expect(moneyQuestion(s)?.id).toBe('shopee');
     s = run(s, { type: 'answerMoney', id: 'shopee', yes: true });
-    expect(s.step).toBe('receipt');
+    expect(s.step).toBe('readyToFinish');
     expect(s.moneyAnswers).toEqual({ salary: true, shopee: true });
   });
 
-  it('opens on the cash step when only money to ask about was caught', () => {
+  it('opens on the money step when only money to ask about was caught', () => {
     const s = startClose([{ id: 'salary', moneyIn: true, askMoney: 'pay' }]);
-    expect(s.step).toBe('cash');
-    expect(s.sweep).toBe(false);
+    expect(s.step).toBe('money');
+    expect(moneyQuestion(s)?.id).toBe('salary');
   });
 
   it('cards the pay’s extra after the questions, to spread or save', () => {
     let s = run(startClose(cards), { type: 'decide', id: 'coffee', verdict: 'kept' });
-    s = run(s, { type: 'sortedShown' }, { type: 'cashDone' });
+    s = run(s, { type: 'sortedShown' });
     s = run(s, { type: 'answerMoney', id: 'salary', yes: true, extra: 'salary-extra' });
     s = run(s, { type: 'answerMoney', id: 'shopee', yes: true });
     expect(s.step).toBe('moneyCards');
-    expect(stepPosition(s.step).index).toBe(3);
+    expect(stepPosition(s.step).index).toBe(2);
     expect(remainingMoneyCards(s).map((c) => c.id)).toEqual(['salary-extra']);
     s = run(s, { type: 'decide', id: 'salary-extra', verdict: 'spread' });
-    expect(s.step).toBe('receipt');
+    expect(s.step).toBe('readyToFinish');
   });
 
   it('makes money that was not what it looked like an ordinary card', () => {
     let s = run(startClose(cards), { type: 'decide', id: 'coffee', verdict: 'kept' });
-    s = run(s, { type: 'sortedShown' }, { type: 'cashDone' });
+    s = run(s, { type: 'sortedShown' });
     s = run(s, { type: 'answerMoney', id: 'salary', yes: false });
     s = run(s, { type: 'answerMoney', id: 'shopee', yes: true });
     expect(remainingMoneyCards(s).map((c) => c.id)).toEqual(['salary']);
@@ -88,7 +87,7 @@ describe('money the close asks about', () => {
 
   it('undoes the last money card back onto its step', () => {
     let s = run(startClose(cards), { type: 'decide', id: 'coffee', verdict: 'kept' });
-    s = run(s, { type: 'sortedShown' }, { type: 'cashDone' });
+    s = run(s, { type: 'sortedShown' });
     s = run(s, { type: 'answerMoney', id: 'salary', yes: false });
     s = run(s, { type: 'answerMoney', id: 'shopee', yes: true });
     s = run(s, { type: 'decide', id: 'salary', verdict: 'spread' }, { type: 'undo' });
@@ -101,7 +100,6 @@ describe('money the close asks about', () => {
     expect(run(s, { type: 'answerMoney', id: 'salary', yes: true })).toBe(s);
     expect(run(s, { type: 'decide', id: 'salary', verdict: 'spread' })).toBe(s);
     s = run(s, { type: 'decide', id: 'coffee', verdict: 'kept' }, { type: 'sortedShown' });
-    s = run(s, { type: 'cashDone' });
     expect(run(s, { type: 'answerMoney', id: 'shopee', yes: true })).toBe(s);
   });
 
@@ -116,7 +114,6 @@ describe('money the close asks about', () => {
       { type: 'decide', id: 'statement', verdict: 'kept' },
       { type: 'decide', id: 'laptop', verdict: 'kept' },
       { type: 'sortedShown' },
-      { type: 'cashDone' },
     );
     expect(s.step).toBe('bill');
     s = run(s, { type: 'answerBill', id: 'statement', paid: true });

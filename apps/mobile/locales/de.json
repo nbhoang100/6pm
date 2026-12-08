@@ -1,11 +1,9 @@
 {
   "ios": {
-    "NSCameraUsageDescription": "6pm verwendet die Kamera, um die QR-Codes und Belege zu lesen, die du scannst, und um das Foto aufzunehmen, das du zu einer Ausgabe behältst. Fotos bleiben auf deinem iPhone, bis auf einen Beleg, der genauer gelesen werden muss, und dein verschlüsseltes Backup.",
-    "NSMicrophoneUsageDescription": "6pm hört zu, während du eine Ausgabe sagst. Deine Stimme wird zum Verschriftlichen an einen Spracherkennungsdienst gesendet oder bleibt im Modus „Auf dem Gerät“ auf diesem iPhone.",
-    "NSSpeechRecognitionUsageDescription": "6pm macht aus dem, was du sagst, einen Betrag und einen Namen.",
-    "NSPhotoLibraryUsageDescription": "6pm sichert nur deinen Tagesbeleg und dein Geldtagebuch in Fotos. Deine Mediathek wird nie durchsucht.",
-    "NSPhotoLibraryAddUsageDescription": "6pm sichert deinen Tagesbeleg und dein Geldtagebuch in Fotos, wenn du das möchtest.",
-    "NSLocationWhenInUseUsageDescription": "6pm prüft, in welchem Land du bist, damit sich der Reisemodus im Ausland von selbst einschaltet."
+    "NSCameraUsageDescription": "SpendMate verwendet die Kamera, um die QR-Codes und Belege zu lesen, die du scannst, und um das Foto aufzunehmen, das du zu einer Ausgabe behältst. Fotos bleiben auf deinem iPhone, bis auf einen Beleg, der genauer gelesen werden muss, und dein verschlüsseltes Backup.",
+    "NSPhotoLibraryUsageDescription": "SpendMate sichert nur deinen Tagesbeleg und dein Geldtagebuch in Fotos. Deine Mediathek wird nie durchsucht.",
+    "NSPhotoLibraryAddUsageDescription": "SpendMate sichert deinen Tagesbeleg und dein Geldtagebuch in Fotos, wenn du das möchtest.",
+    "NSLocationWhenInUseUsageDescription": "SpendMate prüft, in welchem Land du bist, damit sich der Reisemodus im Ausland von selbst einschaltet."
   },
   "android": {
     "sixpm_shortcut_scan": "QR scannen",
@@ -24,6 +22,6 @@
     "sixpm_widget_streak_description": "Die Abende, die du in Folge abgeschlossen hast, jeder mit seinem Himmel.",
     "sixpm_widget_jar_name": "Ein Glas",
     "sixpm_widget_jar_description": "Ein Glas, das bis zu seinem Tag herunterzählt.",
-    "sixpm_widget_set_up": "6pm zum Einrichten öffnen"
+    "sixpm_widget_set_up": "SpendMate zum Einrichten öffnen"
   }
 }

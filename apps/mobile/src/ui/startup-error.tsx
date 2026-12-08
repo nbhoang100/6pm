@@ -2,7 +2,7 @@ import { getLocales } from 'expo-localization';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { pickLanguage } from '@6pm/i18n';
-import { DEFAULT_LOOK, paletteFor } from '@6pm/theme';
+import { DEFAULT_THEME, spendmatePalette } from '@6pm/theme';
 
 import { translate as t } from '../i18n/translate';
 import { PressScale } from './primitives/press-scale';
@@ -18,7 +18,7 @@ export function StartupError({ onRetry }: { readonly onRetry: () => void }) {
     getLocales().map((l) => l.languageTag),
     null,
   );
-  const palette = paletteFor({ look: DEFAULT_LOOK, hour: new Date().getHours(), serious: false });
+  const palette = spendmatePalette(DEFAULT_THEME);
   return (
     <View style={[styles.page, { backgroundColor: palette.sheetSolid }]}>
       <Text style={[styles.title, { color: palette.ink }]}>{t(language, 'startup.failed')}</Text>

@@ -14,7 +14,7 @@ import { followUpAfterClose, type FinishedClose } from './close-follow-up';
 import type { useClose } from './use-close';
 
 /**
- * Closes the day and leaves the Close: from the reveal's Done, or by folding the iPhone Duo shut.
+ * Closes the day and leaves the Close: from the completion action, or by folding the iPhone Duo shut.
  * Runs once; a failed save lets it be tried again. A good close may then bring up one thing, once
  * the Close has finished leaving: Max, the two times it is offered unasked, or else, from a closed
  * week on, the store's rating prompt.
@@ -31,13 +31,17 @@ export function useFinishClose(close: ReturnType<typeof useClose>, day: DailyNum
   const closing = close.day;
 
   return useCallback(async () => {
-    if (finishing.current || !day) return;
+    if (
+      finishing.current ||
+      !day ||
+      close.state.step !== 'readyToFinish' ||
+      close.state.paused
+    ) return;
     finishing.current = true;
     let filed: DailyNumber = day;
     const saved = await run(async () => {
-      // Worked out for the closed day itself, with the cash just added and the day counted as
-      // closed, so a close that crossed 04:00 still files that day's receipt and a seller's row
-      // says the tomorrow the receipt did. The day keeps the line the close found it at.
+      // Calculate the closed day's numbers even if the close crosses 04:00.
+      // Preserve the day's original line and tomorrow's budget calculation.
       const number =
         (await readDayNumber(
           store,
@@ -73,5 +77,9 @@ export function useFinishClose(close: ReturnType<typeof useClose>, day: DailyNum
       ),
     );
     router.back();
-  }, [day, run, settle, closing, store, actions, router, member, storeOpen]);
+  }, [
+    day, run, settle, closing, store, actions,
+    router, member, storeOpen,
+    close.state.step, close.state.paused,
+  ]);
 }

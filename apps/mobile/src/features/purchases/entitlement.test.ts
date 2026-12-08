@@ -1,8 +1,8 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { LOOK_IDS, lookById } from '@6pm/theme';
+import { LOOK_IDS, THEME_IDS, lookById } from '@6pm/theme';
 
-import { canUseLook, lookAccess, resolveLook, usableLooks } from './entitlement';
+import { canUseLook, lookAccess, resolveLook, usableLooks, canUseTheme, usableThemes } from './entitlement';
 import { PAID_LOOKS, SCENE_LOOKS, isPaidLook, lookProductId } from './products';
 import { FREE_CUSTOMER, NO_MAX, type CustomerState } from './purchases-port';
 
@@ -68,5 +68,31 @@ describe('resolveLook', () => {
 
   it('never takes a free look away', () => {
     expect(resolveLook('basic', FREE_CUSTOMER)).toBe('basic');
+  });
+});
+
+
+describe('SpendMate built-in themes', () => {
+  it('offers exactly Emerald, Midnight and Sand', () => {
+    expect(THEME_IDS).toEqual(['emerald', 'midnight', 'sand']);
+  });
+
+  it('gives free customers all three themes', () => {
+    expect([...usableThemes(FREE_CUSTOMER)]).toEqual(THEME_IDS);
+    for (const theme of THEME_IDS) {
+      expect(canUseTheme(theme, FREE_CUSTOMER)).toBe(true);
+    }
+  });
+
+  it('does not require Max or historical theme purchases', () => {
+    expect(usableThemes(maxCustomer)).toEqual(usableThemes(FREE_CUSTOMER));
+    expect(usableThemes(neonOwner)).toEqual(usableThemes(FREE_CUSTOMER));
+  });
+
+  it('does not remove themes when Max expires', () => {
+    for (const theme of THEME_IDS) {
+      expect(canUseTheme(theme, maxCustomer)).toBe(true);
+      expect(canUseTheme(theme, FREE_CUSTOMER)).toBe(true);
+    }
   });
 });

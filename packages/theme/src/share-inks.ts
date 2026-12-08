@@ -1,16 +1,5 @@
-import type { LookId } from './look-types';
+import { themeTokens, type ThemeId } from './spendmate-theme';
 import { oklchSrgbHex } from './oklch';
-import {
-  cafe,
-  expo,
-  glaze,
-  lacquer,
-  lantern,
-  monsoon,
-  neon,
-  paper,
-  riso,
-} from './share-inks-looks';
 import { byIndex, glow, PAPER, rule, seeded, type ShareInks } from './share-inks-types';
 import { workCardInks } from './share-inks-work';
 
@@ -37,64 +26,6 @@ const SKIES = [
 
 const goldenSun = 'radial-gradient(circle at 50% 38%, #fff4dc 0%, #ffc46b 48%, #ffc83e 100%)';
 
-const golden: ShareInks = {
-  bg: 'linear-gradient(180deg, #202b60 0%, #79284b 52%, #733825 100%)',
-  tex: 'none',
-  frame: 'none',
-  base: '#170914',
-  ink: '#fbf4ec',
-  soft: 'rgba(251,244,236,.75)',
-  accent: '#ffd36e',
-  kickers: 'mono',
-  titleSize: 40,
-  titleWeight: 500,
-  lineWeight: 500,
-  tracking: -0.03,
-  glow: null,
-  rule: rule(1, 'rgba(251,244,236,.3)', true),
-  qr: { tile: '#fffdf9', ink: '#1b1e2e', ring: 'none' },
-  sun: {
-    full: goldenSun,
-    half: 'linear-gradient(180deg, #ffc46b 50%, rgba(255,196,107,.25) 50%)',
-    miss: 'inset 0 0 0 1.5px rgba(251,244,236,.4)',
-    lit: '0 0 10px 1px #ff438244',
-    halfLit: 'none',
-    radius: '50%',
-  },
-  band: (i, seed) => {
-    const r = seeded(seed * 31 + i * 7 + 23);
-    const p = byIndex(SKIES, Math.floor(r() * SKIES.length));
-    const q = byIndex(SKIES, Math.floor(r() * SKIES.length));
-    return {
-      bg: `linear-gradient(90deg, ${p[0]} 0%, ${p[1]} ${Math.round(40 + r() * 25)}%, ${q[2]} 100%)`,
-      sh: 'none',
-      txt: 'rgba(255,248,236,.92)',
-    };
-  },
-  bandGlow: glow(0, 1, 2, 'rgba(40,10,30,.4)'),
-  bands: { gap: 4, pad: 8, side: 8, r: 10 },
-  bigSun: {
-    bg: goldenSun,
-    sh: '0 0 0 10px #ffc83e22, 0 0 70px 24px #ff438266',
-    border: 'none',
-    sink: 46,
-    motion: 'sink',
-  },
-  horizon: rule(1, 'rgba(255,200,120,.55)'),
-  jar: (_i, hue) => ({
-    lid: oklchSrgbHex(0.55, 0.08, hue),
-    body: `${oklchSrgbHex(0.86, 0.06, hue)}33`,
-    edge: '1px solid rgba(255,255,255,.2)',
-    fill: oklchSrgbHex(0.8, 0.12, hue),
-    top: 'none',
-    glow: 'inset 0 -10px 16px rgba(0,0,0,.12)',
-    glyph: oklchSrgbHex(0.34, 0.09, hue),
-  }),
-  jarShape: { lid: '4px', body: '16px 16px 18px 18px', lidGlow: 'none' },
-  shelf: { bg: 'linear-gradient(180deg, #8a5a3a, #5a3622)', sh: '0 8px 14px rgba(0,0,0,.35)' },
-  receipt: { ...PAPER, best: 'rgba(255,133,82,.22)' },
-  work: workCardInks.golden,
-};
 
 const BASIC_BANDS = ['#0a84ff', '#5e5ce6', '#bf5af2', '#ff375f', '#ff9f0a', '#ffd60a', '#30d158'];
 
@@ -167,82 +98,19 @@ const SLATE = ['#3a3f4a', '#4a505c', '#5a606c', '#6a707c', '#7a808b', '#8a909a',
 const slateSun = 'radial-gradient(circle at 50% 38%, #f4f1ea 0%, #d9d5cd 60%, #c4c0b8 100%)';
 
 /** Serious mode: the same cards in the slate palette, every colour taken out. */
-const serious: ShareInks = {
-  bg: 'linear-gradient(180deg, #2b2f37 0%, #353a44 52%, #40454f 100%)',
-  tex: 'none',
-  frame: 'none',
-  base: '#23262d',
-  ink: '#fbf4ec',
-  soft: 'rgba(251,244,236,.72)',
-  accent: '#d9d5cd',
-  kickers: 'mono',
-  titleSize: 40,
-  titleWeight: 500,
-  lineWeight: 500,
-  tracking: -0.03,
-  glow: null,
-  rule: rule(1, 'rgba(251,244,236,.25)', true),
-  qr: { tile: '#fbf4ec', ink: '#23262d', ring: 'none' },
-  sun: {
-    full: slateSun,
-    half: 'linear-gradient(180deg, #d9d5cd 50%, rgba(217,213,205,.22) 50%)',
-    miss: 'inset 0 0 0 1.5px rgba(251,244,236,.35)',
-    lit: 'none',
-    radius: '50%',
-  },
-  band: (i) => ({
-    bg: `linear-gradient(90deg, ${byIndex(SLATE, i)} 0%, ${byIndex(SLATE, i + 2)} 60%, ${byIndex(SLATE, i + 4)} 100%)`,
-    sh: 'none',
-    txt: 'rgba(251,244,236,.9)',
-  }),
-  bandGlow: null,
-  bands: { gap: 4, pad: 8, side: 8, r: 10 },
-  bigSun: {
-    bg: slateSun,
-    sh: '0 0 40px 8px rgba(251,244,236,.12)',
-    border: 'none',
-    sink: 46,
-    motion: 'none',
-  },
-  horizon: rule(1, 'rgba(251,244,236,.4)'),
-  jar: (i) => ({
-    lid: '#8a909a',
-    body: 'rgba(251,244,236,.1)',
-    edge: '1px solid rgba(255,255,255,.2)',
-    fill: byIndex(['#9aa0a8', '#c4c0b8', '#7a808b', '#b0aca4', '#d9d5cd'], i),
-    top: 'none',
-    glow: 'inset 0 -10px 16px rgba(0,0,0,.12)',
-    glyph: '#2b2f37',
-  }),
-  jarShape: { lid: '4px', body: '16px 16px 18px 18px', lidGlow: 'none' },
-  shelf: { bg: 'linear-gradient(180deg, #6a707c, #4a505c)', sh: '0 8px 14px rgba(0,0,0,.35)' },
-  receipt: { ...PAPER, best: 'rgba(43,37,48,.1)' },
-  work: workCardInks.serious,
-};
 
-const BY_LOOK: Readonly<Record<Exclude<LookId, 'basic'>, ShareInks>> = {
-  golden,
-  lacquer,
-  glaze,
-  riso,
-  monsoon,
-  cafe,
-  neon,
-  expo,
-  paper,
-  lantern,
-};
-
-/**
- * A look's share-card inks. Serious mode is the slate card with no colour; Basic follows the
- * phone's light or dark (`dark`, the look's own palette at this hour).
- */
-export function shareInksFor(input: {
-  readonly look: LookId;
-  readonly serious: boolean;
-  readonly dark: boolean;
-}): ShareInks {
-  if (input.serious) return serious;
-  if (input.look === 'basic') return basic(input.dark);
-  return BY_LOOK[input.look];
+export function shareThemeInks(look: ThemeId): ShareInks {
+  const t = themeTokens(look);
+  return {
+    ...basic(t.dark),
+    bg: t.background,
+    base: t.surface,
+    tex: 'none',
+    frame: 'none',
+    ink: t.text,
+    soft: t.muted,
+    accent: t.accent,
+    glow: null,
+    rule: { width: 1, dashed: false, color: t.border },
+  };
 }

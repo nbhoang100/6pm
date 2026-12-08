@@ -16,8 +16,8 @@ import { BalancedText } from '../../ui/type/balanced-text';
 import { body, display, leading } from '../../ui/type/fonts';
 import { useCompanionSettingsStore } from '../companion/companion-settings-provider';
 import { useCompanionToast } from '../companion/use-companion-toast';
-import { useLookSettings, useLookSettingsStore } from '../looks/look-settings-provider';
-import { canUseCompanion, canUseLook } from './entitlement';
+import { useLookSettings } from '../looks/look-settings-provider';
+import { canUseCompanion } from './entitlement';
 import { MaxHero } from './max-hero';
 import { parseMaxClosedDays, parseMaxCompanion, parseMaxFrom } from './max-context';
 import { MaxFooter } from './max-footer';
@@ -30,7 +30,6 @@ import { MaxPage, MaxSpread } from './max-spread';
 import {
   LEGAL_LINKS,
   MAX_SUBSCRIPTIONS,
-  PAID_LOOKS,
   PRESELECTED_MAX_PLAN,
   type MaxSubscription,
 } from './products';
@@ -83,7 +82,6 @@ export function MaxSheet() {
     manageSubscription,
   } = usePurchases();
   const { config } = useLookSettings();
-  const lookStore = useLookSettingsStore();
   const on = customer.max.active;
   const safe = money.short(Math.max(0, day?.safe ?? 0));
   const statusLine = useMaxStatusLine(customer);
@@ -151,14 +149,10 @@ export function MaxSheet() {
     if (outcome.kind !== 'purchased') return;
     haptics.success();
     noteMaxBought(plan);
-    // A look that was being tried on stays on: Max made it the customer's.
-    const tried = lookStore.getSnapshot().tryOn;
-    const worn =
-      tried !== null && lookStore.setLook(tried, (id) => canUseLook(id, outcome.customer));
     if (wanted) companionStore.choose(wanted, (form) => canUseCompanion(form, outcome.customer));
     router.replace({
       pathname: '/max-welcome',
-      params: { from, ...(worn && tried ? { look: tried } : {}) },
+      params: { from },
     });
   };
 
@@ -181,16 +175,12 @@ export function MaxSheet() {
       ? t(arrival.channel === 'friend' ? 'maxCodes.head.friend' : 'maxCodes.head.code')
       : closedDays !== null
         ? t('max.head.closed', { count: closedDays })
-        : from === 'looks'
-          ? t('max.head.looks')
-          : t(`max.head.${from}`);
+        : t(`max.head.${from === 'looks' ? 'ask' : from}`);
   const sub = on
     ? t('max.sub.on')
     : arrival !== null || closedDays !== null
       ? t('max.sub.closed')
-      : from === 'looks'
-        ? t('max.sub.looks', { count: PAID_LOOKS.length })
-        : t(`max.sub.${from}`);
+      : t(`max.sub.${from === 'looks' ? 'ask' : from}`);
 
   const cta = on
     ? t('max.cta.done')

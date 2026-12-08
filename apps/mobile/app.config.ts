@@ -22,7 +22,7 @@ const APPLE_TEAM_ID = process.env['APPLE_TEAM_ID'];
 const IOS_DEPLOYMENT_TARGET = '17.0';
 
 const APP_NAME = 'SpendMate';
-const APP_VERSION = '3.1.0';
+const APP_VERSION = '3.1.1';
 const APP_ID = 'com.nbhoang.spendmate';
 const APP_GROUP = 'group.com.nbhoang.spendmate';
 const APP_SCHEME = 'spendmate';
@@ -78,8 +78,6 @@ const PERMISSION = (
   ) as {
     ios: Record<
       | 'NSCameraUsageDescription'
-      | 'NSMicrophoneUsageDescription'
-      | 'NSSpeechRecognitionUsageDescription'
       | 'NSPhotoLibraryUsageDescription'
       | 'NSPhotoLibraryAddUsageDescription'
       | 'NSLocationWhenInUseUsageDescription',
@@ -262,6 +260,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
 
     blockedPermissions: [
+      'android.permission.RECORD_AUDIO',
       'android.permission.READ_MEDIA_IMAGES',
       'android.permission.READ_MEDIA_VIDEO',
       'android.permission.READ_MEDIA_AUDIO',
@@ -340,21 +339,11 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       {
         cameraPermission:
           PERMISSION.NSCameraUsageDescription,
-        microphonePermission:
-          PERMISSION.NSMicrophoneUsageDescription,
+        microphonePermission: false,
         recordAudioAndroid: false,
       },
     ],
 
-    [
-      'expo-speech-recognition',
-      {
-        microphonePermission:
-          PERMISSION.NSMicrophoneUsageDescription,
-        speechRecognitionPermission:
-          PERMISSION.NSSpeechRecognitionUsageDescription,
-      },
-    ],
 
     [
       'expo-media-library',

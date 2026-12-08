@@ -20,22 +20,21 @@ describe('a seller’s close ends on today’s takings', () => {
       { type: 'decide', id: 'bhx', verdict: 'kept' },
       { type: 'decide', id: 'thao', verdict: 'kept' },
       { type: 'sortedShown' },
-      { type: 'cashDone' },
     );
     expect(s.step).toBe('takings');
-    expect(stepPosition('takings')).toEqual({ index: 3, of: 5 });
+    expect(stepPosition('takings')).toEqual({ index: 2, of: 3 });
     s = run(s, { type: 'takingsDone' });
-    expect(s.step).toBe('receipt');
+    expect(s.step).toBe('readyToFinish');
     expect(s.takingsDone).toBe(true);
   });
 
   it('is asked even on a day with nothing caught', () => {
-    const s = run(startClose([], { takings: true }), { type: 'cashDone' });
+    const s = run(startClose([], { takings: true }));
     expect(s.step).toBe('takings');
   });
 
   it('comes before a jar’s ready moment', () => {
-    const s = run(startClose([], { takings: true, readyPot: 'dalat' }), { type: 'cashDone' });
+    const s = run(startClose([], { takings: true, readyPot: 'dalat' }));
     expect(s.step).toBe('takings');
     expect(run(s, { type: 'takingsDone' }).step).toBe('potReady');
   });
@@ -43,13 +42,13 @@ describe('a seller’s close ends on today’s takings', () => {
   it('is never part of a close for someone who does not sell', () => {
     const s = startClose([]);
     expect(s.takings).toBeUndefined();
-    expect(run(s, { type: 'cashDone' }).step).toBe('receipt');
+    expect(s.step).toBe('readyToFinish');
     // Its event does nothing anywhere else.
     expect(run(s, { type: 'takingsDone' })).toBe(s);
   });
 
   it('pauses on the takings and resumes there', () => {
-    const s = run(startClose([], { takings: true }), { type: 'cashDone' }, { type: 'pause' });
+    const s = run(startClose([], { takings: true }), { type: 'pause' });
     expect(s.step).toBe('takings');
     expect(run(s, { type: 'resume' }).step).toBe('takings');
   });

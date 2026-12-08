@@ -8,7 +8,6 @@ export const CAPTURE_SOURCES = [
   'wallet',
   'alerts',
   'widgets',
-  'siri',
   'backTap',
 ] as const;
 export type CaptureSource = (typeof CAPTURE_SOURCES)[number];
@@ -21,7 +20,6 @@ const SPEND_SOURCE: Readonly<Record<CaptureSource, SpendSource | null>> = {
   wallet: 'applePay',
   alerts: 'alert',
   widgets: null,
-  siri: null,
   backTap: null,
 };
 
@@ -38,7 +36,7 @@ export interface SourceStatus {
 /**
  * Whether each way is on, from what the phone can know:
  *
- * - Share, Scan, the widgets, Siri and Back Tap ship with the app, so they are on.
+ * - Share, Scan, the widgets and Back Tap ship with the app, so they are on.
  * - The Wallet and bank alert automations live in the Shortcuts app and iOS has no API to read
  *   automations, so each counts as on once something it caught has arrived.
  * - Receipt email works once the user forwards mail to the address, which the phone cannot see,
@@ -65,7 +63,7 @@ export function sourceStatuses(
   });
 }
 
-/** "6 of 8 on". */
+/** "5 of 7 on". */
 export function onCount(statuses: readonly SourceStatus[]): number {
   return statuses.filter((s) => s.on).length;
 }

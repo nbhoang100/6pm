@@ -2,8 +2,6 @@ import { useSyncExternalStore } from 'react';
 
 import type { CloseState, LocalDate, MoneyInAsk } from '@6pm/domain';
 
-import type { CashChip } from './close-steps';
-
 /**
  * Where a close was left. Leaving the close parks it here rather than throwing the step away, so
  * Today can offer "Resume" and reopening picks up at the same step. It lives for as long as the
@@ -16,8 +14,6 @@ export interface CloseSession {
   readonly state: CloseState;
   /** The spends the close opened with, in order. */
   readonly queueIds: readonly string[];
-  /** Cash added so far, shown again on the cash step. */
-  readonly cash: readonly CashChip[];
   /** What the close asks about each money in it opened with, by spend id. */
   readonly moneyAsks: Readonly<Record<string, MoneyInAsk>>;
 }

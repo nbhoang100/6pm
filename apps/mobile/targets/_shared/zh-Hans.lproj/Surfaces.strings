@@ -9,7 +9,7 @@
 "receipt.name" = "今日小票";
 "safeToday.description" = "今天还能花多少，一眼就知道。";
 "safeToday.name" = "今天可以花";
-"setUp" = "打开 6pm 进行设置";
+"setUp" = "打开 SpendMate 进行设置";
 "streak.description" = "连续结算的晚上，每晚都是它的天空。";
 "streak.name" = "连续记录";
 "todayList.description" = "今天花了哪些钱，最新的在前。";

@@ -3,6 +3,9 @@ import { describe, expect, it } from '@jest/globals';
 import {
   isNewerVersion,
   parseRelease,
+  resolveInstalledVersion,
+  shouldCheckForUpdate,
+  CHECK_INTERVAL,
 } from './update-service';
 
 describe('SpendMate update versions', () => {
@@ -75,5 +78,54 @@ describe('SpendMate release source', () => {
 
   it('rejects an empty source', () => {
     expect(() => parseRelease({})).toThrow();
+  });
+});
+
+
+describe('SpendMate installed version', () => {
+  it('prefers the bundled application version', () => {
+    expect(resolveInstalledVersion('3.1.1', '9.0.0')).toBe('3.1.1');
+  });
+
+  it('falls back to the native version', () => {
+    expect(resolveInstalledVersion(undefined, '3.1.0')).toBe('3.1.0');
+  });
+
+  it('rejects malformed bundled versions', () => {
+    expect(resolveInstalledVersion('invalid', '3.1.0')).toBe('3.1.0');
+  });
+
+  it('rejects missing versions', () => {
+    expect(resolveInstalledVersion(null, undefined)).toBe('');
+  });
+
+  it('rejects unsafe version numbers', () => {
+    expect(resolveInstalledVersion(
+      '999999999999999999999.0.0', '3.1.0',
+    )).toBe('3.1.0');
+  });
+});
+
+describe('SpendMate update interval', () => {
+  const now = 2 * CHECK_INTERVAL;
+
+  it('checks when no successful check is recorded', () => {
+    expect(shouldCheckForUpdate(now, 0)).toBe(true);
+  });
+
+  it('waits for the successful check interval', () => {
+    expect(shouldCheckForUpdate(now, now - 1000)).toBe(false);
+  });
+
+  it('checks after 24 hours', () => {
+    expect(shouldCheckForUpdate(now, now - CHECK_INTERVAL)).toBe(true);
+  });
+
+  it('handles a clock change', () => {
+    expect(shouldCheckForUpdate(now, now + 1000)).toBe(true);
+  });
+
+  it('handles invalid stored timestamps', () => {
+    expect(shouldCheckForUpdate(now, NaN)).toBe(true);
   });
 });

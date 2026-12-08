@@ -1,4 +1,3 @@
-import { useEmailImport } from '../receipt-email/use-email-import';
 import { useInboxImport } from './use-inbox-import';
 import { useSurfaceWriters } from './use-surface-writers';
 
@@ -8,7 +7,6 @@ import { useSurfaceWriters } from './use-surface-writers';
  */
 export function SurfacesSync() {
   useInboxImport();
-  useEmailImport();
   useSurfaceWriters();
   return null;
 }

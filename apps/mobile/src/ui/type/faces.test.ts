@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { LOOK_IDS, paletteFor } from '@6pm/theme';
+import { THEME_IDS, spendmatePalette } from '@6pm/theme';
 
 import { faceOf, firstFamily, type Face } from './faces';
 
@@ -21,8 +21,8 @@ function filesOf(face: Face): string[] {
 
 describe('look faces', () => {
   it('ships every face each look names, display and interface', () => {
-    for (const look of LOOK_IDS) {
-      const p = paletteFor({ look, hour: 13, serious: false });
+    for (const look of THEME_IDS) {
+      const p = spendmatePalette(look);
       const shown = faceOf(p.dispFont, 'display');
       const ui = faceOf(p.uiFont, 'ui');
       if (!/apple-system/.test(p.dispFont)) {
@@ -30,14 +30,18 @@ describe('look faces', () => {
           firstFamily(p.dispFont) === 'Bricolage Grotesque',
         );
       }
-      if (!/apple-system/.test(p.uiFont)) expect(ui.kind).not.toBe('system');
+      if (/apple-system|system-ui/.test(p.uiFont)) {
+        expect(ui.kind).toBe('system');
+      } else {
+        expect(ui.kind).not.toBe('system');
+      }
       for (const file of [...filesOf(shown), ...filesOf(ui)]) expect(shipped).toContain(file);
     }
   });
 
   it('keeps SF Pro for Basic and Golden Hour text', () => {
-    for (const look of ['basic', 'golden'] as const) {
-      const p = paletteFor({ look, hour: 13, serious: false });
+    for (const look of THEME_IDS) {
+      const p = spendmatePalette(look);
       expect(faceOf(p.uiFont, 'ui').kind).toBe('system');
     }
   });

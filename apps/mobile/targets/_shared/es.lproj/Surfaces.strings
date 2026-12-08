@@ -9,7 +9,7 @@
 "receipt.name" = "El recibo de hoy";
 "safeToday.description" = "Lo que puedes gastar hoy, de un vistazo.";
 "safeToday.name" = "Puedes gastar hoy";
-"setUp" = "Abre 6pm para configurarlo";
+"setUp" = "Abre SpendMate para configurarlo";
 "streak.description" = "Las noches que cerraste seguidas, cada una con su cielo.";
 "streak.name" = "Racha";
 "todayList.description" = "Lo que has gastado hoy, lo más reciente primero.";

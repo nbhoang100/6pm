@@ -3,27 +3,16 @@ import { Text, View } from 'react-native';
 import type { LookConfig, LookId } from '@6pm/theme';
 
 import { useI18n } from '../../i18n/i18n';
-import { Companion } from '../../ui/companion/companion';
 import { Symbol } from '../../ui/icons/symbol';
 import { PressScale } from '../../ui/primitives/press-scale';
 import { body, display, leading } from '../../ui/type/fonts';
-import { LookSkyPreview } from '../looks/look-sky-preview';
 import type { MaxFrom } from './max-context';
 import { MaxGlow } from './max-glow';
-import { Floating, HeroArt } from './max-hero-art';
-import { SCENE_LOOKS } from './products';
+import { HeroArt } from './max-hero-art';
 import { MAX_CREAM, MAX_FONT, MAX_INK, MAX_PAGE } from './max-colours';
 
-const CARD = { width: 116, height: 174 };
 /** How far the glow reaches down the page behind the headline and the tiles. */
 const GLOW = 560;
-
-/** The three living scenes fan out above the wordmark: x, y, tilt, stacking, and float period. */
-const FAN = [
-  { look: SCENE_LOOKS[0], x: -98, y: 16, rotate: -10, z: 1, seconds: 5.2 },
-  { look: SCENE_LOOKS[1], x: 0, y: 0, rotate: 0, z: 2, seconds: 4.6 },
-  { look: SCENE_LOOKS[2], x: 98, y: 16, rotate: 10, z: 1, seconds: 5.8 },
-] as const;
 
 /**
  * The top of the Max sheet (prototype `App:1048-1079`): the paid skies blurred into a glow that
@@ -118,70 +107,7 @@ export function MaxHero({
         </>
       )}
 
-      {from === 'looks' ? (
-        <>
-          <View
-            pointerEvents="none"
-            style={{ position: 'absolute', left: '50%', top: 36, width: 0, height: 0 }}
-          >
-            {FAN.map(({ look, x, y, rotate, z, seconds }) => (
-              <View
-                key={look}
-                style={{
-                  position: 'absolute',
-                  left: x - CARD.width / 2,
-                  top: y,
-                  width: CARD.width,
-                  height: CARD.height,
-                  zIndex: z,
-                  transform: [{ rotate: `${rotate}deg` }],
-                }}
-              >
-                <Floating seconds={seconds} style={{ flex: 1 }}>
-                  <View
-                    style={{
-                      flex: 1,
-                      borderRadius: 24,
-                      overflow: 'hidden',
-                      boxShadow: '0 22px 44px rgba(0,0,0,.55)',
-                    }}
-                  >
-                    <LookSkyPreview
-                      look={look}
-                      hour={hour}
-                      config={configs[look]}
-                      width={CARD.width}
-                      height={CARD.height}
-                      running
-                      lift={40}
-                    />
-                    <View
-                      pointerEvents="none"
-                      style={{
-                        position: 'absolute',
-                        top: 0,
-                        right: 0,
-                        bottom: 0,
-                        left: 0,
-                        borderRadius: 24,
-                        boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.16)',
-                      }}
-                    />
-                  </View>
-                </Floating>
-              </View>
-            ))}
-          </View>
-          <View
-            pointerEvents="none"
-            style={{ position: 'absolute', left: '50%', bottom: 44, marginLeft: -44, zIndex: 3 }}
-          >
-            <Companion size={88} mood="happy" form="max" />
-          </View>
-        </>
-      ) : (
-        <HeroArt from={from} safe={safe} />
-      )}
+      <HeroArt from={from === 'looks' ? 'ask' : from} safe={safe} />
 
       <View
         pointerEvents="none"

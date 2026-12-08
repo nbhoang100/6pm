@@ -7,8 +7,8 @@ import { build, type Plugin } from 'esbuild';
 import { catalogues } from '../../packages/i18n/src/translate';
 import {
   activityInk,
-  DEFAULT_LOOK,
-  paletteFor,
+  DEFAULT_THEME,
+  spendmatePalette,
   paperInk,
   shareCardInk,
 } from '../../packages/theme/src/index';
@@ -171,7 +171,7 @@ function themeTokens(): string {
       '  }',
     ].join('\n');
   const plain = (hour: number) => {
-    const palette = paletteFor({ look: DEFAULT_LOOK, hour, serious: true });
+    const palette = spendmatePalette(DEFAULT_THEME);
     return Object.fromEntries(PLAIN_TOKENS.map((k) => [k, String(palette[k])]));
   };
   return [

@@ -18,7 +18,7 @@ const run = (state: CloseState, ...events: CloseEvent[]) => events.reduce(closeR
 const cards = [{ id: 'coffee' }, { id: 'pho' }, { id: 'circleK', askWork: true }];
 
 describe('the 6pm close', () => {
-  it('walks cards → sorted → cash → question → receipt → reveal → done', () => {
+  it('walks cards → sorted → question → readyToFinish → done', () => {
     let s = startClose(cards);
     expect(s.step).toBe('cards');
     s = run(
@@ -29,9 +29,9 @@ describe('the 6pm close', () => {
     );
     expect(s.step).toBe('sorted');
     expect(tally(s)).toEqual({ kept: 1, edited: 1, notMine: 1 });
-    s = run(s, { type: 'sortedShown' }, { type: 'cashDone' });
+    s = run(s, { type: 'sortedShown' });
     expect(s.step).toBe('question');
-    s = run(s, { type: 'answerWork' }, { type: 'receiptDone' }, { type: 'finish' });
+    s = run(s, { type: 'answerWork' }, { type: 'finish' });
     expect(s.step).toBe('done');
   });
 
@@ -42,16 +42,13 @@ describe('the 6pm close', () => {
       { type: 'decide', id: 'pho', verdict: 'kept' },
       { type: 'decide', id: 'circleK', verdict: 'notMine' },
       { type: 'sortedShown' },
-      { type: 'cashDone' },
     );
-    expect(s.step).toBe('receipt');
+    expect(s.step).toBe('readyToFinish');
   });
 
-  it('turns an empty day into a quick cash sweep', () => {
+  it('opens an empty day directly at completion', () => {
     const s = startClose([]);
-    expect(s.step).toBe('cash');
-    expect(s.sweep).toBe(true);
-    expect(run(s, { type: 'cashDone' }).step).toBe('receipt');
+    expect(s.step).toBe('readyToFinish');
   });
 
   it('undoes the last swipe, even the one that finished the cards', () => {
@@ -67,14 +64,14 @@ describe('the 6pm close', () => {
     expect(s.undoable).toBeNull();
   });
 
-  it('cannot undo once the undo has expired or the cash step has started', () => {
+  it('cannot undo once the undo has expired or sorting has finished', () => {
     const decided = run(startClose(cards), { type: 'decide', id: 'coffee', verdict: 'kept' });
     expect(run(decided, { type: 'undoExpired' }, { type: 'undo' }).verdicts).toEqual({
       coffee: 'kept',
     });
   });
 
-  it('pauses where it was and resumes there; mid-sort resumes at cash', () => {
+  it('pauses where it was and resumes there; mid-sort resumes at the next applicable step', () => {
     const midCards = run(startClose(cards), { type: 'decide', id: 'coffee', verdict: 'kept' });
     const paused = run(midCards, { type: 'pause' });
     expect(paused.paused).toBe(true);
@@ -91,12 +88,24 @@ describe('the 6pm close', () => {
       { type: 'decide', id: 'a', verdict: 'kept' },
       { type: 'pause' },
     );
-    expect(sorted.step).toBe('cash');
+    expect(sorted.step).toBe('readyToFinish');
   });
 
-  it('leaving the reveal finishes the day', () => {
-    const s = run(startClose([]), { type: 'cashDone' }, { type: 'receiptDone' }, { type: 'pause' });
-    expect(s.step).toBe('done');
+  it('leaving before saving preserves the unfinished day', () => {
+    const s = run(startClose([]), { type: 'pause' });
+    expect(s.step).toBe('readyToFinish');
+    expect(s.paused).toBe(true);
+    expect(run(s, { type: 'finish' })).toEqual(s);
+
+    const resumed = run(s, { type: 'resume' });
+    expect(resumed.paused).toBe(false);
+    expect(run(resumed, { type: 'finish' }).step).toBe('done');
+  });
+
+  it('cannot finish while cards still need review', () => {
+    const s = startClose([{ id: 'pending' }]);
+    expect(s.step).toBe('cards');
+    expect(run(s, { type: 'finish' })).toEqual(s);
   });
 
   it('ignores decisions twice over, for unknown cards or outside the cards step', () => {
@@ -105,20 +114,19 @@ describe('the 6pm close', () => {
     expect(run(once, { type: 'decide', id: 'nope', verdict: 'kept' })).toBe(once);
   });
 
-  it('labels five steps', () => {
-    expect(stepPosition('cards')).toEqual({ index: 1, of: 5 });
-    expect(stepPosition('pot')).toEqual({ index: 3, of: 5 });
-    expect(stepPosition('potReady')).toEqual({ index: 3, of: 5 });
-    expect(stepPosition('reveal')).toEqual({ index: 5, of: 5 });
+  it('labels three steps', () => {
+    expect(stepPosition('cards')).toEqual({ index: 1, of: 3 });
+    expect(stepPosition('pot')).toEqual({ index: 2, of: 3 });
+    expect(stepPosition('potReady')).toEqual({ index: 2, of: 3 });
+    expect(stepPosition('readyToFinish')).toEqual({ index: 3, of: 3 });
   });
 
-  it('asks "From your {pot}?" for a due pot spend and celebrates a ready pot before receipt', () => {
+  it('asks "From your {pot}?" for a due pot spend and celebrates a ready pot before completion', () => {
     let s = startClose([{ id: 'hotel', askPot: 'dalat', askWork: true }], { readyPot: 'dalat' });
     s = run(
       s,
       { type: 'decide', id: 'hotel', verdict: 'kept' },
       { type: 'sortedShown' },
-      { type: 'cashDone' },
     );
     expect(s.step).toBe('pot');
     expect(potQuestion(s)?.id).toBe('hotel');
@@ -129,8 +137,8 @@ describe('the 6pm close', () => {
     expect(s.step).toBe('potReady');
 
     s = run(s, { type: 'potReadyDone' });
-    expect(s.step).toBe('receipt');
-    expect(run(s, { type: 'receiptDone' }, { type: 'finish' }).step).toBe('done');
+    expect(s.step).toBe('readyToFinish');
+    expect(run(s, { type: 'finish' }).step).toBe('done');
   });
 
   it('skips the pot question when the spend was not mine or paid a bill', () => {
@@ -138,18 +146,16 @@ describe('the 6pm close', () => {
       startClose([{ id: 'hotel', askPot: 'dalat' }]),
       { type: 'decide', id: 'hotel', verdict: 'notMine' },
       { type: 'sortedShown' },
-      { type: 'cashDone' },
     );
-    expect(notMine.step).toBe('receipt');
+    expect(notMine.step).toBe('readyToFinish');
 
     const paidBill = run(
       startClose([{ id: 'transfer', askBill: 'rent', askPot: 'dalat' }]),
       { type: 'decide', id: 'transfer', verdict: 'kept' },
       { type: 'sortedShown' },
-      { type: 'cashDone' },
       { type: 'answerBill', id: 'transfer', paid: true },
     );
-    expect(paidBill.step).toBe('receipt');
+    expect(paidBill.step).toBe('readyToFinish');
   });
 
   it('always reaches done whatever order the user decides in', () => {
@@ -163,8 +169,8 @@ describe('the 6pm close', () => {
           verdicts.forEach((verdict, i) => {
             s = closeReducer(s, { type: 'decide', id: `s${i}`, verdict });
           });
-          s = run(s, { type: 'sortedShown' }, { type: 'cashDone' }, { type: 'answerWork' });
-          s = run(s, { type: 'receiptDone' }, { type: 'finish' });
+          s = run(s, { type: 'sortedShown' }, { type: 'answerWork' });
+          s = run(s, { type: 'finish' });
           expect(s.step).toBe('done');
           expect(Object.keys(s.verdicts)).toHaveLength(verdicts.length);
         },
@@ -180,9 +186,9 @@ describe('payday, and no pay', () => {
     for (const answer of ['short', 'notYet', 'landed'] as const) {
       let s = startClose(cards, { latePay: late });
       expect(s).toMatchObject({ step: 'payday', latePay: late });
-      expect(stepPosition(s.step)).toEqual({ index: 1, of: 5 });
-      // Nothing else moves the card on: not a swipe, not the cash step.
-      s = run(s, { type: 'decide', id: 'coffee', verdict: 'kept' }, { type: 'cashDone' });
+      expect(stepPosition(s.step)).toEqual({ index: 1, of: 3 });
+      // Nothing else moves the card on: not even a swipe.
+      s = run(s, { type: 'decide', id: 'coffee', verdict: 'kept' });
       expect(s.step).toBe('payday');
       expect(s.verdicts).toEqual({});
       s = run(s, { type: 'answerPayday', answer });
@@ -191,9 +197,9 @@ describe('payday, and no pay', () => {
     }
   });
 
-  it('goes on to the cash step when nothing waits to be swiped', () => {
+  it('goes directly to completion when nothing waits to be swiped', () => {
     const s = run(startClose([], { latePay: late }), { type: 'answerPayday', answer: 'notYet' });
-    expect(s).toMatchObject({ step: 'cash', sweep: true });
+    expect(s).toMatchObject({ step: 'readyToFinish' });
   });
 
   it('pauses on the card and resumes there', () => {

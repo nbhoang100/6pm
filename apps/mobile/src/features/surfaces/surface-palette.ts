@@ -1,10 +1,9 @@
 import {
   categoryTile,
-  DEFAULT_LOOK,
-  paletteFor,
+  spendmatePalette,
   planInk,
   type LookConfig,
-  type LookId,
+  type ThemeId,
   type Palette,
 } from '@6pm/theme';
 
@@ -13,18 +12,18 @@ import { display } from '../../ui/type/fonts';
 
 /** The look the widgets wear: the user's own with Max, else Golden Hour as it ships. */
 export interface WidgetLook {
-  readonly look: LookId;
+  readonly look: ThemeId;
   readonly config?: Partial<LookConfig>;
   readonly serious: boolean;
 }
 
 export function widgetLook(input: {
   readonly max: boolean;
-  readonly look: LookId;
+  readonly look: ThemeId;
   readonly config?: Partial<LookConfig>;
   readonly serious: boolean;
 }): WidgetLook {
-  if (!input.max) return { look: DEFAULT_LOOK, serious: input.serious };
+
   return input.config
     ? { look: input.look, config: input.config, serious: input.serious }
     : { look: input.look, serious: input.serious };
@@ -50,7 +49,7 @@ export function widgetTokens(palette: Palette): Record<string, string> {
     cardBg: palette.dark ? palette.bubbleBg : palette.cell,
     cardInk: palette.dark ? palette.bubbleFg : palette.ink,
     accent: palette.accent,
-    onAccent: planInk.onAccent,
+    onAccent: palette.accentFg,
     pendingInk: planInk.recapWord.light,
     pendingInkDark: planInk.recapWord.dark,
     // The sky is dark this hour: a look's own ground turns to its night side (Basic).
@@ -65,12 +64,7 @@ export function hourlyPalettes(
   return Array.from({ length: 24 }, (_, hour) => ({
     hour,
     tokens: widgetTokens(
-      paletteFor({
-        look: look.look,
-        hour,
-        serious: look.serious,
-        ...(look.config ? { config: look.config } : {}),
-      }),
+      spendmatePalette(look.look),
     ),
   }));
 }
@@ -83,7 +77,7 @@ export const SYSTEM_DISPLAY = 'system';
  * `SYSTEM_DISPLAY` for a look whose display face is SF Pro.
  */
 export function displayFamily(look: WidgetLook): string {
-  const palette = paletteFor({ look: look.look, hour: 12, serious: look.serious });
+  const palette = spendmatePalette(look.look);
   return familyOf(display(44, 500, 0, palette.dispFont)) ?? SYSTEM_DISPLAY;
 }
 

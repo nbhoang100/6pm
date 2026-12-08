@@ -20,7 +20,6 @@ const NEEDS: Readonly<Partial<Record<CaptureSource, boolean>>> = {
   wallet: nativeReach.wallet,
   alerts: nativeReach.bankAlerts,
   widgets: nativeReach.widgets,
-  siri: nativeReach.siri,
   backTap: nativeReach.backTap,
 };
 
@@ -53,7 +52,11 @@ export function useCaptureSources(): {
   const alertsProven = useAlertsProven();
   return useMemo(() => {
     const statuses = sourceStatuses([...cycleSpends, ...waitingBefore], home.code).filter(
-      (status) => NEEDS[status.source] !== false,
+      (status) =>
+        NEEDS[status.source] !== false &&
+        status.source !== 'email' &&
+        status.source !== 'wallet' &&
+        status.source !== 'backTap',
     );
     const sources = statuses.map((status): CaptureSourceView => {
       const guide = GUIDES[status.source];

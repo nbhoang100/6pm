@@ -13,7 +13,7 @@ import type { CatchSeen } from '../../data/first-catch';
 import type { CaptureSource } from './source-status';
 
 /** The ways Settings gives a heartbeat, in the design's order. */
-export const HEALTH_WAYS = ['scan', 'share', 'alerts', 'email', 'voice', 'wallet'] as const;
+export const HEALTH_WAYS = ['scan', 'share', 'alerts', 'email', 'wallet'] as const;
 export type HealthWay = (typeof HEALTH_WAYS)[number];
 
 const SOURCE: Readonly<Record<HealthWay, SpendSource>> = {
@@ -21,17 +21,15 @@ const SOURCE: Readonly<Record<HealthWay, SpendSource>> = {
   share: 'shared',
   alerts: 'alert',
   email: 'email',
-  voice: 'voice',
   wallet: 'applePay',
 };
 
-/** The guide each row opens; voice is set up as Siri's "Log in 6pm". */
+/** The guide each row opens. */
 export const HEALTH_GUIDE: Readonly<Record<HealthWay, CaptureSource>> = {
   scan: 'scan',
   share: 'share',
   alerts: 'alerts',
   email: 'email',
-  voice: 'siri',
   wallet: 'wallet',
 };
 

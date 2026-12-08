@@ -166,8 +166,6 @@ export const jaToday: { readonly [Key in keyof typeof enToday]: Entry } = {
   'details.bill.amount': '{bill}はいつも{old}。今後は{new}にする？',
   'source.alert': '銀行の通知',
   'source.import': '持ってきた',
-  'today.pull.add': '引っぱって追加',
-  'today.pull.release': '離して追加',
   'tabs.report': 'レポート',
   'settings.page.save': '保存する',
   'settings.page.back': '戻る',

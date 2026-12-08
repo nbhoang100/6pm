@@ -32,8 +32,6 @@ export interface NativeReach {
   readonly bankAlerts: boolean;
   /** Bank alerts come through Android's notification listener, not a Shortcuts automation. */
   readonly alertListener: boolean;
-  /** "Log in 6pm" said to Siri: App Shortcuts list it from iOS 17.4. */
-  readonly siri: boolean;
   /** Back Tap opening Quick add: the Quick add shortcut exists from iOS 18. */
   readonly backTap: boolean;
 }
@@ -60,6 +58,5 @@ export const nativeReach: NativeReach = {
   appleSignIn: ios,
   bankAlerts,
   alertListener: !ios && bankAlerts,
-  siri: iosVersion() >= 17.04,
   backTap: iosVersion() >= 18,
 };

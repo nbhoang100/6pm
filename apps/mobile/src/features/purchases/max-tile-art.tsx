@@ -12,9 +12,7 @@ import { Symbol } from '../../ui/icons/symbol';
 import { useClock } from '../../ui/theme/clock';
 import { useTheme } from '../../ui/theme/theme';
 import { body, display, leading, mono } from '../../ui/type/fonts';
-import { LookSkyPreview } from '../looks/look-sky-preview';
 import type { MaxFrom } from './max-context';
-import { SCENE_LOOKS } from './products';
 import { MAX_CREAM, MAX_INK } from './max-colours';
 
 /** The widget's number lifts off a dark sky; on a light one it is the look's own ink. */
@@ -129,8 +127,6 @@ export const SPINES = [
 /** The picture at the top of each feature tile (prototype `App:1087-1097`). */
 export function TileArt({
   tile,
-  hour,
-  configs,
   safe,
 }: {
   readonly tile: MaxFrom;
@@ -144,52 +140,6 @@ export function TileArt({
   const { now } = useClock();
   switch (tile) {
     case 'looks':
-      return (
-        <View
-          style={{
-            height: 60,
-            paddingTop: 2,
-            flexDirection: 'row',
-            alignItems: 'flex-end',
-            gap: 6,
-          }}
-        >
-          {SCENE_LOOKS.map((look) => (
-            <View
-              key={look}
-              style={{
-                width: 42,
-                height: 58,
-                borderRadius: 11,
-                overflow: 'hidden',
-                boxShadow: '0 6px 14px rgba(0,0,0,.4)',
-              }}
-            >
-              <LookSkyPreview
-                look={look}
-                hour={hour}
-                config={configs[look]}
-                width={42}
-                height={58}
-                running={false}
-                lift={20}
-              />
-              <View
-                pointerEvents="none"
-                style={{
-                  position: 'absolute',
-                  top: 0,
-                  right: 0,
-                  bottom: 0,
-                  left: 0,
-                  borderRadius: 11,
-                  boxShadow: 'inset 0 0 0 0.5px rgba(255,255,255,.2)',
-                }}
-              />
-            </View>
-          ))}
-        </View>
-      );
     case 'ask':
       return (
         <View style={{ gap: 5, alignItems: 'flex-start' }}>

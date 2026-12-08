@@ -29,17 +29,6 @@ export default function SettingsUtilities() {
             })}
           />
         ) : null}
-        {nativeReach.backTap ? (
-          <SettingRow
-            icon="touch_app"
-            label={t('capture.backTap.name')}
-            value={t('capture.status.on')}
-            onPress={() => router.push({
-              pathname: '/capture-guide',
-              params: { source: 'backTap' },
-            })}
-          />
-        ) : null}
         <SettingsBanksRow />
         <ReceivingAccountRow />
         <TravelSettingsRow />

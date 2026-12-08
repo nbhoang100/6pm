@@ -45,8 +45,6 @@ import { CASH_WALLET } from '../features/quick-add/wallet-options';
 import { useWalletOptions } from '../features/quick-add/use-wallet-options';
 import { ChoiceMenu } from '../ui/primitives/choice-menu';
 import { WhoFrom } from '../features/quick-add/who-from';
-import { QuickVoicePanel } from '../features/voice/quick-voice';
-import { useVoiceEntry } from '../features/voice/use-voice-entry';
 import { useTravel } from '../features/travel/travel-provider';
 import { initialKeypad, useTravelEntry } from '../features/travel/use-travel-entry';
 import { useI18n } from '../i18n/i18n';
@@ -194,26 +192,6 @@ export default function QuickAdd() {
   const lixi = useLixiEntry({ saving, wallet, onKept: edge.dismiss });
   const envelopesOn = lixi.on;
   const [mode, setMode] = useState<QuickMode>('keypad');
-  const voice = useVoiceEntry({
-    onEnvelopes: (said) => {
-      if (!lixi.heard(said)) return false;
-      setMode('envelopes');
-      return true;
-    },
-    language,
-    categories: snap.categories,
-    rules,
-    // Spoken amounts are in the home currency; the currency key still flips to the trip's after.
-    setKeys: (next) => {
-      setCalculation(null);
-      setCalcError(false);
-      setKeys((k) => (k.foreign ? { ...next, foreign: k.foreign } : next));
-    },
-    setNote,
-    setPicked,
-  });
-  const voiceOff = voice.dictation.state.phase === 'unavailable';
-  const listeningOpen = voice.stage !== 'closed';
   const learned = ruleCategoryFor(
     ruleIndex(rules),
     note,
@@ -304,7 +282,7 @@ export default function QuickAdd() {
 
     setRetryPhotos(false);
     haptics.success();
-    if (splitting && !voice.incoming) {
+    if (splitting) {
       router.replace({ pathname: '/split', params: { spend: id } });
       return;
     }
@@ -324,36 +302,20 @@ export default function QuickAdd() {
     // A second tap before the sheet has closed must not write the spend again.
     if (amount <= 0 || !category || saving.current) return;
     saving.current = true;
-    // Money said to have come in waits for the close, which asks where it goes.
     let savedId: string | null = null;
     const saved = await run(async () => {
-      const row = await actions.addSpend(
-        voice.incoming
-          ? {
-              amount,
-              day: selectedDay,
-              at: selectedAt,
-              categoryId: category.id,
-              merchant: note.trim(),
-              source: 'voice',
-              status: 'caught',
-              wallet,
-              foreignAmount: entry.foreignAmount,
-              direction: 'in',
-            }
-          : {
-              amount,
-              day: selectedDay,
-              at: selectedAt,
-              categoryId: category.id,
-              merchant: note.trim() || category.name,
-              source: voice.said ? 'voice' : 'manual',
-              status: 'kept',
-              wallet,
-              foreignAmount: entry.foreignAmount,
-              fromPot,
-            },
-      );
+      const row = await actions.addSpend({
+        amount,
+        day: selectedDay,
+        at: selectedAt,
+        categoryId: category.id,
+        merchant: note.trim() || category.name,
+        source: 'manual',
+        status: 'kept',
+        wallet,
+        foreignAmount: entry.foreignAmount,
+        fromPot,
+      });
       savedId = row.id;
     });
     if (!saved) {
@@ -369,8 +331,6 @@ export default function QuickAdd() {
   };
 
   const turn = (next: QuickFace) => {
-    // Voice fills the spend's face only: it stops as the ticket turns over.
-    if (listeningOpen) voice.tapMain();
     setMode('keypad');
     setFace(next);
   };
@@ -422,16 +382,9 @@ export default function QuickAdd() {
             <QuickModeSwitch
               mode={mode}
               envelope={lixi.season.envelope}
-              listening={listeningOpen}
               onMode={(next) => {
                 haptics.tick();
-                if (listeningOpen) voice.tapMain();
                 setMode(next);
-              }}
-              onVoice={() => {
-                if (listeningOpen) return;
-                setMode('keypad');
-                voice.tapMic();
               }}
             />
           ) : (
@@ -449,47 +402,44 @@ export default function QuickAdd() {
     </View>
   );
 
-  const heard = voice.heard !== null ? t('voice.heard', { said: voice.heard }) : null;
-  const todayStays =
-    fromJar && !voice.incoming && heard === null
-      ? t('quick.todayStays', { amount: money.number(Math.max(0, fromChoice?.todayStays ?? 0)) })
-      : null;
+  const todayStays = fromJar
+    ? t('quick.todayStays', {
+        amount: money.number(Math.max(0, fromChoice?.todayStays ?? 0)),
+      })
+    : null;
   const spendHint =
     todayStays ??
-    heard ??
-    (voiceOff
-      ? t('quick.hintKeys', { amount: money.full(toMinor(45_000, money.currency)) })
-      : t('quick.hint'));
+    t('quick.hintKeys', {
+      amount: money.full(toMinor(45_000, money.currency)),
+    });
   const spendTicket = (
     <QuickTicket
       heading={t('quick.ticket', { no: String(snap.cycleSpends.length + 1).padStart(3, '0') })}
       stamp={stamp}
       onStamp={() => setPickingDate(v => !v)}
       amount={amount}
-      typed={voice.incoming ? { ...entry.typed, sign: '+' } : entry.typed}
-      incoming={voice.incoming}
+      typed={entry.typed}
+      incoming={false}
       hint={spendHint}
-      line={todayStays ?? heard ?? entry.underneath ?? ''}
+      line={todayStays ?? entry.underneath ?? ''}
       note={note}
       placeholder={t('quick.what')}
       onNote={setNote}
       tile={
         <CategoryTile
           icon={
-            voice.incoming
-              ? 'payments'
-              : category && isSymbolName(category.icon)
-                ? category.icon
-                : 'payments'
+            category && isSymbolName(category.icon)
+              ? category.icon
+              : 'payments'
           }
-          hue={voice.incoming ? moneyInInk.hue : (category?.hue ?? 80)}
+          hue={category?.hue ?? 80}
           size={42}
           radius={14}
           glyph={23}
         />
       }
       onPhoto={waitingPhoto.photos.length > 0}
-      categoryLine={`${voice.incoming ? t('moneyIn.name') : (category?.name ?? '')}`}
+      categoryLine={category?.name ?? ''}
     />
   );
   const inTicket = (
@@ -738,7 +688,6 @@ export default function QuickAdd() {
                     chosen={categoryId}
                     onPick={(id) => setPicked(id)}
                   />
-                  {voice.incoming ? null : (
                     <QuickTools
                       splitting={splitting}
                       onSplit={setSplitting}
@@ -748,7 +697,6 @@ export default function QuickAdd() {
                       onFromPot={setFromPot}
                       amount={amount}
                     />
-                  )}
                 </View>
               }
               into={
@@ -780,21 +728,9 @@ export default function QuickAdd() {
           }}
         >
             <QuickKeypad
-              onKey={(key) => {
-                voice.forgetHeard();
-                pressCalculator(key);
-              }}
+              onKey={pressCalculator}
               currency={entry.currencyKey}
               decimal={entry.decimal}
-              stage={voice.stage}
-              panel={
-                <QuickVoicePanel
-                  stage={voice.stage}
-                  transcript={voice.dictation.transcript}
-                  chips={voice.chips}
-                  serious={snap.plan?.serious ?? false}
-                />
-              }
               pending={calculation !== null}
               expression={calcError
                 ? (language === 'vi' ? 'Phép tính không hợp lệ' : 'Invalid calculation')
@@ -806,9 +742,6 @@ export default function QuickAdd() {
                 if (calculation) finishCalculation();
                 else void save();
               }}
-              onMic={voice.tapMic}
-              onVoiceMain={voice.tapMain}
-              micOff={face === 'in'}
             />
         </View>
       ) : null}

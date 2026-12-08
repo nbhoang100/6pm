@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import { moneyFormat, moneyLocale, payCycleOn, VND, type SpendRow } from '@6pm/domain';
 import { t as translate } from '@6pm/i18n';
-import { paletteFor } from '@6pm/theme';
+import { spendmatePalette } from '@6pm/theme';
 
 import type { RunningActivity } from '../../../modules/surfaces';
 import type { MoneySnapshot } from '../../data/money-store';
@@ -149,7 +149,7 @@ describe('pendingPayState', () => {
     const state = pendingPayState(newer, {
       t: (key, ...params) => translate('en', key, ...params),
       format: moneyFormat(moneyLocale(VND, 'en')),
-      palette: paletteFor({ look: 'golden', hour: 18, serious: false }),
+      palette: spendmatePalette('sand'),
       serious: false,
     });
     expect(state).toMatchObject({
@@ -168,7 +168,7 @@ describe('pendingPayState', () => {
     const serious = pendingPayState(newer, {
       t: (key, ...params) => translate('vi', key, ...params),
       format: moneyFormat(moneyLocale(VND, 'vi')),
-      palette: paletteFor({ look: 'golden', hour: 18, serious: true }),
+      palette: spendmatePalette('sand'),
       serious: true,
     });
     expect(serious.companion).toBeNull();
@@ -181,7 +181,7 @@ describe('pendingPayState', () => {
       {
         t: (key, ...params) => translate('en', key, ...params),
         format: moneyFormat(moneyLocale(VND, 'en')),
-        palette: paletteFor({ look: 'golden', hour: 18, serious: false }),
+        palette: spendmatePalette('sand'),
         serious: false,
       },
     );
@@ -191,7 +191,7 @@ describe('pendingPayState', () => {
 
   it('writes a large waiting payment the short way of the app’s language', () => {
     const big = { ...newer, amount: 1_250_000 };
-    const palette = paletteFor({ look: 'golden', hour: 18, serious: false });
+    const palette = spendmatePalette('sand');
     const inEnglish = pendingPayState(big, {
       t: (key, ...params) => translate('en', key, ...params),
       format: moneyFormat(moneyLocale(VND, 'en')),

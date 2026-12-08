@@ -1,11 +1,9 @@
 {
   "ios": {
-    "NSCameraUsageDescription": "6pm utilise l’appareil photo pour lire les codes QR et les tickets que tu scannes, et pour prendre la photo que tu gardes avec une dépense. Les photos restent sur ton iPhone, sauf un ticket à lire de plus près et ta sauvegarde chiffrée.",
-    "NSMicrophoneUsageDescription": "6pm t’écoute pendant que tu dictes une dépense. Ta voix est envoyée à un service de transcription pour être écrite, ou reste sur cet iPhone en mode sur l’appareil.",
-    "NSSpeechRecognitionUsageDescription": "6pm transforme ce que tu dis en un montant et un nom.",
-    "NSPhotoLibraryUsageDescription": "6pm enregistre uniquement ton ticket de clôture et ton journal d’argent dans Photos. Il ne parcourt jamais ta photothèque.",
-    "NSPhotoLibraryAddUsageDescription": "6pm enregistre ton ticket de clôture et ton journal d’argent dans Photos quand tu le lui demandes.",
-    "NSLocationWhenInUseUsageDescription": "6pm vérifie dans quel pays tu te trouves pour que le Mode voyage s’active tout seul à l’étranger."
+    "NSCameraUsageDescription": "SpendMate utilise l’appareil photo pour lire les codes QR et les tickets que tu scannes, et pour prendre la photo que tu gardes avec une dépense. Les photos restent sur ton iPhone, sauf un ticket à lire de plus près et ta sauvegarde chiffrée.",
+    "NSPhotoLibraryUsageDescription": "SpendMate enregistre uniquement ton ticket de clôture et ton journal d’argent dans Photos. Il ne parcourt jamais ta photothèque.",
+    "NSPhotoLibraryAddUsageDescription": "SpendMate enregistre ton ticket de clôture et ton journal d’argent dans Photos quand tu le lui demandes.",
+    "NSLocationWhenInUseUsageDescription": "SpendMate vérifie dans quel pays tu te trouves pour que le Mode voyage s’active tout seul à l’étranger."
   },
   "android": {
     "sixpm_shortcut_scan": "Scanner QR",
@@ -24,6 +22,6 @@
     "sixpm_widget_streak_description": "Les soirs clôturés d’affilée, chacun avec son ciel.",
     "sixpm_widget_jar_name": "Un bocal",
     "sixpm_widget_jar_description": "Un bocal, en compte à rebours jusqu’à son jour.",
-    "sixpm_widget_set_up": "Ouvre 6pm pour commencer"
+    "sixpm_widget_set_up": "Ouvre SpendMate pour commencer"
   }
 }

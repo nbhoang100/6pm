@@ -9,9 +9,20 @@ import {
   type SurfaceSnapshot,
 } from '@6pm/domain';
 import { localeOf, type Language } from '@6pm/i18n';
-import { widgetSunAt, widgetSunKind, type LookId } from '@6pm/theme';
+import { type ThemeId } from '@6pm/theme';
 
 import type { I18n } from '../../i18n/i18n';
+
+// Preserve the native widget time classification without the old theme engine.
+function widgetTimeKind(
+  hour: number,
+  closeHour: number,
+): 'day' | 'noon' | 'dusk' | 'night' {
+  if (hour >= 20.5 || hour < 6) return 'night';
+  if (hour >= Math.min(closeHour, 17.5)) return 'dusk';
+  if (hour >= 11) return 'noon';
+  return 'day';
+}
 
 type Card = NonNullable<SurfaceSnapshot['entries'][number]['card']>;
 
@@ -44,7 +55,7 @@ export interface CardContext {
   /** 'HH:MM': when the person closes. */
   readonly closeAt: string;
   /** The look the widgets wear: Golden Hour's sun moves through the day, the others' stay clear. */
-  readonly look?: LookId;
+  readonly look?: ThemeId;
 }
 
 /** Sentence-case words set in capitals, as the kickers are, in the app's language. */
@@ -77,8 +88,8 @@ export function cardOf(
   const shown = phase === 'closed' && closed ? closed.next : day.number;
   const safe = Math.max(0, shown.safe);
   const short = format.short(safe);
-  const sun = widgetSunAt(hour, context.look);
-  const sunKind = widgetSunKind(hour, hoursOf(closeAt));
+  const sun = { x: 0.5, y: 0.5, xs: 0.5, ys: 0.5 };
+  const sunKind = widgetTimeKind(hour, hoursOf(closeAt));
   const base = {
     phase,
     hour,

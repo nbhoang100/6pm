@@ -62,13 +62,13 @@ describe('the section Settings draws', () => {
 
   it('puts the way that caught last first and the ways to set up at the foot', () => {
     const { rows } = section([seen('qr', 2), seen('email', 0), seen('voice', 5)]);
-    expect(rows.map((r) => r.way)).toEqual(['email', 'scan', 'voice', 'share', 'alerts', 'wallet']);
+    expect(rows.map((r) => r.way)).toEqual(['email', 'scan', 'share', 'alerts', 'wallet']);
   });
 
   it('keeps a quiet way in its own place', () => {
     const busyMb = [3, 4, 5, 6, 7, 8].map((d) => seen('alert', d, 'MB Bank'));
     const { rows } = section([...busyMb, seen('qr', 1), seen('email', 0)]);
-    expect(rows.map((r) => r.way)).toEqual(['email', 'scan', 'alerts', 'share', 'voice', 'wallet']);
+    expect(rows.map((r) => r.way)).toEqual(['email', 'scan', 'alerts', 'share', 'wallet']);
   });
 
   it('counts every catch on the strips', () => {

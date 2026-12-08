@@ -77,8 +77,6 @@ export const viToday: { readonly [Key in keyof typeof enToday]: Entry } = {
   'quick.cancel': 'Huỷ',
   'quick.title': 'Khoản chi mới',
   'quick.ticket': 'SpendMate · Số {no}',
-  'today.pull.add': 'Kéo để thêm',
-  'today.pull.release': 'Thả ra để thêm',
   'quick.hint': "Nhập số tiền hoặc chạm micrô",
   'quick.hintKeys': "Nhập trực tiếp số tiền, ví dụ {amount}",
   'quick.what': 'Khoản gì vậy?',

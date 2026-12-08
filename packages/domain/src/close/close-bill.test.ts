@@ -22,18 +22,18 @@ describe('the close asks about bill payments', () => {
     { id: 'payoff', askBill: REPAYMENT },
   ];
 
-  it('asks each one after the cash step, in order, then goes on to the receipt', () => {
+  it('asks each one after sorting, in order, then goes on to the receipt', () => {
     let s = run(startClose(cards), ...keepAll(['coffee', 'statement', 'payoff']));
-    s = run(s, { type: 'sortedShown' }, { type: 'cashDone' });
+    s = run(s, { type: 'sortedShown' });
     expect(s.step).toBe('bill');
     expect(billQuestion(s)?.id).toBe('statement');
-    expect(stepPosition(s.step).index).toBe(3);
+    expect(stepPosition(s.step).index).toBe(2);
     s = run(s, { type: 'answerBill', id: 'statement', paid: true });
     expect(s.step).toBe('bill');
     expect(billQuestion(s)?.id).toBe('payoff');
     s = run(s, { type: 'answerBill', id: 'payoff', paid: false });
     // The statement paid a bill: it is not spending, so it is never asked about as work.
-    expect(s.step).toBe('receipt');
+    expect(s.step).toBe('readyToFinish');
     expect(s.billAnswers).toEqual({ statement: true, payoff: false });
   });
 
@@ -42,7 +42,6 @@ describe('the close asks about bill payments', () => {
       startClose(cards),
       ...keepAll(['coffee', 'statement', 'payoff']),
       { type: 'sortedShown' },
-      { type: 'cashDone' },
       { type: 'answerBill', id: 'statement', paid: false },
       { type: 'answerBill', id: 'payoff', paid: true },
     );
@@ -56,12 +55,11 @@ describe('the close asks about bill payments', () => {
       { type: 'decide', id: 'statement', verdict: 'notMine' },
       { type: 'decide', id: 'payoff', verdict: 'kept' },
       { type: 'sortedShown' },
-      { type: 'cashDone' },
     );
     expect(billQuestion(s)?.id).toBe('payoff');
     expect(run(s, { type: 'answerBill', id: 'statement', paid: true })).toBe(s);
     s = run(s, { type: 'answerBill', id: 'payoff', paid: true });
-    expect(s.step).toBe('receipt');
+    expect(s.step).toBe('readyToFinish');
   });
 
   it('keeps its place when left and resumed', () => {
@@ -69,7 +67,6 @@ describe('the close asks about bill payments', () => {
       startClose(cards),
       ...keepAll(['coffee', 'statement', 'payoff']),
       { type: 'sortedShown' },
-      { type: 'cashDone' },
       { type: 'answerBill', id: 'statement', paid: true },
       { type: 'pause' },
       { type: 'resume' },
@@ -80,6 +77,6 @@ describe('the close asks about bill payments', () => {
 
   it('goes straight to the receipt when nothing looks like a bill', () => {
     const s = run(startClose([{ id: 'coffee' }]), ...keepAll(['coffee']), { type: 'sortedShown' });
-    expect(run(s, { type: 'cashDone' }).step).toBe('receipt');
+    expect(s.step).toBe('readyToFinish');
   });
 });

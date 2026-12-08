@@ -181,8 +181,6 @@ export const deToday: { readonly [Key in keyof typeof enToday]: Entry } = {
   'details.bill.amount': '„{bill}“ kostet sonst {old}. Ab jetzt {new}?',
   'source.alert': 'Bankmitteilung',
   'source.import': 'Mitgebracht',
-  'today.pull.add': 'Ziehen zum Erfassen',
-  'today.pull.release': 'Loslassen zum Erfassen',
   'tabs.report': 'Berichte',
   'settings.page.save': 'Speichern',
   'settings.page.back': 'Zurück',

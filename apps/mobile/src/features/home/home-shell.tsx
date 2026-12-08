@@ -3,16 +3,13 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import { memo, startTransition, useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import type Animated from 'react-native-reanimated';
-import { scrollTo, useAnimatedRef, useDerivedValue } from 'react-native-reanimated';
+import { scrollTo, useAnimatedRef } from 'react-native-reanimated';
 import { scheduleOnUI } from 'react-native-worklets';
 
 import type { DailyNumber } from '@6pm/domain';
 
-import { useMoney } from '../../data/money-provider';
 import { haptics } from '../../ui/haptics';
 import { useDesignInsets } from '../../ui/layout/design-insets';
-import { Sky } from '../../ui/sky/sky';
-import { useClock } from '../../ui/theme/clock';
 import { useTheme } from '../../ui/theme/theme';
 import { DiaryPage } from '../diary/diary-page';
 import { PlanPage } from '../plan/plan-page';
@@ -20,10 +17,10 @@ import { SettingsContent } from '../../app/settings';
 import { TodayPage } from '../today/today-page';
 import { onDiaryTabRequest } from '../today/diary-request';
 import { onHomeTabRequest } from './home-tab-request';
-import { HeaderMeasureProvider, useHeaderGeoms } from './header-measure';
+import { HeaderMeasureProvider } from './header-measure';
 import { HomeNavProvider, type HomeNav } from './home-nav';
 import { HomePage } from './home-page';
-import { HomeScrollProvider, useHomeScroll, useHomePageScroll } from './home-scroll';
+import { HomeScrollProvider, useHomePageScroll } from './home-scroll';
 import { HOME_TABS, type HomeTab } from './home-tabs';
 import { HomeTopNav } from './home-top-nav';
 import { useHomeVisible } from './home-visible';
@@ -38,7 +35,6 @@ import { DayPane } from '../duo/day-pane';
 import { useFoldForm } from '../../ui/layout/fold';
 import { TabBar, TabBarRow } from './tab-bar';
 import { useHomePager } from './use-home-pager';
-import { useSkyHeader } from './use-sky-header';
 
 /** Plan and Diary are built after Today has been on screen for a while, one after the other. */
 const PREMOUNT_PLAN_MS = 600;
@@ -55,8 +51,7 @@ type Mounted = readonly [boolean, boolean, boolean, boolean];
 
 function Shell({ day, initialTab }: { readonly day: DailyNumber; readonly initialTab: HomeTab }) {
   const router = useRouter();
-  const { palette, look, serious } = useTheme();
-  const { hour } = useClock();
+  const { palette } = useTheme();
   const { bottom, rail, insets } = useDesignInsets();
   // On the iPhone Duo the pages stop at the side rail; the sky still runs under it. A folding
   // phone opened into two pages gives them the left one and the month fills the right one.
@@ -71,7 +66,6 @@ function Shell({ day, initialTab }: { readonly day: DailyNumber; readonly initia
   const paneBottom = rail > 0 ? PANE_EDGE : insets.bottom + PANE_EDGE;
   const page = useSpreadPage(spread !== null);
   const { pane, diaryDay, affording } = page;
-  const { y } = useHomeScroll();
   const [tab, setTab] = useState<HomeTab>(initialTab);
   const startIndex = HOME_TABS.indexOf(initialTab);
   const [mounted, setMounted] = useState<Mounted>(() => [true, startIndex === 1, startIndex === 2, startIndex === 3]);
@@ -84,9 +78,6 @@ function Shell({ day, initialTab }: { readonly day: DailyNumber; readonly initia
     [todayRef, planRef, diaryRef, settingsRef],
   );
   const homeVisible = useHomeVisible();
-  const money = useMoney();
-  // Neon Alley's sign knows when the day is closed.
-  const closedToday = money.closedDays.some((d) => d.day === money.today);
 
   const build = useCallback((index: number) => {
     setMounted((current) =>
@@ -113,14 +104,6 @@ function Shell({ day, initialTab }: { readonly day: DailyNumber; readonly initia
     build,
     onCommit: commitTab,
   });
-  const hasSpread = spread !== null;
-  const skyActive = useDerivedValue(
-    () => homeVisible.get() &&
-      (hasSpread || Math.abs(position.get() - 3) > 0.001),
-  );
-  const sunShown = useDerivedValue(() => tabIndex.get() === 0);
-  const geoms = useHeaderGeoms();
-  const skyHeader = useSkyHeader({ position, tabIndex, geoms, scroll: y });
 
   const goToTab = useCallback((next: HomeTab) => goTo(HOME_TABS.indexOf(next)), [goTo]);
   const homeNav = useMemo<HomeNav>(() => ({ tabIndex, goToTab }), [tabIndex, goToTab]);
@@ -151,10 +134,6 @@ function Shell({ day, initialTab }: { readonly day: DailyNumber; readonly initia
 
   const openQuickAdd = useCallback(() => router.push('/quick-add'), [router]);
   const openScan = useCallback(() => router.push('/scan'), [router]);
-  const sun = useMemo(
-    () => ({ flag: sunShown, initial: initialTab === 'today' }),
-    [sunShown, initialTab],
-  );
 
   return (
     <HomeNavProvider value={homeNav}>
@@ -163,16 +142,7 @@ function Shell({ day, initialTab }: { readonly day: DailyNumber; readonly initia
           <OpenAskProvider value={spread ? page.openAsk : null}>
             <DiaryBridgeProvider value={spread ? page.setDiaryDay : null}>
               <View style={{ flex: 1, backgroundColor: palette.st[2] }}>
-                <Sky
-                  look={look}
-                  hour={hour}
-                  serious={serious}
-                  closed={closedToday}
-                  scrollY={y}
-                  showSun={sun}
-                  active={skyActive}
-                  header={skyHeader}
-                />
+
                 <GestureDetector gesture={pan}>
                   <View
                     collapsable={false}

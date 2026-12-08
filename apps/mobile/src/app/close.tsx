@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import {
-  clockOf,
   isBigMoneyIn,
   monthlyIncomeOf,
   offersPlanUpdate,
@@ -20,7 +19,6 @@ import { readRememberedMoney } from '../data/remembered-money';
 import { readJarAsks, type JarAsks } from '../data/jar-asks';
 import { readReadyShown } from '../data/jar-ready';
 import { useMoney, useMoneyActions, useMoneyStore } from '../data/money-provider';
-import { CashCustom } from '../features/close/cash-custom';
 import { BillQuestionStep } from '../features/close/close-bill-question';
 import { CloseCards } from '../features/close/close-cards';
 import { CloseEdit } from '../features/close/close-edit';
@@ -29,14 +27,10 @@ import { MoneyQuestionStep } from '../features/close/close-money-question';
 import { PaydayStep, useLatePayCard } from '../features/close/close-payday-step';
 import { PotQuestionStep } from '../features/close/close-pot-question';
 import { PotReadyStep } from '../features/close/close-pot-ready';
-import { CloseReceiptStep } from '../features/close/close-receipt-step';
-import { CloseRevealStep } from '../features/close/close-reveal-step';
-import { useStreakMilestone } from '../features/sharing/streak-offer';
-import { CashStep, SortedStep } from '../features/close/close-steps';
+import { SortedStep } from '../features/close/close-steps';
 import { WorkQuestionStep } from '../features/close/close-work-question';
 import { CloseTopBar } from '../features/close/close-top-bar';
 import { useClose } from '../features/close/use-close';
-import { useCloseCash } from '../features/close/use-close-cash';
 import { useClosingNumber } from '../features/close/use-closing-number';
 import { useRuleOffer } from '../features/close/use-rule-offer';
 import { TwinOfferPill } from '../features/close/twin-offer-pill';
@@ -50,7 +44,6 @@ import { Symbol } from '../ui/icons/symbol';
 import { PressScale } from '../ui/primitives/press-scale';
 import { body } from '../ui/type/fonts';
 import { useDesignInsets } from '../ui/layout/design-insets';
-import { useClock } from '../ui/theme/clock';
 import { useTheme } from '../ui/theme/theme';
 import { CloseBook } from '../features/duo/close-book';
 import { CloseLedger, type CardPress } from '../features/duo/close-ledger';
@@ -65,10 +58,8 @@ const COLUMN = 362;
 
 const STEP_KEYS = [
   'close.step.cards',
-  'close.step.cash',
   'close.step.check',
-  'close.step.receipt',
-  'close.step.tomorrow',
+  'common.done',
 ] as const;
 
 /**
@@ -142,7 +133,6 @@ function CloseOpen({
   const { palette } = useTheme();
   const { t, language } = useI18n();
   const money = useMoneyFormat();
-  const { now } = useClock();
   const { top, bottom, rail } = useDesignInsets();
   const snap = useMoney();
   const actions = useMoneyActions();
@@ -152,14 +142,11 @@ function CloseOpen({
   const day = useClosingNumber(close.day);
   const { state, dispatch, run } = close;
   const [editing, setEditing] = useState<string | null>(null);
-  const [typingCash, setTypingCash] = useState(false);
   const rules = useRuleOffer(actions, state.step);
   const twinOffer = useTwinOffer(
     actions,
     state.step === 'cards' ? remainingCardId(close.cards) : undefined,
   );
-  const { chips, categoryFor, addCash } = useCloseCash(close);
-  const [closedAt] = useState(() => clockOf(now.getHours() + now.getMinutes() / 60));
   // The iPhone Duo opened: the Close is an open book, the step left, the ledger right.
   const form = useFoldForm();
   const book = form.kind === 'spread' ? form : null;
@@ -168,11 +155,11 @@ function CloseOpen({
   const leaveCard = useRef<(() => void) | null>(null);
   const joining = useRef<{ readonly id: string; readonly typed: SpendRow } | null>(null);
   const finish = useFinishClose(close, day);
-  // Read now so the reveal draws a streak milestone on its first frame.
-  const milestone = useStreakMilestone(close.day);
   const latePay = useLatePayCard(state.latePay, day, close.day);
-  // Folded shut once nothing is left to confirm, the day is closed, as the reveal's Done does.
-  useFoldShut(() => void finish(), state.step !== 'cards');
+  // Finish only after all required decisions are complete.
+  useFoldShut(() => {
+    if (state.step === 'readyToFinish' && !state.paused) void finish();
+  }, state.step === 'readyToFinish' && !state.paused);
 
   if (!day || !snap.plan) return null;
 
@@ -246,7 +233,7 @@ function CloseOpen({
             : (STEP_KEYS[position.index - 1] ?? 'close.step.cards'),
         )}
         closeLabel={t('common.done')}
-        onClose={() => (state.step === 'reveal' ? void finish() : router.back())}
+        onClose={() => router.back()}
       />
 
       {state.step === 'payday' && latePay !== null && state.latePay ? (
@@ -329,24 +316,6 @@ function CloseOpen({
           undoLabel={t('close.undoLast')}
           canUndo={state.undoable !== null}
           onUndo={close.undo}
-        />
-      ) : null}
-      {state.step === 'cash' ? (
-        <CashStep
-          title={state.sweep ? t('close.cash.sweep') : t('close.cash.title')}
-          sub={t('close.cash.sub')}
-          chips={chips}
-          added={close.cash}
-          totalLabel={t('close.cash.total')}
-          doneLabel={t('close.cash.done')}
-          noneLabel={t('close.cash.none')}
-          otherLabel={t('close.cash.other')}
-          onAdd={(chip) => addCash(chip.name, chip.amount, categoryFor(chip.key), chip.key)}
-          onSaid={(said) =>
-            addCash(said.name, said.amount, categoryFor(said.key), said.key, 'voice')
-          }
-          onOther={() => setTypingCash(true)}
-          onDone={() => dispatch({ type: 'cashDone' })}
         />
       ) : null}
       {state.step === 'bill' ? (
@@ -452,22 +421,23 @@ function CloseOpen({
       {state.step === 'takings' ? (
         <TakingsStep day={close.day} onDone={() => dispatch({ type: 'takingsDone' })} />
       ) : null}
-      {state.step === 'receipt' ? (
-        <CloseReceiptStep
-          day={close.day}
-          closedAt={closedAt}
-          spent={day.spent}
-          tomorrow={day.tomorrow}
-          onNext={() => dispatch({ type: 'receiptDone' })}
-        />
-      ) : null}
-      {state.step === 'reveal' ? (
-        <CloseRevealStep
-          day={close.day}
-          number={day}
-          milestone={milestone}
-          onDone={() => void finish()}
-        />
+      {state.step === 'readyToFinish' && !state.paused ? (
+        <View style={{ flex: 1, justifyContent: 'center' }}>
+          <PressScale
+            onPress={() => void finish()}
+            style={{
+              minHeight: 52,
+              borderRadius: 26,
+              backgroundColor: palette.glass,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Text style={{ ...body(17, 600), color: palette.ink }}>
+              {t('common.done')}
+            </Text>
+          </PressScale>
+        </View>
       ) : null}
     </>
   );
@@ -565,20 +535,6 @@ function CloseOpen({
                 },
               }
             : {})}
-        />
-      ) : null}
-      {typingCash ? (
-        <CashCustom
-          title={t('close.cash.otherTitle')}
-          addLabel={t('close.cash.add')}
-          categories={snap.categories}
-          initialCategoryId={categoryFor('food')}
-          onCancel={() => setTypingCash(false)}
-          onAdd={(amount, categoryId) => {
-            setTypingCash(false);
-            const name = snap.categories.find((c) => c.id === categoryId)?.name ?? t('source.cash');
-            addCash(name, amount, categoryId, 'custom');
-          }}
         />
       ) : null}
     </View>

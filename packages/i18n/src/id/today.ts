@@ -170,8 +170,6 @@ export const idToday: { readonly [Key in keyof typeof enToday]: Entry } = {
   'details.bill.amount': '{bill} biasanya {old}. Jadikan {new} mulai sekarang?',
   'source.alert': 'Notifikasi bank',
   'source.import': 'Dibawa masuk',
-  'today.pull.add': 'Tarik untuk tambah',
-  'today.pull.release': 'Lepas untuk tambah',
   'tabs.report': 'Laporan',
   'settings.page.save': 'Simpan',
   'settings.page.back': 'Kembali',

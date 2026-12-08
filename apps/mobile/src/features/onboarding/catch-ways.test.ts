@@ -5,22 +5,25 @@ import { currencyOf, VND } from '@6pm/domain';
 import { catchWaysFor, listenWaysOf, readyWays, selfRunningOf, setupCardsOf } from './catch-ways';
 
 describe('the ways onboarding shows', () => {
-  it('offers receipt email in server mode', () => {
-    expect(catchWaysFor(VND)).toEqual(['scan', 'share', 'wallet', 'email', 'add', 'lock']);
-    expect(catchWaysFor(VND, 'server')).toContain('email');
+  it('never offers removed email and Apple Pay automations', () => {
+    expect(catchWaysFor(VND)).toEqual(['scan', 'share', 'add', 'lock']);
+    for (const mode of ['server', 'device'] as const) {
+      expect(catchWaysFor(VND, mode)).not.toContain('email');
+      expect(catchWaysFor(VND, mode)).not.toContain('wallet');
+    }
   });
 
-  it('leaves receipt email out in on-device mode, where it does not exist', () => {
+  it('offers the same supported ways in on-device mode', () => {
     const ways = catchWaysFor(VND, 'device');
-    expect(ways).toEqual(['scan', 'share', 'wallet', 'add', 'lock']);
+    expect(ways).toEqual(['scan', 'share', 'add', 'lock']);
     expect(readyWays(ways)).toBe(4);
-    expect(catchWaysFor(currencyOf('USD'), 'device')).toEqual(['share', 'wallet', 'add', 'lock']);
+    expect(catchWaysFor(currencyOf('USD'), 'device')).toEqual(['share', 'add', 'lock']);
   });
 
   it('leaves out the ways a phone without their native piece cannot do', () => {
     const bare = { scan: false, share: false, wallet: false, widgets: false, alertListener: false };
     const ways = catchWaysFor(VND, 'server', bare);
-    expect(ways).toEqual(['email', 'add']);
+    expect(ways).toEqual(['add']);
     expect(readyWays(ways)).toBe(1);
     expect(catchWaysFor(VND, 'device', bare)).toEqual(['add']);
   });
@@ -34,7 +37,7 @@ describe('the ways onboarding shows', () => {
       alertListener: true,
     };
     const ways = catchWaysFor(VND, 'server', android);
-    expect(ways).toEqual(['alerts', 'scan', 'email', 'add']);
+    expect(ways).toEqual(['alerts', 'scan', 'add']);
     expect(readyWays(ways)).toBe(2);
     expect(catchWaysFor(VND)).not.toContain('alerts');
   });
@@ -72,8 +75,6 @@ describe('the ways onboarding shows', () => {
       'alerts',
       'scan',
       'share',
-      'wallet',
-      'email',
       'add',
       'lock',
     ]);
@@ -95,10 +96,10 @@ describe('where the ways that run by themselves stand', () => {
     expect(selfRunningOf(iphone, ['share', 'scan'])).toBe('toSetUp');
   });
 
-  it('is on once bank alerts, the Wallet automation or mail forwarding is set up', () => {
+  it('is on once bank alerts are set up, ignoring removed ways', () => {
     expect(selfRunningOf(iphone, ['alerts'])).toBe('on');
-    expect(selfRunningOf(iphone, ['wallet'])).toBe('on');
-    expect(selfRunningOf(iphone, ['email'])).toBe('on');
+    expect(selfRunningOf(iphone, ['wallet'])).toBe('toSetUp');
+    expect(selfRunningOf(iphone, ['email'])).toBe('toSetUp');
   });
 
   it('never counts a way the phone does not show', () => {
@@ -116,7 +117,7 @@ describe('where the ways that run by themselves stand', () => {
   it('is none on a phone with no such way: nothing there is left to set up', () => {
     const bare = { scan: true, share: false, wallet: false, widgets: false, alertListener: false };
     expect(selfRunningOf(catchWaysFor(VND, 'device', bare), [])).toBe('none');
-    expect(selfRunningOf(catchWaysFor(VND, 'server', bare), [])).toBe('toSetUp');
+    expect(selfRunningOf(catchWaysFor(VND, 'server', bare), [])).toBe('none');
   });
 });
 
@@ -132,8 +133,8 @@ describe('the ways onboarding waits on', () => {
 
   it('offers only the ways that were set up, sharing needing none', () => {
     expect(listenWaysOf(all, [])).toEqual(['share']);
-    expect(listenWaysOf(all, ['wallet'])).toEqual(['share', 'wallet']);
-    expect(listenWaysOf(all, ['alerts', 'wallet', 'email'])).toEqual(['alerts', 'share', 'wallet']);
+    expect(listenWaysOf(all, ['wallet'])).toEqual(['share']);
+    expect(listenWaysOf(all, ['alerts', 'wallet', 'email'])).toEqual(['alerts', 'share']);
   });
 
   it('offers nothing a phone cannot do', () => {
@@ -166,10 +167,9 @@ describe('the set-up cards while waiting for a first catch', () => {
     alertListener: true,
   });
 
-  it('offers both automations on an iPhone until each is set up', () => {
+  it('offers only bank alerts on a supported iPhone until set up', () => {
     expect(setupCardsOf(iphone, listenWaysOf(iphone, []), null, false)).toEqual([
       'alerts',
-      'wallet',
     ]);
     expect(setupCardsOf(iphone, listenWaysOf(iphone, ['wallet']), null, false)).toEqual(['alerts']);
     expect(setupCardsOf(iphone, listenWaysOf(iphone, ['alerts', 'wallet']), null, false)).toEqual(
@@ -184,6 +184,6 @@ describe('the set-up cards while waiting for a first catch', () => {
   });
 
   it('offers nothing a phone does not show', () => {
-    expect(setupCardsOf(catchWaysFor(VND), [], null, false)).toEqual(['wallet']);
+    expect(setupCardsOf(catchWaysFor(VND), [], null, false)).toEqual([]);
   });
 });

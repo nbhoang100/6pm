@@ -8,12 +8,12 @@
 "catchAlert.title" = "Tangkap notifikasi bank";
 "logSpend.amount" = "Jumlah";
 "logSpend.askAmount" = "Berapa jumlahnya?";
-"logSpend.description" = "Catat pengeluaran di 6pm: tap Apple Pay dari Dompet, atau yang kamu ucapkan ke Siri.";
-"logSpend.failed" = "6pm belum bisa mencatatnya. Buka 6pm dan coba Tambah cepat.";
+"logSpend.description" = "Catat pengeluaran di SpendMate: tap Apple Pay dari Dompet, atau yang kamu ucapkan ke Siri.";
+"logSpend.failed" = "SpendMate belum bisa mencatatnya. Buka SpendMate dan coba Tambah cepat.";
 "logSpend.logged" = "Tercatat.";
 "logSpend.merchant" = "Di mana";
 "logSpend.short" = "Catat pengeluaran";
-"logSpend.title" = "Catat di 6pm";
+"logSpend.title" = "Catat di SpendMate";
 "quickAdd.description" = "Buka Tambah cepat di 6pm.";
 "quickAdd.title" = "Tambah cepat";
 "scan.description" = "Buka Pindai & bayar di 6pm.";

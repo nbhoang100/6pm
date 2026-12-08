@@ -9,7 +9,7 @@
 "receipt.name" = "今日のレシート";
 "safeToday.description" = "今日使えるお金がひと目で分かります。";
 "safeToday.name" = "今日使えるお金";
-"setUp" = "6pmを開いて設定";
+"setUp" = "SpendMateを開いて設定";
 "streak.description" = "続けて締めた夜を、それぞれの空で。";
 "streak.name" = "連続記録";
 "todayList.description" = "今日の支出を新しい順に表示します。";

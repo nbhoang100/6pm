@@ -1,4 +1,10 @@
-import { DEFAULT_LOOK, LOOK_IDS, type LookId } from '@6pm/theme';
+import {
+  DEFAULT_LOOK,
+  LOOK_IDS,
+  THEME_IDS,
+  type LookId,
+  type ThemeId,
+} from '@6pm/theme';
 
 import type { CompanionSettings } from '../../data/companion-settings';
 import { isMaxForm, type CompanionForm } from '../../ui/companion/companion-mood';
@@ -30,6 +36,23 @@ export function canUseLook(look: LookId, customer: CustomerState): boolean {
  */
 export function resolveLook(chosen: LookId, customer: CustomerState): LookId {
   return canUseLook(chosen, customer) ? chosen : DEFAULT_LOOK;
+}
+
+/**
+ * SpendMate built-in themes are independent of purchases.
+ * Historical look ownership remains readable for compatibility.
+ */
+export function usableThemes(
+  _customer: CustomerState,
+): ReadonlySet<ThemeId> {
+  return new Set(THEME_IDS);
+}
+
+export function canUseTheme(
+  theme: ThemeId,
+  _customer: CustomerState,
+): boolean {
+  return (THEME_IDS as readonly string[]).includes(theme);
 }
 
 /** Every free companion is everyone's; the Max form and the paper crane while Max is on. */

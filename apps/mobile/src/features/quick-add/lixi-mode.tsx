@@ -42,16 +42,12 @@ type Shown = 'words' | 'chosen' | 'icons';
 export function QuickModeSwitch({
   mode,
   envelope,
-  listening,
   onMode,
-  onVoice,
 }: {
   readonly mode: QuickMode;
   /** The lì xì mode's name in the season's words ("Lì xì", "세뱃돈"). */
   readonly envelope: string;
-  readonly listening: boolean;
   readonly onMode: (mode: QuickMode) => void;
-  readonly onVoice: () => void;
 }) {
   const { palette } = useTheme();
   const { t } = useI18n();
@@ -99,7 +95,7 @@ export function QuickModeSwitch({
       </PressScale>
     );
   };
-  const keypadOn = mode === 'keypad' && !listening;
+  const keypadOn = mode === 'keypad';
   const envelopesOn = mode === 'envelopes';
   const compact = (on: boolean, as: Shown) => as === 'icons' || (as === 'chosen' && !on);
   const segments = (as: Shown) => (
@@ -110,7 +106,6 @@ export function QuickModeSwitch({
       {segment(envelope, 'mail', envelopesOn, true, compact(envelopesOn, as), () =>
         onMode('envelopes'),
       )}
-      {segment(t('season.quick.voice'), 'mic', listening, false, compact(listening, as), onVoice)}
     </>
   );
   const track = { flexDirection: 'row', padding: 3, borderRadius: 99 } as const;

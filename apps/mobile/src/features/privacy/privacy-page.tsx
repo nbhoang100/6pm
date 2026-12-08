@@ -28,7 +28,6 @@ import { useAiMode } from './use-ai-mode';
 
 /** The services that hear from 6pm, by their own names. */
 const ANTHROPIC = 'ANTHROPIC';
-const DEEPGRAM = 'DEEPGRAM';
 
 /** What leaves for the AI, line by line, and who gets it while AI runs on the server. */
 const LEAVES = [
@@ -36,7 +35,6 @@ const LEAVES = [
   { what: 'privacyPage.lines', to: ANTHROPIC },
   { what: 'privacyPage.receipts', to: ANTHROPIC },
   { what: 'privacyPage.alerts', to: ANTHROPIC },
-  { what: 'privacyPage.voice', to: DEEPGRAM },
 ] as const;
 
 /** The page settles first; then the slip prints down out of its slot. */

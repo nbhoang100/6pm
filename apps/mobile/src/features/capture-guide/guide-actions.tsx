@@ -228,7 +228,6 @@ function useGuideActions(
         },
       ];
     }
-    case 'siri':
     case 'backTap':
       return [];
     case 'widgets':

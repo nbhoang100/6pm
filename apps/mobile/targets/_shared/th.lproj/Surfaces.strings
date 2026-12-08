@@ -9,7 +9,7 @@
 "receipt.name" = "ใบเสร็จวันนี้";
 "safeToday.description" = "ยอดที่คุณใช้ได้วันนี้ ดูได้ในพริบตา";
 "safeToday.name" = "วันนี้ใช้ได้";
-"setUp" = "เปิด 6pm เพื่อตั้งค่า";
+"setUp" = "เปิด SpendMate เพื่อตั้งค่า";
 "streak.description" = "เย็นที่คุณปิดวันติดต่อกัน แต่ละวันมีฟ้าของมัน";
 "streak.name" = "สถิติต่อเนื่อง";
 "todayList.description" = "รายจ่ายวันนี้ ล่าสุดอยู่บนสุด";

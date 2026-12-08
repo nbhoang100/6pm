@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import { currencyOf, moneyFormat, moneyLocale, VND } from '@6pm/domain';
 import { t as translate } from '@6pm/i18n';
-import { paletteFor } from '@6pm/theme';
+import { spendmatePalette } from '@6pm/theme';
 
 import type { RunningActivity } from '../../../modules/surfaces';
 import type { I18n } from '../../i18n/i18n';
@@ -71,7 +71,7 @@ describe('what the trip’s activity says', () => {
     },
   };
   const place = { country: 'TH', name: 'Bangkok', at: now.toISOString() };
-  const palette = paletteFor({ look: 'basic', hour: 18, serious: false });
+  const palette = spendmatePalette('sand');
   const t: I18n['t'] = (key, ...params) => translate('en', key, ...params);
   const format = moneyFormat(moneyLocale(VND, 'en'));
 

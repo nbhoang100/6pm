@@ -1,5 +1,4 @@
 import type { Href } from 'expo-router';
-import * as Application from 'expo-application';
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
@@ -17,7 +16,7 @@ import { settingsActions } from '../data/settings-actions';
 import { cancelCloseReminder } from '../features/onboarding/close-reminder';
 import { reloadNotificationSettings } from '../features/reminders/notification-prefs';
 import { useReminderPermission } from '../features/reminders/reminder-permission';
-import { UpdateSettingsRow } from '../features/updates/update-host';
+import { UpdateSettingsRow, installedVersion } from '../features/updates/update-host';
 import { currencyName } from '../features/currency/currency-choices';
 import { AiSettingsRow } from '../features/privacy/ai-settings-row';
 import { useDeleteBackup } from '../features/backup/use-backup';
@@ -302,7 +301,7 @@ export function SettingsContent({
         <Text style={{ ...display(18, 500), color: palette.ink }}>SpendMate</Text>
         <Text style={{ ...body(13), color: palette.inkSoft }}>
           {t('settings.version', {
-            version: Application.nativeApplicationVersion ?? '',
+            version: installedVersion(),
           })}
         </Text>
       </View>

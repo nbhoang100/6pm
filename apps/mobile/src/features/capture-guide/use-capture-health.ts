@@ -8,7 +8,6 @@ import { useMoney, useMoneyStore } from '../../data/money-provider';
 import type { SqlDatabase } from '../../data/table';
 import { useHomeCurrency } from '../../money/use-money-format';
 import { useAlertsProven } from '../capture/alerts-proven';
-import { useAiMode } from '../privacy/use-ai-mode';
 import { nativeReach } from '../surfaces/native-reach';
 import { useAlertAccess } from './alert-access';
 import {
@@ -61,7 +60,6 @@ export function useCaptureHealthSection(): HealthSection {
   const store = useMoneyStore();
   const { today, cycleSpends, waitingBefore } = useMoney();
   const home = useHomeCurrency();
-  const aiMode = useAiMode();
   const alertAccess = useAlertAccess();
   const lastAlert = useLastAlert();
   // On the iPhone, a test alert that came through the Shortcut is what shows it switched on.
@@ -94,12 +92,10 @@ export function useCaptureHealthSection(): HealthSection {
       scan: nativeReach.scan && home.code === 'VND',
       share: nativeReach.share,
       alerts: nativeReach.bankAlerts,
-      email: true,
-      voice: true,
-      wallet: nativeReach.wallet,
+      email: false,
+      wallet: false,
     };
     const off: HealthWay[] = [];
-    if (aiMode === 'device') off.push('email');
     if (alertAccess === false) off.push('alerts');
     return healthSection({
       catches,
@@ -111,5 +107,5 @@ export function useCaptureHealthSection(): HealthSection {
       off,
       on: alertAccess === true || (alertAccess === null && alertsProven) ? ['alerts'] : [],
     });
-  }, [catches, today, home, aiMode, alertAccess, lastAlert, alertsProven]);
+  }, [catches, today, home, alertAccess, lastAlert, alertsProven]);
 }

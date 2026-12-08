@@ -63,15 +63,16 @@ const NEEDS: Readonly<Partial<Record<CatchWay, keyof CatchReach>>> = {
  */
 export function catchWaysFor(
   home: Currency,
-  mode: AiMode = 'server',
+  _mode: AiMode = 'server',
   reach: CatchReach = FULL_REACH,
 ): readonly CatchWay[] {
   return CATCH_WAYS.filter((way) => {
+    if (way === 'wallet' || way === 'email') return false;
     const needs = NEEDS[way];
     // Android's listener is bank alerts there, whatever else the phone says.
     if (way === 'alerts') return reach.alertListener || reach.bankAlerts === true;
     if (needs !== undefined && !reach[needs]) return false;
-    return !(way === 'scan' && home.code !== 'VND') && !(way === 'email' && mode === 'device');
+    return !(way === 'scan' && home.code !== 'VND');
   });
 }
 

@@ -9,7 +9,7 @@
 "receipt.name" = "Le ticket du jour";
 "safeToday.description" = "Ce que tu peux dépenser aujourd’hui, en un coup d’œil.";
 "safeToday.name" = "À dépenser aujourd’hui";
-"setUp" = "Ouvre 6pm pour commencer";
+"setUp" = "Ouvre SpendMate pour commencer";
 "streak.description" = "Les soirs clôturés d’affilée, chacun avec son ciel.";
 "streak.name" = "Série";
 "todayList.description" = "Ce que tu as dépensé aujourd’hui, du plus récent au plus ancien.";

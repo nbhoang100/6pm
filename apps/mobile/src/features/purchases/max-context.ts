@@ -22,7 +22,7 @@ const maxCompanionSchema = z.enum(['max', 'hac'] as const satisfies readonly Com
 /** Reads the `from` route parameter; anything else opens the sheet for the looks. */
 export function parseMaxFrom(raw: unknown): MaxFrom {
   const parsed = fromSchema.safeParse(Array.isArray(raw) ? raw[0] : raw);
-  return parsed.success ? parsed.data : 'looks';
+  return parsed.success && parsed.data !== 'looks' ? parsed.data : 'ask';
 }
 
 /** Reads the `companion` route parameter: a Max-only companion tapped in the picker, if any. */
@@ -44,7 +44,6 @@ export function parseMaxClosedDays(raw: unknown): number | null {
 
 /** The feature tiles in the order the design lists them. */
 export const MAX_TILES = [
-  'looks',
   'ask',
   'pots',
   'travel',

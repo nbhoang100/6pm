@@ -8,12 +8,12 @@
 "catchAlert.title" = "Repérer une alerte bancaire";
 "logSpend.amount" = "Montant";
 "logSpend.askAmount" = "C’était combien ?";
-"logSpend.description" = "Note une dépense dans 6pm : paiements Apple Pay depuis Cartes, ou ce que tu dis à Siri.";
-"logSpend.failed" = "6pm n’a pas pu le noter. Ouvre 6pm et essaie Ajout rapide.";
+"logSpend.description" = "Note une dépense dans SpendMate : paiements Apple Pay depuis Cartes, ou ce que tu dis à Siri.";
+"logSpend.failed" = "SpendMate n’a pas pu le noter. Ouvre SpendMate et essaie Ajout rapide.";
 "logSpend.logged" = "C’est noté.";
 "logSpend.merchant" = "Où";
 "logSpend.short" = "Noter une dépense";
-"logSpend.title" = "Noter dans 6pm";
+"logSpend.title" = "Noter dans SpendMate";
 "quickAdd.description" = "Ouvre Ajout rapide dans 6pm.";
 "quickAdd.title" = "Ajout rapide";
 "scan.description" = "Ouvre Scanner pour payer dans 6pm.";

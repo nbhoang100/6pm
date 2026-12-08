@@ -17,7 +17,7 @@ function Dot({ index, current }: { readonly index: number; readonly current: num
 }
 
 /**
- * The close's top bar: the way out, the five-step bar and the current step's name. The bar's
+ * The close's top bar: the way out, the four-step bar and the current step's name. The bar's
  * segments are the count, so the name stands alone.
  */
 export function CloseTopBar({

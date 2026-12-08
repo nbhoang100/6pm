@@ -18,7 +18,7 @@
 "readHere" = "レシートをこのiPhoneで読み取りました";
 "skip" = "スキップ";
 "step" = "{n}/{total}";
-"title" = "6pmに追加";
+"title" = "SpendMateに追加";
 "to" = "支払い先";
 "unknownCurrency" = "通貨が分かりませんでした。金額をドンで入力してください。";
 "unknownCurrencyIn" = "通貨が分かりませんでした。金額を{currency}で入力してください。";

@@ -10,8 +10,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import {
-  configFor,
-  type LookId,
+  type ThemeId,
 } from '@6pm/theme';
 
 import {
@@ -27,7 +26,6 @@ import type {
 import { useDesignInsets } from '../../ui/layout/design-insets';
 import { usePhoneColumn } from '../../ui/layout/phone-column';
 import { SystemBars } from '../../ui/layout/system-bars';
-import { useClock } from '../../ui/theme/clock';
 import { body as textBody } from '../../ui/type/fonts';
 import { haptics } from '../../ui/haptics';
 
@@ -42,9 +40,7 @@ import {
 } from '../companion/companion-settings-provider';
 
 import {
-  canUseLook,
   canUseCompanion,
-  resolveLook,
   resolveCompanion,
 } from '../purchases/entitlement';
 
@@ -227,7 +223,6 @@ export function OnboardingFlow({
 
   const { top, bottom, insets } = useDesignInsets();
   const column = usePhoneColumn();
-  const { hour } = useClock();
 
   const pal = onboardingPalette(o.step);
   const cta = ctaFor(o, i18n);
@@ -243,18 +238,7 @@ export function OnboardingFlow({
   const companionStore = useCompanionSettingsStore();
 
   const [selectedLook, setSelectedLook] =
-    useState<LookId>(() => {
-      const worn = resolveLook(
-        lookSettings.look,
-        customer,
-      );
-
-      return worn === 'golden' ||
-        worn === 'monsoon' ||
-        worn === 'neon'
-        ? worn
-        : 'golden';
-    });
+    useState<ThemeId>(lookSettings.look);
 
   const [selectedCompanion, setSelectedCompanion] =
     useState<CompanionForm>(() =>
@@ -267,13 +251,12 @@ export function OnboardingFlow({
   const [selectionError, setSelectionError] =
     useState(false);
 
-  const allowedLook = (look: LookId) =>
-    canUseLook(look, customer);
+  const allowedLook = (_look: ThemeId) => true;
 
   const allowedCompanion = (form: CompanionForm) =>
     canUseCompanion(form, customer);
 
-  const pickLook = (look: LookId) => {
+  const pickLook = (look: ThemeId) => {
     if (!allowedLook(look)) return;
 
     setSelectionError(false);
@@ -434,14 +417,6 @@ export function OnboardingFlow({
           <StepLook
             pal={pal}
             selected={selectedLook}
-            hour={hour}
-            getConfig={(look) =>
-              configFor(
-                look,
-                lookSettings.config[look],
-              )
-            }
-            canUse={allowedLook}
             onPick={pickLook}
           />
         );

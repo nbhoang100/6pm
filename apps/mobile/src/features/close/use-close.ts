@@ -57,7 +57,6 @@ import { useTravel } from '../travel/travel-provider';
 import { useSpendLabels, useSpendRows } from '../today/use-spend-rows';
 import type { CloseCardContent } from './close-card';
 import { clearClose, parkClose, parkedClose } from './close-session';
-import type { CashChip } from './close-steps';
 import { useCloseMoney } from './use-close-money';
 import { useCloseWork, workQueueOf } from './use-close-work';
 import { workOf } from '../../data/work-money';
@@ -74,7 +73,6 @@ const WORK_QUESTION_MIN = 100_000;
 interface Start {
   readonly queue: readonly SpendRow[];
   readonly state: CloseState;
-  readonly cash: readonly CashChip[];
   readonly moneyAsks: Readonly<Record<string, MoneyInAsk>>;
 }
 
@@ -82,7 +80,7 @@ const comesIn = (spend: SpendRow) => spend.direction === 'in';
 
 /**
  * The close opens on the day's waiting spends, or where it was left: a close parked past the
- * cards step picks up at that step with the same queue and the cash already added. Waiting
+ * cards step picks up at that step with the same queue. Waiting
  * spends from earlier days are part of the queue.
  */
 function startOf(
@@ -129,7 +127,6 @@ function startOf(
     return {
       queue: parked.queueIds.flatMap((id) => byId.get(id) ?? []),
       state: closeReducer(parked.state, { type: 'resume' }),
-      cash: parked.cash,
       moneyAsks: parked.moneyAsks,
     };
   }
@@ -222,7 +219,6 @@ function startOf(
         takings: money.work,
       },
     ),
-    cash: [],
     moneyAsks,
   };
 }
@@ -326,7 +322,6 @@ export function useClose(
     [queue, home, workOn],
   );
   const [state, dispatch] = useReducer(closeReducer, start.state);
-  const [cash, setCash] = useState<readonly CashChip[]>(start.cash);
   // Money the questions carded mid-close (the pay's extra) was not in the queue it opened with.
   const extras = useMemo(
     () =>
@@ -348,25 +343,21 @@ export function useClose(
   );
 
   // Leaving by any route parks the close where it stands, unless the day was closed.
-  const latest = useRef({ state, cash });
+  const latest = useRef({ state });
   useEffect(() => {
-    latest.current = { state, cash };
+    latest.current = { state };
   });
   const finished = useRef(false);
   const queueIds = useMemo(() => queue.map((s) => s.id), [queue]);
   useEffect(
     () => () => {
       if (finished.current) return;
-      const { state: left, cash: added } = latest.current;
+      const { state: left } = latest.current;
       parkClose({
         day,
-        // Leaving the reveal keeps the reveal; every other step pauses as the machine says.
-        state:
-          left.step === 'reveal'
-            ? { ...left, paused: true }
-            : closeReducer(left, { type: 'pause' }),
+        // Leaving an unfinished close preserves it for resuming.
+        state: closeReducer(left, { type: 'pause' }),
         queueIds,
-        cash: added,
         moneyAsks,
       });
     },
@@ -582,8 +573,6 @@ export function useClose(
     /** What a stamp inked on the top card remembered, for the hint. */
     workHint: closeWork.hintFor((cards[0] ?? moneyCards[0])?.row.id),
     keptBefore,
-    cash,
-    setCash,
     settle,
     run,
   };

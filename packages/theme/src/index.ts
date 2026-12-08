@@ -14,3 +14,8 @@ export * from './quick-add-inks';
 export * from './season-inks';
 export * from './widget-inks';
 export * from './work-inks';
+
+export * from './spendmate-theme';
+export * from './spendmate-palette';
+
+export { shareThemeInks } from './share-inks';

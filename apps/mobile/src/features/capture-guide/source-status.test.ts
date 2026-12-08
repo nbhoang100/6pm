@@ -38,7 +38,6 @@ describe('sourceStatuses', () => {
       'wallet',
       'alerts',
       'widgets',
-      'siri',
       'backTap',
     ]);
   });
@@ -48,12 +47,11 @@ describe('sourceStatuses', () => {
     expect(s['share']?.on).toBe(true);
     expect(s['scan']?.on).toBe(true);
     expect(s['widgets']?.on).toBe(true);
-    expect(s['siri']?.on).toBe(true);
     expect(s['backTap']?.on).toBe(true);
     expect(s['email']?.on).toBe(false);
     expect(s['wallet']?.on).toBe(false);
     expect(s['alerts']?.on).toBe(false);
-    expect(onCount(sourceStatuses([]))).toBe(5);
+    expect(onCount(sourceStatuses([]))).toBe(4);
   });
 
   it('turns bank alerts on once an alert has been caught', () => {
@@ -68,7 +66,7 @@ describe('sourceStatuses', () => {
     const s = byName(sourceStatuses([tap]));
     expect(s['wallet']?.on).toBe(true);
     expect(s['wallet']?.last?.id).toBe('a');
-    expect(onCount(sourceStatuses([tap]))).toBe(6);
+    expect(onCount(sourceStatuses([tap]))).toBe(5);
   });
 
   it('keeps the Wallet automation off when its only spend was deleted', () => {
@@ -117,7 +115,6 @@ describe('sourceStatuses away from đồng', () => {
       'wallet',
       'alerts',
       'widgets',
-      'siri',
       'backTap',
     ]);
   });

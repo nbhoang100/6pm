@@ -72,7 +72,7 @@ describe('the surfaces on a phone counting dollars', () => {
   it('write the widgets’ amounts in dollars', () => {
     const snap = surfaceSnapshot({
       money,
-      look: widgetLook({ max: false, look: 'golden', serious: false }),
+      look: widgetLook({ max: false, look: 'sand', serious: false }),
       maxLook: null,
       t: en,
       format: dollars,

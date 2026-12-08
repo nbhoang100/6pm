@@ -8,12 +8,12 @@
 "catchAlert.title" = "Bankmitteilung erwischen";
 "logSpend.amount" = "Betrag";
 "logSpend.askAmount" = "Wie viel war es?";
-"logSpend.description" = "Erfasse eine Ausgabe in 6pm: Apple Pay-Zahlungen aus Wallet oder was du Siri sagst.";
-"logSpend.failed" = "6pm konnte das nicht erfassen. Öffne 6pm und nutze „Schnell erfassen“.";
+"logSpend.description" = "Erfasse eine Ausgabe in SpendMate: Apple Pay-Zahlungen aus Wallet oder was du Siri sagst.";
+"logSpend.failed" = "SpendMate konnte das nicht erfassen. Öffne SpendMate und nutze „Schnell erfassen“.";
 "logSpend.logged" = "Erfasst.";
 "logSpend.merchant" = "Wo";
 "logSpend.short" = "Ausgabe erfassen";
-"logSpend.title" = "In 6pm erfassen";
+"logSpend.title" = "In SpendMate erfassen";
 "quickAdd.description" = "Öffne „Schnell erfassen“ in 6pm.";
 "quickAdd.title" = "Schnell erfassen";
 "scan.description" = "Öffne „Scannen & zahlen“ in 6pm.";

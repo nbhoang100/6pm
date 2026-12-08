@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { DEFAULT_LOOK, paletteFor } from '@6pm/theme';
+import { DEFAULT_THEME, spendmatePalette } from '@6pm/theme';
 
 import { Companion } from '../../ui/companion/companion';
 import {
@@ -18,7 +18,7 @@ import { body } from '../../ui/type/fonts';
 
 const SIZES = [96] as const;
 const FORMS = COMPANION_FORMS;
-const evening = paletteFor({ look: DEFAULT_LOOK, hour: 18, serious: false });
+const evening = spendmatePalette(DEFAULT_THEME);
 const GROUNDS = [
   { name: 'dark', background: evening.sheetSolid, ink: evening.ink },
   { name: 'light', background: evening.bubbleBg, ink: evening.bubbleFg },

@@ -13,12 +13,12 @@
 "inDong" = "unos {amount}";
 "looking" = "Leyéndolo con más detalle…";
 "nameHint" = "A quién pagaste";
-"noRate" = "Aún no hay tipo de cambio. 6pm lo calcula con el cambio de ese día en cuanto lo tenga.";
+"noRate" = "Aún no hay tipo de cambio. SpendMate lo calcula con el cambio de ese día en cuanto lo tenga.";
 "readFromBank" = "Leído en este iPhone de tu ticket de {bank}";
 "readHere" = "Leído en este iPhone de tu ticket";
 "skip" = "Omitir";
 "step" = "{n} de {total}";
-"title" = "Añadir a 6pm";
+"title" = "Añadir a SpendMate";
 "to" = "Para";
 "unknownCurrency" = "No se sabe la moneda. Escribe el importe en đồng.";
 "unknownCurrencyIn" = "No se sabe la moneda. Escribe el importe en {currency}.";

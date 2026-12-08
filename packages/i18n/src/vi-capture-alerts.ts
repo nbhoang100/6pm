@@ -88,18 +88,6 @@ export const viCaptureAlerts: { readonly [Key in keyof typeof enCaptureAlerts]: 
   'capture.walk.ios.now': 'bây giờ',
   'capture.walk.test.alertRow': 'Thông báo ngân hàng · chờ duyệt',
 
-  'capture.siri.name': 'Nói với Siri',
-  'capture.siri.sub': 'Nói “Log in 6pm”, rồi nói khoản gì',
-  'capture.siri.headline': 'Ghi khoản chi bằng giọng nói, không cần mở 6pm.',
-  'capture.siri.time': 'Không cần cài gì',
-  'capture.siri.step1': 'Nói “Hey Siri, log in 6pm”',
-  'capture.siri.step1Chip': 'Log in 6pm',
-  'capture.siri.step2': 'Siri hỏi bao nhiêu. Nói món gì và bao nhiêu',
-  'capture.siri.step2Chip': '“phở forty-five k”',
-  'capture.siri.step3': 'Khoản chi vào ngay chi tiêu hôm nay',
-  'capture.siri.step3Chip': 'Hôm nay',
-  'capture.siri.tip':
-    'Siri chưa nghe được tiếng Việt, nên hãy nói tiếng Anh với nó. Muốn nói tiếng Việt, giữ nút Thêm nhanh.',
 
   'capture.backTap.name': 'Chạm vào mặt sau',
   'capture.backTap.sub': 'Gõ hai lần vào mặt sau iPhone để ghi khoản chi',

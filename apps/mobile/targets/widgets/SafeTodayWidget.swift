@@ -244,7 +244,14 @@ struct SafeInline: View {
       }
       .containerBackground(for: .widget) {}
     } else {
-      Text(entry.text("setUp")).containerBackground(for: .widget) {}
+      Group {
+        if let snapshot = entry.snapshot {
+          Text(snapshot.text("setUp"))
+        } else {
+          Text("setUp", tableName: "Surfaces")
+        }
+      }
+      .containerBackground(for: .widget) {}
     }
   }
 

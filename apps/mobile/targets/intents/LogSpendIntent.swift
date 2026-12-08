@@ -3,7 +3,7 @@ import Foundation
 import SwiftUI
 
 /// Logs a spend from a Wallet tap (the automation passes the transaction's amount and merchant)
-/// or from Siri (what was said, no merchant). It never starts the app: the domain bundle decides
+/// only. It never starts the app: the domain bundle decides
 /// the item, it is left in the App Group inbox, and the app files it on its next open. It returns
 /// at once, because Wallet gives up on an automation that takes long.
 struct LogSpendIntent: AppIntent {
@@ -13,9 +13,7 @@ struct LogSpendIntent: AppIntent {
   static let openAppWhenRun = false
 
   @Parameter(
-    title: LocalizedStringResource("logSpend.amount", table: "Intents"),
-    requestValueDialog: IntentDialog(
-      LocalizedStringResource("logSpend.askAmount", table: "Intents")))
+    title: LocalizedStringResource("logSpend.amount", table: "Intents"))
   /// Optional: Wallet passes no amount at fuel pumps and other pre-authorised charges.
   var amount: String?
 
@@ -31,25 +29,20 @@ struct LogSpendIntent: AppIntent {
   }
 
   func perform() async throws -> some IntentResult & ProvidesDialog & ShowsSnippetView {
+    let shop = (merchant ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !shop.isEmpty else { throw Failure.notLogged }
+
     let logged: LoggedSpend
     let now = Date()
     do {
-      logged = try LoggedSpend.log(amount: amount ?? "", merchant: merchant, at: now)
+      logged = try LoggedSpend.log(amount: amount ?? "", merchant: shop, at: now)
     } catch {
       throw Failure.notLogged
     }
-    // A Wallet tap names its merchant (Siri never does): Wallet's automation is running, and its
-    // first tap may be the first catch ever.
-    let shop = (merchant ?? "").trimmingCharacters(in: .whitespaces)
-    if !shop.isEmpty && logged.caught {
+    // Wallet's first tap may be the first catch ever.
+    if logged.caught {
       await CaptureNotices.wayRan("applePay")
       await CaptureNotices.firstCatch(amountText: logged.amountText, name: shop, now: now)
-    }
-    // Only Siri is asked: a Wallet tap names its merchant, and one with no amount is already in the
-    // Inbox waiting for it. Asking there would stop the automation with a prompt.
-    if logged.needsAmount && (merchant ?? "").isEmpty {
-      throw $amount.needsValueError(
-        IntentDialog(LocalizedStringResource("logSpend.askAmount", table: "Intents")))
     }
     let done = String(localized: "logSpend.logged", table: "Intents")
     return .result(

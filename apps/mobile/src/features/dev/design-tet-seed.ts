@@ -77,7 +77,7 @@ export async function seedDesignTet(
       [`${jar.id}:setAside:${cycle.start}`, jar.id, 0, 'setAside', cycle.start, iso],
     );
     if (state !== 'bonus') return;
-    // Tonight's close holds only the bonus: it opens on the cash step, then asks.
+    // Tonight's close holds only the bonus: it opens directly at the money question.
     await db.runAsync("DELETE FROM spends WHERE day = ? AND status != 'kept'", [today]);
     const { year, month, day } = parts(today);
     await tables.spends.put({

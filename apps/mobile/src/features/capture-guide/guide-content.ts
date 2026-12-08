@@ -183,27 +183,6 @@ export const GUIDES: Readonly<Record<CaptureSource, GuideContent>> = {
       source: 'voice',
     },
   },
-  siri: {
-    icon: 'mic',
-    hue: 270,
-    name: 'capture.siri.name',
-    sub: 'capture.siri.sub',
-    headline: 'capture.siri.headline',
-    time: 'capture.siri.time',
-    steps: [
-      { text: 'capture.siri.step1', icon: 'mic', chip: 'capture.siri.step1Chip' },
-      { text: 'capture.siri.step2', icon: 'chat', chip: 'capture.siri.step2Chip' },
-      { text: 'capture.siri.step3', icon: 'today', chip: 'capture.siri.step3Chip' },
-    ],
-    tip: 'capture.siri.tip',
-    sample: {
-      name: { merchant: 'Phở' },
-      categoryId: 'food',
-      amount: 45000,
-      time: '12:05',
-      source: 'voice',
-    },
-  },
   backTap: {
     icon: 'smartphone',
     hue: 160,

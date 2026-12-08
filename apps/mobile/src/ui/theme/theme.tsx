@@ -1,13 +1,12 @@
 import { createContext, use, useMemo, useRef, type ReactNode } from 'react';
 
-import { DEFAULT_LOOK, paletteFor, type LookConfig, type LookId, type Palette } from '@6pm/theme';
+import { DEFAULT_THEME, spendmatePalette, type LookConfig, type ThemeId, type Palette } from '@6pm/theme';
 
 import { setDisplayFont, setUiFont } from '../type/fonts';
-import { useClock } from './clock';
 import { samePalette } from './same-palette';
 
 export interface Theme {
-  readonly look: LookId;
+  readonly look: ThemeId;
   readonly serious: boolean;
   readonly palette: Palette;
 }
@@ -15,7 +14,7 @@ export interface Theme {
 const ThemeContext = createContext<Theme | null>(null);
 
 export interface ThemeProviderProps {
-  readonly look?: LookId;
+  readonly look?: ThemeId;
   readonly config?: Partial<LookConfig>;
   readonly serious?: boolean;
   readonly children: ReactNode;
@@ -30,15 +29,13 @@ export interface ThemeProviderProps {
  * theme object alone whenever the palette comes out the same, and nothing below re-renders.
  */
 export function ThemeProvider({
-  look = DEFAULT_LOOK,
-  config,
+  look = DEFAULT_THEME,
   serious = false,
   children,
 }: ThemeProviderProps) {
-  const { hour } = useClock();
   const kept = useRef<Theme | null>(null);
   const theme = useMemo<Theme>(() => {
-    const palette = paletteFor({ look, hour, serious, ...(config ? { config } : {}) });
+    const palette = spendmatePalette(look);
     const previous = kept.current;
     if (
       previous &&
@@ -52,7 +49,7 @@ export function ThemeProvider({
     setDisplayFont(palette.dispFont);
     setUiFont(palette.uiFont);
     return { look, serious, palette };
-  }, [look, config, serious, hour]);
+  }, [look, serious]);
   kept.current = theme;
   return <ThemeContext value={theme}>{children}</ThemeContext>;
 }

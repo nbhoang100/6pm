@@ -13,12 +13,12 @@
 "inDong" = "khoảng {amount}";
 "looking" = "Đang đọc kỹ hơn…";
 "nameHint" = "Bạn trả cho ai";
-"noRate" = "Chưa có tỉ giá. 6pm sẽ quy đổi theo tỉ giá của ngày đó khi có.";
+"noRate" = "Chưa có tỉ giá. SpendMate sẽ quy đổi theo tỉ giá của ngày đó khi có.";
 "readFromBank" = "Đọc ngay trên iPhone từ biên lai {bank} của bạn";
 "readHere" = "Đọc ngay trên iPhone từ biên lai của bạn";
 "skip" = "Bỏ qua";
 "step" = "{n} trên {total}";
-"title" = "Thêm vào 6pm";
+"title" = "Thêm vào SpendMate";
 "to" = "Đến";
 "unknownCurrency" = "Không rõ loại tiền. Nhập số tiền bằng đồng nhé.";
 "unknownCurrencyIn" = "Không rõ loại tiền. Nhập số tiền bằng {currency} nhé.";

@@ -10,11 +10,12 @@ import {
 } from './max-context';
 
 describe('where Max was offered from', () => {
-  it('reads the route parameter, and opens on the looks for anything else', () => {
+  it('reads the route parameter, and opens on Ask for anything else', () => {
     expect(parseMaxFrom('ask')).toBe('ask');
     expect(parseMaxFrom(['pots', 'ask'])).toBe('pots');
-    expect(parseMaxFrom('nonsense')).toBe('looks');
-    expect(parseMaxFrom(undefined)).toBe('looks');
+    expect(parseMaxFrom('nonsense')).toBe('ask');
+    expect(parseMaxFrom('looks')).toBe('ask');
+    expect(parseMaxFrom(undefined)).toBe('ask');
   });
 
   it('reads the days closed only from a sheet a close opened', () => {
@@ -31,29 +32,29 @@ describe('where Max was offered from', () => {
 describe('the feature tiles', () => {
   it('puts the reason Max was opened for first and keeps the rest in order', () => {
     expect(tileOrder('looks')).toEqual(MAX_TILES);
-    expect(tileOrder('travel').slice(0, 3)).toEqual(['travel', 'looks', 'ask']);
+    expect(tileOrder('travel').slice(0, 3)).toEqual(['travel', 'ask', 'pots']);
     expect(tileOrder('travel')).toHaveLength(MAX_TILES.length);
   });
 
   it('lays the tiles two to a row in order, the reason first', () => {
     expect(tileRows(tileOrder('looks')).slice(0, 2)).toEqual([
-      ['looks', 'ask'],
-      ['pots', 'travel'],
+      ['ask', 'pots'],
+      ['travel', 'diary'],
     ]);
-    expect(tileRows(tileOrder('backup'))[0]).toEqual(['backup', 'looks']);
-    expect(tileRows(tileOrder('looks')).at(-1)).toEqual(['buddy']);
+    expect(tileRows(tileOrder('backup'))[0]).toEqual(['backup', 'ask']);
+    expect(tileRows(tileOrder('looks')).at(-1)).toEqual(['icons', 'buddy']);
   });
 
   it('shows only the tiles a phone has, the reason first when it is one of them', () => {
     const noWidgets = MAX_TILES.filter((tile) => tile !== 'widgets');
     expect(tileOrder('backup', noWidgets)).toEqual([
       'backup',
-      ...noWidgets.slice(0, 5),
+      ...noWidgets.filter((tile) => tile !== 'backup' && tile !== 'icons' && tile !== 'buddy'),
       'icons',
       'buddy',
     ]);
     expect(tileOrder('widgets', noWidgets)).toEqual(noWidgets);
-    expect(tileRows(tileOrder('looks', noWidgets)).at(-1)).toEqual(['icons', 'buddy']);
+    expect(tileRows(tileOrder('looks', noWidgets)).at(-1)).toEqual(['buddy']);
   });
 
   it('places every tile once', () => {
@@ -75,5 +76,12 @@ describe('the welcome button', () => {
   it('has nothing to open for a screen that is not built', () => {
     expect(welcomeAction('ask', false)).toEqual({ label: 'ask', href: '/ask' });
     expect(welcomeAction('widgets', false).href).toBeNull();
+  });
+});
+
+describe('SpendMate built-in themes are not Max benefits', () => {
+  it('does not advertise legacy paid themes', () => {
+    expect(MAX_TILES).not.toContain('looks');
+    expect(parseMaxFrom('looks')).toBe('ask');
   });
 });

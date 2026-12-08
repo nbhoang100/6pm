@@ -13,12 +13,12 @@
 "inDong" = "ca. {amount}";
 "looking" = "Wird genauer gelesen …";
 "nameHint" = "An wen du gezahlt hast";
-"noRate" = "Noch kein Kurs. 6pm rechnet zum Kurs dieses Tages um, sobald es einen gibt.";
+"noRate" = "Noch kein Kurs. SpendMate rechnet zum Kurs dieses Tages um, sobald es einen gibt.";
 "readFromBank" = "Auf diesem iPhone aus deinem Beleg von {bank} gelesen";
 "readHere" = "Auf diesem iPhone aus deinem Beleg gelesen";
 "skip" = "Überspringen";
 "step" = "{n} von {total}";
-"title" = "Zu 6pm hinzufügen";
+"title" = "Zu SpendMate hinzufügen";
 "to" = "An";
 "unknownCurrency" = "Währung nicht erkannt. Gib den Betrag in Đồng ein.";
 "unknownCurrencyIn" = "Währung nicht erkannt. Gib den Betrag in {currency} ein.";

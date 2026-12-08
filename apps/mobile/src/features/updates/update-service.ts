@@ -19,6 +19,26 @@ function versionParts(version: string): number[] | null {
   return parts.every(Number.isSafeInteger) ? parts : null;
 }
 
+export function resolveInstalledVersion(
+  bundled: string | null | undefined,
+  native: string | null | undefined,
+): string {
+  return [bundled, native].find(
+    value => typeof value === 'string' && versionParts(value) !== null,
+  ) ?? '';
+}
+
+export const CHECK_INTERVAL = 24 * 60 * 60 * 1000;
+
+export function shouldCheckForUpdate(
+  now: number,
+  last: number,
+): boolean {
+  if (!Number.isFinite(last) || last <= 0) return true;
+  const elapsed = now - last;
+  return elapsed < 0 || elapsed >= CHECK_INTERVAL;
+}
+
 export function isNewerVersion(
   latest: string,
   current: string,
@@ -79,7 +99,10 @@ export async function fetchRelease(): Promise<AppRelease> {
   try {
     const response = await fetch(SOURCE_URL, {
       signal: controller.signal,
-      headers: { Accept: 'application/json' },
+      headers: {
+        Accept: 'application/json',
+        'Cache-Control': 'no-cache',
+      },
     });
 
     if (!response.ok) {

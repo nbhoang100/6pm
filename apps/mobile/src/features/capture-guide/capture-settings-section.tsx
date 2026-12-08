@@ -16,7 +16,6 @@ import { body } from '../../ui/type/fonts';
 import { riseEntering } from '../onboarding/onboarding-motion';
 import { nativeReach } from '../surfaces/native-reach';
 import { captureColours } from './capture-colours';
-import { CaptureLogCard } from './capture-log-card';
 import { shortDate } from './capture-log-tape';
 import { HEALTH_GUIDE, rowRuns, type HealthRow, type HealthWay } from './capture-health-rows';
 import { HeartbeatAxis, HeartbeatStrip } from './heartbeat-strip';
@@ -28,7 +27,6 @@ const ICON: Readonly<Record<HealthWay, SymbolName>> = {
   share: 'ios_share',
   alerts: 'notifications',
   email: 'mail',
-  voice: 'mic',
   wallet: 'contactless',
 };
 
@@ -124,7 +122,7 @@ export function CaptureSettingsSection({
                     else next.add(row.way);
                     return next;
                   });
-                } else if (row.way !== 'voice' || nativeReach.siri) {
+                } else {
                   onOpen(HEALTH_GUIDE[row.way]);
                 }
               }}
@@ -135,16 +133,6 @@ export function CaptureSettingsSection({
             />
           </View>
         ))}
-      </View>
-      {/* The log is its own card, a little apart from the ways it follows. */}
-      <View style={{ marginTop: 6 }}>
-        <CaptureLogCard />
-      </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 6 }}>
-        <Symbol name="lock" size={15} color={palette.inkSoft} />
-        <Text style={{ ...body(12.5), color: palette.inkSoft, flex: 1 }}>
-          {t('captureLog.private')}
-        </Text>
       </View>
     </View>
   );

@@ -3,17 +3,16 @@ import type { LocalDate } from '../time/local-date';
 /**
  * The 6pm Close as a state machine, independent of any screen:
  *
- *   payday? → cards → sorted → cash (or sweep) → bill? → money? → moneyCards? → question? → takings? →
- *   receipt → reveal
+ *   payday? → cards → sorted → bill? → money? → moneyCards? → question? → takings? →
+ *   readyToFinish → done
  *
  * - `payday`: the first card on a day a counted pay was due and has not landed, with no money in
  *   like it in the close ("Your pay hasn't landed."): came short, not yet, or it landed. Any answer
- *   moves on to the cards (or the cash step when nothing waits); a close with no late pay never
+ *   moves on to the cards (or the next applicable step when nothing waits); a close with no late pay never
  *   has it.
  * - `cards`: each waiting spend is kept, edited (then kept) or marked not mine; money that came in
  *   is spread over the days, saved, edited or marked not mine. The last swipe can be undone.
  * - `sorted`: a beat that tallies the swipes, then moves on by itself.
- * - `cash`: anything paid in cash today; `sweep` is the same step when nothing was caught.
  * - `bill`: one question per kept spend that looks like a bill's payment ("Is this your {bill}?")
  *   or a repayment with no bill ("Paying off a card or loan?"), in the queue's order.
  * - `money`: one question per money in that looks like the pay, a refund or a payback ("Is this
@@ -23,16 +22,15 @@ import type { LocalDate } from '../time/local-date';
  * - `question`: asked only when a kept spend is flagged as maybe-for-work and not yet answered
  *   (never for someone who turned work on: their cards carry the work stamp instead).
  * - `takings`: the last step of a seller's close: the day's caught takings and one line for cash.
- * - `receipt` and `reveal`: the printed day and tomorrow's number.
+ * - `readyToFinish`: all required decisions are complete; the day can be saved.
  *
- * Leaving at any step pauses the close; resuming returns to that step (`sorted` resumes at cash).
+ * Leaving at any step pauses the close; resuming returns to that step (`sorted` resumes at the next applicable step).
  */
 
 export type CloseStep =
   | 'payday'
   | 'cards'
   | 'sorted'
-  | 'cash'
   | 'bill'
   | 'pot'
   | 'money'
@@ -40,8 +38,7 @@ export type CloseStep =
   | 'question'
   | 'takings'
   | 'potReady'
-  | 'receipt'
-  | 'reveal'
+  | 'readyToFinish'
   | 'done';
 
 /** `spread` and `saved` are money in's keeps: over the days left, or up into Future you. */
@@ -108,8 +105,6 @@ export interface CloseState {
   readonly verdicts: Readonly<Record<string, CardVerdict>>;
   /** The last decided card, while its undo is still offered. */
   readonly undoable: string | null;
-  /** Nothing was caught today: the cash step is a quick sweep. */
-  readonly sweep: boolean;
   readonly workAnswered: boolean;
   /** Bill questions answered, by card id: true when the spend paid it. */
   readonly billAnswers: Readonly<Record<string, boolean>>;
@@ -119,7 +114,7 @@ export interface CloseState {
   readonly moneyAnswers: Readonly<Record<string, boolean>>;
   /** Money in carded by the questions (the pay's extra, or a no), in the order they came. */
   readonly moneyCards: readonly CloseCard[];
-  /** A pot that reached its target or due month and is celebrated before the receipt, or null. */
+  /** A pot that reached its target or due month and is celebrated before completion, or null. */
   readonly readyPot: string | null;
   readonly readyPotShown: boolean;
   readonly paused: boolean;
@@ -134,7 +129,6 @@ export type CloseEvent =
   | { readonly type: 'undo' }
   | { readonly type: 'undoExpired' }
   | { readonly type: 'sortedShown' }
-  | { readonly type: 'cashDone' }
   | { readonly type: 'answerBill'; readonly id: string; readonly paid: boolean }
   | { readonly type: 'answerPot'; readonly id: string; readonly fromPot: boolean }
   /**
@@ -151,7 +145,6 @@ export type CloseEvent =
   | { readonly type: 'answerWork' }
   | { readonly type: 'takingsDone' }
   | { readonly type: 'potReadyDone' }
-  | { readonly type: 'receiptDone' }
   | { readonly type: 'finish' }
   | { readonly type: 'pause' }
   | { readonly type: 'resume' };
@@ -167,13 +160,12 @@ export function startClose(
 ): CloseState {
   const swiped = cards.filter((card) => card.askMoney === undefined);
   const latePay = options?.latePay ?? null;
-  return {
-    step: latePay !== null ? 'payday' : swiped.length > 0 ? 'cards' : 'cash',
+  const initial: CloseState = {
+    step: latePay !== null ? 'payday' : 'cards',
     ...(latePay !== null ? { latePay } : {}),
     cards,
     verdicts: {},
     undoable: null,
-    sweep: cards.length === 0,
     workAnswered: false,
     billAnswers: {},
     potAnswers: {},
@@ -184,6 +176,9 @@ export function startClose(
     paused: false,
     ...(options?.takings === true ? { takings: true, takingsDone: false } : {}),
   };
+  return latePay !== null || swiped.length > 0
+    ? initial
+    : nextStep(initial);
 }
 
 /** The cards still to swipe on the cards step, in order: money to ask about waits for its question. */
@@ -270,8 +265,8 @@ function needsPotReady(state: CloseState): boolean {
   return state.readyPot !== null && !state.readyPotShown;
 }
 
-/** Where the close goes after the cash step, each answer and the last money card. */
-function afterCash(state: CloseState): CloseState {
+/** Where the close goes after sorting, each answer and the last money card. */
+function nextStep(state: CloseState): CloseState {
   const step = billQuestion(state)
     ? 'bill'
     : potQuestion(state)
@@ -286,7 +281,7 @@ function afterCash(state: CloseState): CloseState {
               ? 'takings'
               : needsPotReady(state)
                 ? 'potReady'
-                : 'receipt';
+                : 'readyToFinish';
   return { ...state, step };
 }
 
@@ -303,7 +298,7 @@ export function closeReducer(state: CloseState, event: CloseEvent): CloseState {
         if (!remainingMoneyCards(state).some((card) => card.id === event.id)) return state;
         const verdicts = { ...state.verdicts, [event.id]: event.verdict };
         const next = { ...state, verdicts, undoable: event.id };
-        return remainingMoneyCards(next).length === 0 ? afterCash(next) : next;
+        return remainingMoneyCards(next).length === 0 ? nextStep(next) : next;
       }
       if (state.step !== 'cards') return state;
       if (!remainingCards(state).some((card) => card.id === event.id)) return state;
@@ -315,7 +310,7 @@ export function closeReducer(state: CloseState, event: CloseEvent): CloseState {
       if (state.undoable === null) return state;
       const money = isMoneyCard(state, state.undoable);
       const from: readonly CloseStep[] = money
-        ? ['moneyCards', 'question', 'takings', 'potReady', 'receipt']
+        ? ['moneyCards', 'question', 'takings', 'potReady', 'readyToFinish']
         : ['cards', 'sorted'];
       if (!from.includes(state.step)) return state;
       const { [state.undoable]: _undone, ...verdicts } = state.verdicts;
@@ -324,16 +319,16 @@ export function closeReducer(state: CloseState, event: CloseEvent): CloseState {
     case 'undoExpired':
       return { ...state, undoable: null };
     case 'sortedShown':
-      return state.step === 'sorted' ? { ...state, step: 'cash', undoable: null } : state;
-    case 'cashDone':
-      return state.step === 'cash' ? afterCash(state) : state;
+      return state.step === 'sorted'
+        ? nextStep({ ...state, undoable: null })
+        : state;
     case 'answerBill': {
       if (state.step !== 'bill' || billQuestion(state)?.id !== event.id) return state;
-      return afterCash({ ...state, billAnswers: { ...state.billAnswers, [event.id]: event.paid } });
+      return nextStep({ ...state, billAnswers: { ...state.billAnswers, [event.id]: event.paid } });
     }
     case 'answerPot': {
       if (state.step !== 'pot' || potQuestion(state)?.id !== event.id) return state;
-      return afterCash({
+      return nextStep({
         ...state,
         potAnswers: { ...state.potAnswers, [event.id]: event.fromPot },
       });
@@ -345,66 +340,61 @@ export function closeReducer(state: CloseState, event: CloseEvent): CloseState {
           ? [{ id: event.extra, moneyIn: true }]
           : []
         : [{ id: event.id, moneyIn: true }];
-      return afterCash({
+      return nextStep({
         ...state,
         undoable: null,
         moneyAnswers: { ...state.moneyAnswers, [event.id]: event.yes },
         moneyCards: [...state.moneyCards, ...carded],
       });
     }
-    case 'answerPayday':
+    case 'answerPayday': {
       if (state.step !== 'payday' || state.paused) return state;
-      return {
+      const answered: CloseState = {
         ...state,
         paydayAnswer: event.answer,
-        step: remainingCards(state).length > 0 ? 'cards' : 'cash',
+        step: 'cards',
       };
+      return remainingCards(answered).length > 0
+        ? answered
+        : nextStep(answered);
+    }
     case 'answerWork':
       return state.step === 'question'
-        ? afterCash({ ...state, workAnswered: true, undoable: null })
+        ? nextStep({ ...state, workAnswered: true, undoable: null })
         : state;
     case 'takingsDone':
       return state.step === 'takings'
-        ? afterCash({ ...state, takingsDone: true, undoable: null })
+        ? nextStep({ ...state, takingsDone: true, undoable: null })
         : state;
     case 'potReadyDone':
-      return state.step === 'potReady' ? { ...state, readyPotShown: true, step: 'receipt' } : state;
-    case 'receiptDone':
-      return state.step === 'receipt' ? { ...state, step: 'reveal' } : state;
+      return state.step === 'potReady'
+        ? nextStep({ ...state, readyPotShown: true })
+        : state;
     case 'finish':
-      return state.step === 'reveal' ? { ...state, step: 'done', paused: false } : state;
+      return state.step === 'readyToFinish' && !state.paused
+        ? { ...state, step: 'done', paused: false, undoable: null }
+        : state;
     case 'pause':
-      // Leaving the reveal finishes the day; leaving mid-sort comes back at the cash step.
-      if (state.step === 'reveal') return { ...state, step: 'done' };
+      // Leaving never finishes an unsaved day.
       if (state.step === 'done') return state;
       return {
         ...state,
         paused: true,
         undoable: null,
-        step: state.step === 'sorted' ? 'cash' : state.step,
+        step: state.step === 'sorted' ? nextStep(state).step : state.step,
       };
     case 'resume':
       return { ...state, paused: false };
   }
 }
 
-/** "CAUGHT · 1/5" … "TOMORROW · 5/5": the step label and its position in the five-step bar. */
-export function stepPosition(step: CloseStep): { index: number; of: 5 } {
+/** Review, checks and completion: the three groups of the close. */
+export function stepPosition(step: CloseStep): { index: number; of: 3 } {
   const index =
     step === 'payday' || step === 'cards' || step === 'sorted'
       ? 1
-      : step === 'cash'
-        ? 2
-        : step === 'bill' ||
-            step === 'pot' ||
-            step === 'money' ||
-            step === 'moneyCards' ||
-            step === 'question' ||
-            step === 'takings' ||
-            step === 'potReady'
-          ? 3
-          : step === 'receipt'
-            ? 4
-            : 5;
-  return { index, of: 5 };
+      : step === 'readyToFinish' || step === 'done'
+        ? 3
+        : 2;
+  return { index, of: 3 };
 }

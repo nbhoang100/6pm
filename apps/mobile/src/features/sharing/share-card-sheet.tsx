@@ -11,7 +11,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { shareInksFor } from '@6pm/theme';
+import { shareThemeInks } from '@6pm/theme';
 
 import { useI18n } from '../../i18n/i18n';
 import { haptics } from '../../ui/haptics';
@@ -98,7 +98,7 @@ function CardSheet({
   const settledAt = useRef(0);
   const card = useRef<ComponentRef<typeof View>>(null);
   const { share } = useShareImage();
-  const inks = shareInksFor({ look, serious, dark: palette.dark });
+  const inks = shareThemeInks(look);
 
   const height = useSharedValue(cardHeight(dev?.format ?? 'story') * SCALE);
   const fade = useSharedValue(1);

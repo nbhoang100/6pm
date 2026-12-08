@@ -1,5 +1,5 @@
 
-import { lookById, type LookConfig, type LookId } from '@6pm/theme';
+import { themeTokens, type ThemeId } from '@6pm/theme';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
@@ -8,31 +8,24 @@ import { useI18n } from '../../i18n/i18n';
 import { PressScale } from '../../ui/primitives/press-scale';
 import { BalancedText } from '../../ui/type/balanced-text';
 import { body, display, leading } from '../../ui/type/fonts';
-import { LookSkyPreview } from '../looks/look-sky-preview';
 import { riseEntering } from './onboarding-motion';
 import type { OnboardingPalette } from './onboarding-palette';
 
 export const ONBOARDING_LOOKS = [
-  'golden',
-  'monsoon',
-  'neon',
-] as const satisfies readonly LookId[];
+  'emerald',
+  'midnight',
+  'sand',
+] as const satisfies readonly ThemeId[];
 
 type StepLookProps = {
   readonly pal: OnboardingPalette;
-  readonly selected: LookId;
-  readonly hour: number;
-  readonly getConfig: (look: LookId) => LookConfig;
-  readonly canUse: (look: LookId) => boolean;
-  readonly onPick: (look: LookId) => void;
+  readonly selected: ThemeId;
+  readonly onPick: (look: ThemeId) => void;
 };
 
 export function StepLook({
   pal,
   selected,
-  hour,
-  getConfig,
-  canUse,
   onPick,
 }: StepLookProps) {
   const { language } = useI18n();
@@ -46,8 +39,7 @@ export function StepLook({
     Math.floor((Math.min(contentWidth, 440) - 16) / 3),
   );
 
-  const previewWidth = Math.max(1, cardWidth - 10);
-  const previewHeight = Math.round(previewWidth * 1.65);
+  const previewHeight = Math.round(Math.max(1, cardWidth - 10) * 1.65);
 
   return (
     <Animated.View
@@ -97,8 +89,13 @@ export function StepLook({
         {cardWidth > 10
           ? ONBOARDING_LOOKS.map((look, index) => {
               const active = selected === look;
-              const allowed = canUse(look);
-              const definition = lookById(look);
+              const id = look;
+              const tokens = themeTokens(id);
+              const name = {
+                emerald: 'Emerald',
+                midnight: 'Midnight',
+                sand: 'Sand',
+              }[id];
 
               return (
                 <Animated.View
@@ -113,17 +110,15 @@ export function StepLook({
                   <PressScale
                     scaleTo={0.97}
                     onPress={() => {
-                      if (allowed) onPick(look);
+                      onPick(look);
                     }}
                     accessibilityRole="radio"
-                    accessibilityLabel={definition.name}
+                    accessibilityLabel={name}
                     accessibilityState={{
                       checked: active,
-                      disabled: !allowed,
                     }}
                     style={{
                       gap: 10,
-                      opacity: allowed ? 1 : 0.55,
                     }}
                   >
                     <View
@@ -143,14 +138,37 @@ export function StepLook({
                           height: previewHeight,
                         }}
                       >
-                        <LookSkyPreview
-                          look={look}
-                          hour={hour}
-                          config={getConfig(look)}
-                          width={previewWidth}
-                          height={previewHeight}
-                          running={active}
-                        />
+                        <View
+                          style={{
+                            flex: 1,
+                            backgroundColor: tokens.background,
+                            padding: 8,
+                            gap: 8,
+                            justifyContent: 'center',
+                          }}
+                        >
+                          <View
+                            style={{
+                              height: 36,
+                              borderRadius: 8,
+                              backgroundColor: tokens.surface,
+                            }}
+                          />
+                          <View
+                            style={{
+                              height: 5,
+                              borderRadius: 3,
+                              backgroundColor: tokens.accent,
+                            }}
+                          />
+                          <View
+                            style={{
+                              height: 24,
+                              borderRadius: 8,
+                              backgroundColor: tokens.elevated,
+                            }}
+                          />
+                        </View>
 
                         {active ? (
                           <View
@@ -188,21 +206,10 @@ export function StepLook({
                         textAlign: 'center',
                       }}
                     >
-                      {definition.name}
+                      {name}
                     </Text>
 
-                    {!allowed ? (
-                      <Text
-                        style={{
-                          ...body(11, 600),
-                          color: pal.ink,
-                          opacity: 0.7,
-                          textAlign: 'center',
-                        }}
-                      >
-                        Max
-                      </Text>
-                    ) : null}
+
                   </PressScale>
                 </Animated.View>
               );
@@ -227,8 +234,8 @@ export function StepLook({
           }}
         >
           {vi
-            ? '11 giao diện độc đáo'
-            : '11 unique looks'}
+            ? '3 màu giao diện'
+            : '3 colour themes'}
         </Text>
 
         <Text

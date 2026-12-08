@@ -1,49 +1,30 @@
-import { useMemo } from 'react';
 import { Text, View } from 'react-native';
 
-import { oklchSrgbHex, paletteFor } from '@6pm/theme';
+import { oklchSrgbHex } from '@6pm/theme';
 
 import { useI18n } from '../../i18n/i18n';
 import { Symbol } from '../../ui/icons/symbol';
 import { PressScale } from '../../ui/primitives/press-scale';
-import { useClock } from '../../ui/theme/clock';
 import { useTheme } from '../../ui/theme/theme';
 import { body, display, leading } from '../../ui/type/fonts';
-import { useLookSettings } from '../looks/look-settings-provider';
 import { MAX_CREAM, MAX_FONT, MAX_INK } from '../purchases/max-colours';
-import { PAID_LOOKS } from '../purchases/products';
 import { usePurchases } from '../purchases/purchases-provider';
 import { useMaxStatusLine } from '../purchases/use-max-status-line';
 
 const MEMBER_DOT = oklchSrgbHex(0.8, 0.15, 150);
 
-/** The nine paid skies at this hour as side-by-side bands, as the prototype's `maxHeroImg`. */
-function SkyBands() {
-  const { hour } = useClock();
-  const { config } = useLookSettings();
-  const bands = useMemo(
-    () =>
-      PAID_LOOKS.map((look) => {
-        const { st } = paletteFor({ look, hour, serious: false, config: config[look] ?? {} });
-        return `linear-gradient(180deg, ${st[0]}, ${st[1]} 55%, ${st[2]})`;
-      }),
-    [hour, config],
-  );
-  return bands.map((image, i) => (
+function MaxBrandBackground() {
+  return (
     <View
-      key={PAID_LOOKS[i]}
       pointerEvents="none"
       style={{
         position: 'absolute',
-        top: 0,
-        bottom: 0,
-        width: '11.2%',
-        // background-position i/(n-1): each band sits at that share of the free width.
-        left: `${((i * 100) / (bands.length - 1)) * 0.888}%`,
-        experimental_backgroundImage: image,
+        inset: 0,
+        experimental_backgroundImage:
+          'linear-gradient(135deg, #30213F, #20403A 55%, #26364D)',
       }}
     />
-  ));
+  );
 }
 
 function MaxBadge({ size }: { readonly size: 'card' | 'tile' }) {
@@ -94,7 +75,7 @@ export function SettingsMaxCard({ onPress }: { readonly onPress: () => void }) {
           gap: 10,
         }}
       >
-        <SkyBands />
+        <MaxBrandBackground />
         <View
           pointerEvents="none"
           style={{
@@ -165,7 +146,7 @@ export function SettingsMaxCard({ onPress }: { readonly onPress: () => void }) {
           justifyContent: 'center',
         }}
       >
-        <SkyBands />
+        <MaxBrandBackground />
         <MaxBadge size="tile" />
       </View>
       <View style={{ flex: 1, minWidth: 0, gap: 2 }}>

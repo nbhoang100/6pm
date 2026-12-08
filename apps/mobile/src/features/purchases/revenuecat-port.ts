@@ -7,18 +7,13 @@ import Purchases, {
 } from 'react-native-purchases';
 
 import {
-  LOOK_PRODUCT_IDS,
   MAX_PRODUCTS,
   MAX_SUBSCRIPTIONS,
   daysOfPeriod,
-  isSubscriptionProduct,
-  lookOfProduct,
-  type PaidLookId,
   playSubscriptionsUrl,
 } from './products';
 import {
   unavailablePurchases,
-  type LookOffer,
   type Offerings,
   type PurchaseOutcome,
   type PurchasesPort,
@@ -109,37 +104,25 @@ export function revenueCatPurchases(apiKey: string | undefined): PurchasesPort {
     available: true,
     offerings: async (): Promise<Offerings> => {
       const subscriptions = MAX_SUBSCRIPTIONS.map((plan) => MAX_PRODUCTS[plan]);
-      // Max bought once is off sale, so it is never asked for: only the looks are bought once.
-      const [plans, singles] = await Promise.all([
-        load(subscriptions, PRODUCT_CATEGORY.SUBSCRIPTION),
-        load(LOOK_PRODUCT_IDS, PRODUCT_CATEGORY.NON_SUBSCRIPTION),
-      ]);
+      const plans = await load(subscriptions, PRODUCT_CATEGORY.SUBSCRIPTION);
       const open = await trialsOpenFor(plans);
-      const looks: Partial<Record<PaidLookId, LookOffer>> = {};
-      for (const product of singles) {
-        const look = lookOfProduct(product.identifier);
-        if (look) looks[look] = { productId: product.identifier, priceText: product.priceString };
-      }
       const max = maxOffersOf(plans, (product) =>
         open.has(product.identifier) ? trialDaysOf(product) : null,
       );
-      if (Object.keys(looks).length === 0 && Object.keys(max).length === 0) {
+      if (Object.keys(max).length === 0) {
         throw new Error('The store listed none of the 6pm products');
       }
-      return { looks, max };
+      return { looks: {}, max };
     },
     purchase: async (productId): Promise<PurchaseOutcome> => {
       try {
+        if (!MAX_SUBSCRIPTIONS.some((plan) =>
+          MAX_PRODUCTS[plan] === productId.split(':')[0]
+        )) return { kind: 'failed' };
+
         const product =
           products.get(productId) ??
-          (
-            await load(
-              [productId],
-              isSubscriptionProduct(productId)
-                ? PRODUCT_CATEGORY.SUBSCRIPTION
-                : PRODUCT_CATEGORY.NON_SUBSCRIPTION,
-            )
-          )[0];
+          (await load([productId], PRODUCT_CATEGORY.SUBSCRIPTION))[0];
         if (!product) return { kind: 'failed' };
         const { customerInfo } = await Purchases.purchaseStoreProduct(product);
         return { kind: 'purchased', customer: customerFromStore(customerInfo) };

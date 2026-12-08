@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { AppState, Platform } from 'react-native';
 
 import { DEFAULT_CLOSE_AT, hoursOf, type MoneyFormat } from '@6pm/domain';
-import { paletteFor } from '@6pm/theme';
+import { spendmatePalette } from '@6pm/theme';
 
 import { surfaces } from '../../../modules/surfaces';
 import { useMoney } from '../../data/money-provider';
@@ -40,12 +40,7 @@ export function useLiveActivity(look: WidgetLook, format: MoneyFormat) {
 
   const palette = useMemo(
     () =>
-      paletteFor({
-        look: look.look,
-        hour,
-        serious: look.serious,
-        ...(look.config ? { config: look.config } : {}),
-      }),
+      spendmatePalette(look.look),
     [look, hour],
   );
   const held = pathname === SCAN_ROUTE;
@@ -105,12 +100,7 @@ export function useLiveActivity(look: WidgetLook, format: MoneyFormat) {
             day: now.money.today,
             waiting,
             t: now.t,
-            palette: paletteFor({
-              look: now.look.look,
-              hour: hoursOf(closeAt),
-              serious: now.look.serious,
-              ...(now.look.config ? { config: now.look.config } : {}),
-            }),
+            palette: spendmatePalette(now.look.look),
           });
           // Before the month is set up there is no close to come to.
           const reminder = now.closeAlert?.day === now.money.today ? now.closeAlert : null;

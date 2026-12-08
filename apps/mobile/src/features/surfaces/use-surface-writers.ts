@@ -10,7 +10,6 @@ import { useI18n } from '../../i18n/i18n';
 import { phoneNumberStyle } from '../../money/device-money';
 import { useMoneyFormat } from '../../money/use-money-format';
 import { useLookSettings } from '../looks/look-settings-provider';
-import { resolveLook } from '../purchases/entitlement';
 import { useMemberCompanionForm } from '../purchases/member-companion-form';
 import { useEntitlement } from '../purchases/purchases-provider';
 import { useTravel } from '../travel/travel-provider';
@@ -52,8 +51,8 @@ export function useSurfaceWriters() {
   const { trip, rates } = useTravel();
   const tripCurrency = trip?.currency.code ?? null;
   const serious = money.plan?.serious ?? false;
-  const worn = resolveLook(look, customer);
-  const ownConfig = config[worn];
+  const worn = look;
+  const ownConfig = undefined;
   const firstCatch = useFirstCatchNotice();
 
   const widget = useMemo(

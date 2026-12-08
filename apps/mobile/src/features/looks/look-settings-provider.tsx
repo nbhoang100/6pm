@@ -1,7 +1,7 @@
 import { useSQLiteContext } from 'expo-sqlite';
 import { createContext, use, useMemo, useSyncExternalStore, type ReactNode } from 'react';
 
-import type { LookConfig, LookId } from '@6pm/theme';
+import type { LookConfig, ThemeId } from '@6pm/theme';
 
 import {
   LOOK_KEY,
@@ -10,8 +10,6 @@ import {
   type LookSettingsStore,
   type LookSnapshot,
 } from '../../data/look-settings';
-import { resolveLook } from '../purchases/entitlement';
-import { useEntitlement } from '../purchases/purchases-provider';
 
 const LookSettingsContext = createContext<LookSettingsStore | null>(null);
 
@@ -64,10 +62,7 @@ export function useTryingOn(): boolean {
  * the chosen look (Golden Hour when it is no longer the customer's), with that look's own
  * settings. `config` is left out until the look has any.
  */
-export function useThemeLook(): { readonly look: LookId; readonly config?: Partial<LookConfig> } {
-  const { look, config, tryOn } = useLookSettings();
-  const { customer } = useEntitlement();
-  const worn = tryOn ?? resolveLook(look, customer);
-  const own = config[worn];
-  return useMemo(() => (own ? { look: worn, config: own } : { look: worn }), [worn, own]);
+export function useThemeLook(): { readonly look: ThemeId; readonly config?: Partial<LookConfig> } {
+  const { look } = useLookSettings();
+  return useMemo(() => ({ look }), [look]);
 }

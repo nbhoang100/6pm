@@ -177,8 +177,6 @@ export const frToday: { readonly [Key in keyof typeof enToday]: Entry } = {
     '{bill}, c’est d’habitude {old}. On passe à {new} à partir de maintenant ?',
   'source.alert': 'Alerte bancaire',
   'source.import': 'Apporté',
-  'today.pull.add': 'Tire pour ajouter',
-  'today.pull.release': 'Lâche pour ajouter',
   'tabs.report': 'Rapports',
   'settings.page.save': 'Enregistrer',
   'settings.page.back': 'Retour',

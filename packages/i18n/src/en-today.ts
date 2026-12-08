@@ -81,8 +81,6 @@ export const enToday = {
   'quick.cancel': 'Cancel',
   'quick.title': 'New spend',
   'quick.ticket': 'SpendMate · Nº {no}',
-  'today.pull.add': 'Pull to add',
-  'today.pull.release': 'Let go to add',
   'quick.hint': "Enter an amount or tap the mic",
   'quick.hintKeys': "Enter an amount, for example {amount}",
   'quick.what': 'What was it?',

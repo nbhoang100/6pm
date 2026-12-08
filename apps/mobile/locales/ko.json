@@ -1,11 +1,9 @@
 {
   "ios": {
-    "NSCameraUsageDescription": "6pm은 스캔하는 QR 코드와 영수증을 읽고, 지출에 끼워 둘 사진을 찍기 위해 카메라를 사용해요. 더 자세히 봐야 하는 영수증과 암호화된 백업을 빼면 사진은 iPhone 밖으로 나가지 않아요.",
-    "NSMicrophoneUsageDescription": "6pm은 지출을 말로 입력하는 동안 음성을 들어요. 음성은 텍스트로 바꾸기 위해 음성 인식 서비스로 전송되며, 기기 내 모드에서는 이 iPhone에만 남아요.",
-    "NSSpeechRecognitionUsageDescription": "6pm은 말한 내용을 금액과 이름으로 바꿔요.",
-    "NSPhotoLibraryUsageDescription": "6pm은 마감 영수증과 머니 다이어리를 사진에 저장하기만 해요. 사진 보관함을 들여다보지 않아요.",
-    "NSPhotoLibraryAddUsageDescription": "요청하면 6pm이 마감 영수증과 머니 다이어리를 사진에 저장해요.",
-    "NSLocationWhenInUseUsageDescription": "해외에서 여행 모드가 알아서 켜지도록, 6pm이 지금 어느 나라에 있는지 확인해요."
+    "NSCameraUsageDescription": "SpendMate은 스캔하는 QR 코드와 영수증을 읽고, 지출에 끼워 둘 사진을 찍기 위해 카메라를 사용해요. 더 자세히 봐야 하는 영수증과 암호화된 백업을 빼면 사진은 iPhone 밖으로 나가지 않아요.",
+    "NSPhotoLibraryUsageDescription": "SpendMate은 마감 영수증과 머니 다이어리를 사진에 저장하기만 해요. 사진 보관함을 들여다보지 않아요.",
+    "NSPhotoLibraryAddUsageDescription": "요청하면 SpendMate이 마감 영수증과 머니 다이어리를 사진에 저장해요.",
+    "NSLocationWhenInUseUsageDescription": "해외에서 여행 모드가 알아서 켜지도록, SpendMate이 지금 어느 나라에 있는지 확인해요."
   },
   "android": {
     "sixpm_shortcut_scan": "QR 스캔",
@@ -24,6 +22,6 @@
     "sixpm_widget_streak_description": "연속으로 마감한 저녁, 저녁마다 그날의 하늘.",
     "sixpm_widget_jar_name": "저금통 하나",
     "sixpm_widget_jar_description": "저금통 하나, 그날까지 카운트다운.",
-    "sixpm_widget_set_up": "6pm을 열어 설정하세요"
+    "sixpm_widget_set_up": "SpendMate을 열어 설정하세요"
   }
 }

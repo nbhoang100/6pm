@@ -12,7 +12,8 @@ enum GroupFiles {
   static var groupId: String { "group.\(appBundleId)" }
 
   static var host: String {
-    if appBundleId == "com.nbhoang.spendmate" {
+    if appBundleId == "com.nbhoang.spendmate" ||
+      appBundleId.hasPrefix("com.nbhoang.spendmate.") {
       return "dev.at6pm.app"
     }
 

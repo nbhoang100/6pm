@@ -11,7 +11,6 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { isLookId } from '@6pm/theme';
 
 import { useI18n } from '../../i18n/i18n';
 import { Companion } from '../../ui/companion/companion';
@@ -25,13 +24,11 @@ import { useClock } from '../../ui/theme/clock';
 import { body, display, leading } from '../../ui/type/fonts';
 import { WordFitText } from '../../ui/type/word-fit-text';
 import { useBackupStatus } from '../backup/use-backup-status';
-import { lookCopy } from '../looks/look-copy';
 import { useLookSettings } from '../looks/look-settings-provider';
 import { confettiPieces, type ConfettiPiece } from './confetti';
 import { parseMaxFrom, welcomeAction } from './max-context';
 import { MaxGlow } from './max-glow';
 import { useCompanionBeforeMax } from './member-companion-form';
-import { PAID_LOOKS, SCENE_LOOKS } from './products';
 import { MAX_CREAM, MAX_FONT, MAX_INK, MAX_PAGE } from './max-colours';
 
 const CSS_EASE = Easing.bezier(0.25, 0.1, 0.25, 1);
@@ -141,9 +138,7 @@ export function MaxWelcome() {
   const router = useRouter();
   const params = useLocalSearchParams<{ from?: string; look?: string }>();
   const from = parseMaxFrom(params.from);
-  const tried = isLookId(params.look) ? params.look : null;
   const { t } = useI18n();
-  const copy = useMemo(() => lookCopy(t), [t]);
   const { hour } = useClock();
   const { top } = useDesignInsets();
   // A phone's width, centred, on an opened folding phone or a tablet.
@@ -164,12 +159,8 @@ export function MaxWelcome() {
     return () => clearTimeout(timer);
   }, []);
 
-  const action = welcomeAction(from, tried !== null);
+  const action = welcomeAction(from === 'looks' ? 'ask' : from, false);
   const wins = [
-    t('max.welcome.win.looks', {
-      looks: PAID_LOOKS.length,
-      scenes: SCENE_LOOKS.length,
-    }),
     t('max.welcome.win.ask'),
     backup.status?.kind === 'on' ? t('max.welcome.win.backup') : t('max.welcome.win.backupReady'),
     t('max.welcome.win.icons'),
@@ -241,7 +232,7 @@ export function MaxWelcome() {
                 color: 'rgba(246,239,230,.7)',
               }}
             >
-              {tried ? t('max.welcome.subLook', { name: copy.name(tried) }) : t('max.welcome.sub')}
+              {t('max.welcome.sub')}
             </Text>
           </View>
         </Rise>

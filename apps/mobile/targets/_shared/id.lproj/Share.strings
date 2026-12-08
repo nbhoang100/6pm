@@ -13,12 +13,12 @@
 "inDong" = "sekitar {amount}";
 "looking" = "Membaca lebih teliti…";
 "nameHint" = "Dibayar ke siapa";
-"noRate" = "Belum ada kurs. 6pm akan menghitungnya dengan kurs hari itu begitu tersedia.";
+"noRate" = "Belum ada kurs. SpendMate akan menghitungnya dengan kurs hari itu begitu tersedia.";
 "readFromBank" = "Dibaca di iPhone ini dari struk {bank} kamu";
 "readHere" = "Dibaca di iPhone ini dari strukmu";
 "skip" = "Lewati";
 "step" = "{n} dari {total}";
-"title" = "Tambah ke 6pm";
+"title" = "Tambah ke SpendMate";
 "to" = "Ke";
 "unknownCurrency" = "Mata uangnya tidak terbaca. Ketik jumlahnya dalam đồng.";
 "unknownCurrencyIn" = "Mata uangnya tidak terbaca. Ketik jumlahnya dalam {currency}.";

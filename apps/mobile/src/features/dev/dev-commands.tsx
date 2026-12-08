@@ -1,3 +1,4 @@
+import { migrateThemeId } from '@6pm/theme';
 import { File, Paths } from 'expo-file-system';
 import { useRouter, type Href } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
@@ -186,7 +187,7 @@ export function DevCommands() {
       if (yearCard !== undefined) showYearCardAnyDay(yearCard);
       if (speak !== undefined) setLanguage(speak);
       if (aiMode !== undefined) setAiMode(db, aiMode);
-      if (look !== undefined) lookStore.setLook(look, () => true);
+      if (look !== undefined) lookStore.setLook(migrateThemeId(look), () => true);
       if (notify !== undefined) await applyNotifyCommand(store, notify);
       if (companion !== undefined) pinCompanionForm(companion === '' ? null : companion);
       if (max !== undefined) {

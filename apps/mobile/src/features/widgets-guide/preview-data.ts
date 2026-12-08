@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 
 import type { SurfaceSnapshot } from '@6pm/domain';
-import { paletteFor, type Palette } from '@6pm/theme';
+import { spendmatePalette, type Palette } from '@6pm/theme';
 
 import { useMoney } from '../../data/money-provider';
 import { useI18n } from '../../i18n/i18n';
@@ -10,7 +10,6 @@ import { symbolCodepoints, type SymbolName } from '../../ui/icons/symbols.genera
 import { useClock } from '../../ui/theme/clock';
 import { useLookSettings } from '../looks/look-settings-provider';
 import { useNewYear } from '../pots/use-new-year';
-import { resolveLook } from '../purchases/entitlement';
 import { useEntitlement } from '../purchases/purchases-provider';
 import { widgetLook, widgetTokens } from '../surfaces/surface-palette';
 import { surfaceSnapshot } from '../surfaces/surface-snapshot';
@@ -73,8 +72,8 @@ export function useWidgetPreview(): WidgetPreview {
   const history = useClosedHistory();
   const { now } = useClock();
   const serious = money.plan?.serious ?? false;
-  const worn = resolveLook(look, customer);
-  const ownConfig = config[worn];
+  const worn = look;
+  const ownConfig = undefined;
   const minute = Math.floor(now.getTime() / 60_000);
 
   return useMemo(() => {
@@ -102,12 +101,7 @@ export function useWidgetPreview(): WidgetPreview {
       snapshot.entries[0] ??
       null;
     const hour = entry?.card?.hour ?? new Date(at).getHours();
-    const palette = paletteFor({
-      look: widget.look,
-      hour: Math.floor(hour),
-      serious: widget.serious,
-      ...(widget.config ? { config: widget.config } : {}),
-    });
+    const palette = spendmatePalette(widget.look);
     return {
       entry,
       card: entry?.card ?? null,

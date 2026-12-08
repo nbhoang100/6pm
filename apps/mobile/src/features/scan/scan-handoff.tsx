@@ -18,7 +18,6 @@ import { BankLogo } from '../../ui/bank-logo/bank-logo';
 import { Companion } from '../../ui/companion/companion';
 import { haptics } from '../../ui/haptics';
 import { PressScale } from '../../ui/primitives/press-scale';
-import { Sky } from '../../ui/sky/sky';
 import { useClock } from '../../ui/theme/clock';
 import { useTheme } from '../../ui/theme/theme';
 import { body, display, leading } from '../../ui/type/fonts';
@@ -185,7 +184,7 @@ export function ScanReturn({
   } as const;
   return (
     <Animated.View entering={FadeIn.duration(350)} style={StyleSheet.absoluteFill}>
-      <Sky look={look} hour={hour} serious={serious} showSun={false} />
+
       <View style={{ flex: 1, justifyContent: 'flex-end', padding: 8 }}>
         <Animated.View
           entering={sheetUp}

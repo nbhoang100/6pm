@@ -9,7 +9,6 @@ import Animated, {
   type AnimatedRef,
 } from 'react-native-reanimated';
 import type { DailyNumber } from '@6pm/domain';
-import { useMoney } from '../../data/money-provider';
 import { useI18n } from '../../i18n/i18n';
 import { Symbol } from '../../ui/icons/symbol';
 import { body } from '../../ui/type/fonts';
@@ -17,10 +16,8 @@ import { useDesignInsets } from '../../ui/layout/design-insets';
 import { useTheme } from '../../ui/theme/theme';
 import { useHomePageShown } from '../home/home-page';
 import { useHomePageScroll } from '../home/home-scroll';
-import { PullDetector, useOverscrollPull } from '../home/overscroll-pull';
 import { AlertsPausedCard } from './alerts-paused-card';
 import { FirstCatchCard } from './first-catch-card';
-import { PullToAdd, usePullToAdd } from './pull-to-add';
 import { TodayHero } from './today-hero';
 import { useOpenAsk } from '../duo/spread-pane';
 import { useTryingOn } from '../looks/look-settings-provider';
@@ -32,7 +29,6 @@ import { useFirstCatchRating } from '../rating/use-first-catch-rating';
 export function TodayPage({
   day,
   scrollRef,
-  onQuickAdd,
   onOpenDiary,
 }: {
   readonly day: DailyNumber;
@@ -47,11 +43,8 @@ export function TodayPage({
   const half = available / 2;
   const router = useRouter();
   const openAsk = useOpenAsk();
-  const snap = useMoney();
   const { t } = useI18n();
-  const { pulling, leave } = usePullToAdd(onQuickAdd);
-  const onScroll = useHomePageScroll('today', pulling);
-  const overscroll = useOverscrollPull('today', pulling);
+  const onScroll = useHomePageScroll('today');
   const shown = useHomePageShown();
   const ask = useAskReach();
 
@@ -75,7 +68,6 @@ export function TodayPage({
 
   return (
     <View style={{ flex: 1 }}>
-      <PullDetector gesture={overscroll.gesture}>
         <Animated.ScrollView
           ref={scrollRef}
           onScroll={onScroll}
@@ -84,7 +76,7 @@ export function TodayPage({
           contentInsetAdjustmentBehavior="never"
           showsVerticalScrollIndicator={false}
           overScrollMode="never"
-          style={overscroll.style}
+          bounces={false}
         >
           <TodayHero targetHeight={half} />
 
@@ -199,17 +191,7 @@ export function TodayPage({
             <AskEntry onAsk={openAsk} />
           </Animated.View>
         </Animated.ScrollView>
-      </PullDetector>
 
-      <PullToAdd
-        pull={pulling.pull}
-        leave={leave}
-        heading={t('quick.ticket', {
-          no: String(snap.cycleSpends.length + 1).padStart(3, '0'),
-        })}
-        pullLabel={t('today.pull.add')}
-        releaseLabel={t('today.pull.release')}
-      />
     </View>
   );
 }

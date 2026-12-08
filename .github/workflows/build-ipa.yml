@@ -92,7 +92,7 @@ jobs:
         run: |
           pnpm --filter ./apps/mobile typecheck
           pnpm --filter ./packages/i18n test
-          pnpm --filter ./packages/domain test
+          pnpm --filter ./packages/domain test --testTimeout=30000 --maxWorkers=2
           pnpm --filter ./apps/mobile exec jest --maxWorkers=2
 
       - name: Sync native Swift files

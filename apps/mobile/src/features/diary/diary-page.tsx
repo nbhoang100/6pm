@@ -19,7 +19,7 @@ import { useHomeScroll } from '../home/home-scroll';
 
 import { readSpendsBetween, useStoreQuery } from '../../data/diary-queries';
 import { useMoney, useMoneyActions } from '../../data/money-provider';
-import { waitingOf, type MoneyStore } from '../../data/money-store';
+import type { MoneyStore } from '../../data/money-store';
 import { workOf } from '../../data/work-money';
 import { WorkFilter, WorkDiary } from '../work/work-diary';
 import { useWorkDiaryRequest } from '../work/work-diary-request';
@@ -30,11 +30,11 @@ import { useTheme } from '../../ui/theme/theme';
 import { useOfferUndo } from '../../ui/undo/undo-host';
 import { useRunAction } from '../companion/use-run-action';
 import { useHomePageScroll } from '../home/home-scroll';
+import { useScreenActive } from '../../ui/sky/screen-activity';
 import { useHomePageShown } from '../home/home-page';
 import { SpendRow } from '../today/spend-row';
 import { useSpendLabels } from '../today/use-spend-rows';
 import { toRowViews } from '../today/today-view';
-import { OwedRow } from '../owed/owed-row';
 
 type Filter = 'all' | 'in' | 'out';
 
@@ -79,7 +79,6 @@ export function DiaryPage({ scrollRef }: {
   const shown = useHomePageShown();
 
 
-  const waiting = waitingOf(snap).length;
   const workEnabled = workOf(snap) !== null;
   const [work, setWork] = useState(false);
   const workRequest = useWorkDiaryRequest();
@@ -121,7 +120,8 @@ export function DiaryPage({ scrollRef }: {
     [snap.today],
   );
 
-  const data = useStoreQuery(read);
+  const active = useScreenActive();
+  const data = useStoreQuery(read, undefined, active);
   const query = normalize(search);
   const numericQuery = query.replace(/[.,\s]/g, '');
 
@@ -219,7 +219,7 @@ export function DiaryPage({ scrollRef }: {
       }} />
     <Animated.ScrollView
       ref={scrollRef}
-      stickyHeaderIndices={showWork ? [] : [2]}
+      stickyHeaderIndices={showWork ? [] : [workEnabled ? 2 : 1]}
       onScroll={onScroll}
       scrollEventThrottle={16}
       scrollsToTop={shown}
@@ -248,81 +248,17 @@ export function DiaryPage({ scrollRef }: {
         </Text>
       </Animated.View>
 
-      <View style={{ gap: 10 }}>
-        <OwedRow />
-
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => {
-            haptics.tap();
-            router.push('/inbox');
-          }}
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 12,
-            minHeight: 64,
-            padding: 14,
-            borderRadius: 20,
-            backgroundColor: palette.cell,
-          }}
-        >
-          <View style={{
-            width: 38,
-            height: 38,
-            borderRadius: 12,
-            backgroundColor: waiting > 0
-              ? palette.accent
-              : palette.chipBg,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}>
-            <Symbol
-              name="inbox"
-              size={22}
-              color={waiting > 0
-                ? palette.accentFg
-                : palette.ink}
-            />
-          </View>
-
-          <View style={{ flex: 1, gap: 3 }}>
-            <Text style={{
-              ...body(16, 650),
-              color: palette.ink,
-            }}>
-              {waiting > 0
-                ? t('today.inbox.waiting', { count: waiting })
-                : t('inbox.title')}
-            </Text>
-            <Text style={{
-              ...body(13),
-              color: palette.inkSoft,
-            }}>
-              {waiting > 0
-                ? t('today.inbox.sub')
-                : t('inbox.empty.title')}
-            </Text>
-          </View>
-
-          <Symbol
-            name="chevron_right"
-            size={22}
-            color={palette.inkSoft}
-          />
-        </Pressable>
-
-        {workEnabled ? (
-          <WorkFilter work={showWork} onChange={setWork} />
-        ) : null}
-      </View>
+      {workEnabled ? (
+        <WorkFilter work={showWork} onChange={setWork} />
+      ) : null}
 
       {showWork ? <View /> : (
       <View style={{
         gap: 10,
         backgroundColor: palette.sheetSolid,
-        borderRadius: 20,
-        paddingVertical: 8,
+        paddingTop: 6,
+        paddingBottom: 10,
+        flexShrink: 0,
       }}>
 
       <View style={{
@@ -332,6 +268,7 @@ export function DiaryPage({ scrollRef }: {
         borderRadius: 18,
         paddingHorizontal: 14,
         minHeight: 48,
+        flexShrink: 0,
         gap: 8,
       }}>
         <Symbol
@@ -385,6 +322,8 @@ export function DiaryPage({ scrollRef }: {
           flexDirection: 'row',
           padding: 4,
           borderRadius: 18,
+          overflow: 'hidden',
+          flexShrink: 0,
           backgroundColor: palette.cell,
         }}
       >

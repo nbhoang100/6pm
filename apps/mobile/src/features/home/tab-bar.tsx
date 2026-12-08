@@ -112,7 +112,7 @@ export const TabBar = memo(function TabBar({
         .onUpdate((e) => {
           const segment = segmentAt(barWidth.get(), barMin.get());
           if (segment <= 0) return;
-          const k = Math.max(0, Math.min(2, Math.floor((e.x - 4) / segment)));
+          const k = Math.max(0, Math.min(HOME_TABS.length - 1, Math.floor((e.x - 4) / segment)));
           if (k !== scrubIndex.get()) scrubIndex.set(k);
         })
         .onFinalize(() => {
@@ -214,7 +214,7 @@ export const TabBar = memo(function TabBar({
 /** Width of one tab's share of the bar, `condensed` 0 (full) → 1, for a bar laid out `width` wide. */
 function segmentAt(width: number, condensed: number): number {
   'worklet';
-  return (width - SHRINK * (1 - condensed) - 8) / 3;
+  return (width - SHRINK * (1 - condensed) - 8) / HOME_TABS.length;
 }
 
 function TabButton({
@@ -238,7 +238,7 @@ function TabButton({
 }) {
   // Each tab's share widens by a third of what the bar gains, so its centre shifts right.
   const slot = useAnimatedStyle(() => ({
-    transform: [{ translateX: (SHRINK / 3) * (k + 0.5) * barMin.get() }],
+    transform: [{ translateX: (SHRINK / HOME_TABS.length) * (k + 0.5) * barMin.get() }],
   }));
   const content = useAnimatedStyle(() => ({
     transform: [{ translateY: ICON_DROP * barMin.get() }],

@@ -7,7 +7,7 @@ export const jaYearBook: { readonly [Key in keyof typeof enYearBook]: Entry } = 
   'yearBook.binding': 'イヤーブックを製本中…',
   'yearBook.failed': 'イヤーブックを製本できませんでした。少ししてからもう一度お試しください。',
   'yearBook.shareTitle': '{year}年のイヤーブック',
-  'yearBook.cover.kicker': '6PM · お金日記',
+  'yearBook.cover.kicker': 'SpendMate · お金日記',
   'yearBook.cover.sub': { other: '{count}冊のお金日記、12月31日に製本。' },
   'yearBook.cover.closed': { other: '6時に締めた日 {count}日' },
   'yearBook.summary.kicker': 'イヤーブック · {year}',

@@ -85,7 +85,7 @@ export const koCaptureAlerts: { readonly [Key in keyof typeof enCaptureAlerts]: 
   'capture.walk.test.alertRow': '은행 알림 · 확인 대기',
   'capture.siri.name': 'Siri에게 말하기',
   'capture.siri.sub': '“6pm에 기록해”라고 한 뒤 뭐였는지 말하기',
-  'capture.siri.headline': '6pm을 열지 않고 말로 지출을 기록해요.',
+  'capture.siri.headline': 'SpendMate을 열지 않고 말로 지출을 기록해요.',
   'capture.siri.time': '설정할 것 없음',
   'capture.siri.step1': '“시리야, 6pm에 기록해”라고 말하기',
   'capture.siri.step1Chip': '6pm에 기록해',

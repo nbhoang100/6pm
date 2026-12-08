@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { useMoney } from '../../data/money-provider';
 import { useI18n } from '../../i18n/i18n';
 import { PHOTO_NAME } from '@6pm/domain';
+import { useScreenActive } from '../../ui/sky/screen-activity';
 import { SpendThumbnail } from '../../ui/spend-thumbnail';
 import { useTheme } from '../../ui/theme/theme';
 import { useMoneyFormat } from '../../money/use-money-format';
@@ -29,7 +30,7 @@ function addDays(date: Date, by: number) {
   return next;
 }
 
-export function HomeCalendar() {
+export function HomeCalendar({ targetHeight }: { readonly targetHeight: number }) {
   const router = useRouter();
   const snap = useMoney();
   const { language } = useI18n();
@@ -53,6 +54,12 @@ export function HomeCalendar() {
       new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0).getDate()
     ) / 7
   ) * 7;
+
+  const rowHeight = Math.max(
+    52,
+    Math.min(82, Math.floor((targetHeight - 76) / (count / 7)))
+  );
+  const photoHeight = Math.max(20, rowHeight - 36);
 
   const days = Array.from({ length: count }, (_, i) => addDays(first, i));
 
@@ -94,7 +101,8 @@ export function HomeCalendar() {
     [from, to, rangeKey],
   );
 
-  const result = useStoreQuery(query);
+  const active = useScreenActive();
+  const result = useStoreQuery(query, undefined, active);
   const current = result?.rangeKey === rangeKey ? result : null;
   const spends = current?.spends ?? EMPTY_SPENDS;
 
@@ -109,16 +117,23 @@ export function HomeCalendar() {
     return grouped;
   }, [spends]);
 
-  const monthLabel = new Intl.DateTimeFormat(language, {
-    month: 'long',
-    year: 'numeric',
-  }).format(anchor);
-
-  const weekdays = Array.from({ length: 7 }, (_, i) =>
-    new Intl.DateTimeFormat(language, {
-      weekday: 'short',
-    }).format(new Date(2024, 0, 1 + i, 12)),
+  const monthFormatter = useMemo(
+    () => new Intl.DateTimeFormat(language, {
+      month: 'long',
+      year: 'numeric',
+    }),
+    [language],
   );
+  const monthLabel = monthFormatter.format(anchor);
+
+  const weekdays = useMemo(() => {
+    const formatter = new Intl.DateTimeFormat(language, {
+      weekday: 'short',
+    });
+    return Array.from({ length: 7 }, (_, i) =>
+      formatter.format(new Date(2024, 0, 1 + i, 12)),
+    );
+  }, [language]);
 
   return (
     <View style={{
@@ -149,12 +164,12 @@ export function HomeCalendar() {
         {weekdays.map((label, index) => (
           <Text key={index} style={{
             flex: 1, textAlign: 'center',
-            color: palette.inkSoft, fontSize: 11,
+            color: palette.inkSoft, fontSize: 12,
           }}>{label}</Text>
         ))}
       </View>
 
-      <View style={{ gap: 5 }}>
+      <View style={{ gap: 2 }}>
       {Array.from({ length: count / 7 }, (_, w) => (
         <View key={w} style={{ flexDirection: 'row' }}>
           {days.slice(w * 7, w * 7 + 7).map(date => {
@@ -187,20 +202,21 @@ export function HomeCalendar() {
                   flex: 1,
                   minWidth: 0,
                   alignItems: 'center',
-                  paddingVertical: 7,
+                  height: rowHeight,
+                  paddingVertical: 2,
                   borderRadius: 12,
                   backgroundColor: today ? palette.tabActive : 'transparent',
                    opacity: inMonth ? 1 : 0.4,
-                  gap: 4,
+                  gap: 1,
                 }}>
                 <Text style={{
-                  fontSize: 13,
+                  fontSize: 14,
                   fontWeight: today ? '800' : '500',
                   color: today ? palette.accent : palette.ink,
                 }}>{date.getDate()}</Text>
 
                 <View style={{
-                  height: 43, width: 40,
+                  height: photoHeight, width: 40,
                   alignItems: 'center', justifyContent: 'center',
                 }}>
                   {names.length ? (
@@ -209,7 +225,7 @@ export function HomeCalendar() {
                         <SpendThumbnail key={name} name={name} pixels={256}
                           style={{
                             position: 'absolute',
-                            width: 31, height: 35,
+                            width: photoHeight * 0.72, height: photoHeight - 3,
                             left: names.length === 1 ? 4 : i * 7,
                             top: i * 3,
                             borderRadius: 6,
@@ -231,7 +247,7 @@ export function HomeCalendar() {
                     </>
                   ) : (
                     <View style={{
-                      width: 28, height: 28, borderRadius: 14,
+                      width: 20, height: 20, borderRadius: 10,
                       borderWidth: 1, borderColor: palette.hair,
                       alignItems: 'center', justifyContent: 'center',
                     }}>

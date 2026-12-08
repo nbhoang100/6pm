@@ -3,6 +3,9 @@
  * bought, on Details, in the full view, on Today's and the Diary's lines and the close card.
  */
 export const enPhoto = {
+  'photo.empty': 'No photos yet',
+  'photo.previous': 'Previous photo',
+  'photo.next': 'Next photo',
   'photo.kept': 'Photo kept',
   'photo.slot': 'PHOTO',
   'photo.add': 'Add a photo',

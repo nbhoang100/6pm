@@ -73,6 +73,7 @@ export function FaceSwap({
   }, [face, reduced, height, shownIn, shownOut]);
 
   const measured = (which: QuickFace, h: number) => {
+    if (h <= 0 || heights.current[which] === h) return;
     heights.current[which] = h;
     if (which !== face) return;
     // The first height is simply there; a later one (a row opening) follows on the same curve.
@@ -99,13 +100,13 @@ export function FaceSwap({
 
   return (
     <View style={style}>
-      <Animated.View style={[{ overflow: 'hidden' }, box]}>
+      <Animated.View style={[{ overflow: 'hidden', flexShrink: 0 }, box]}>
         <Animated.View
           onLayout={(e) => measured('out', e.nativeEvent.layout.height)}
           pointerEvents={face === 'out' ? 'box-none' : 'none'}
           accessibilityElementsHidden={face !== 'out'}
           importantForAccessibility={face === 'out' ? 'auto' : 'no-hide-descendants'}
-          style={[place('out'), outStyle]}
+          style={[{ flexShrink: 0 }, place('out'), outStyle]}
         >
           {out}
         </Animated.View>
@@ -114,7 +115,7 @@ export function FaceSwap({
           pointerEvents={face === 'in' ? 'box-none' : 'none'}
           accessibilityElementsHidden={face !== 'in'}
           importantForAccessibility={face === 'in' ? 'auto' : 'no-hide-descendants'}
-          style={[place('in'), inStyle]}
+          style={[{ flexShrink: 0 }, place('in'), inStyle]}
         >
           {into}
         </Animated.View>

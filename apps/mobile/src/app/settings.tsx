@@ -2,7 +2,8 @@ import type { Href } from 'expo-router';
 import * as Application from 'expo-application';
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, ScrollView, Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
+import Animated, { type AnimatedRef } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { oklchSrgbHex } from '@6pm/theme';
@@ -17,14 +18,9 @@ import { cancelCloseReminder } from '../features/onboarding/close-reminder';
 import { reloadNotificationSettings } from '../features/reminders/notification-prefs';
 import { useReminderPermission } from '../features/reminders/reminder-permission';
 import { UpdateSettingsRow } from '../features/updates/update-host';
-import { BackupRow } from '../features/backup/backup-row';
 import { currencyName } from '../features/currency/currency-choices';
 import { AiSettingsRow } from '../features/privacy/ai-settings-row';
-import { useAiMode } from '../features/privacy/use-ai-mode';
-import { CaptureSettingsSection } from '../features/capture-guide/capture-settings-section';
 import { useDeleteBackup } from '../features/backup/use-backup';
-import { ExportRow } from '../features/export/export-row';
-import { ImportSettingsRow } from '../features/import/import-row';
 import { deviceMaxChannel } from '../features/purchases/max-codes/device-max-channel';
 import { MaxCodesSection } from '../features/purchases/max-codes/max-codes-section';
 import { useCompanionSettingsStore } from '../features/companion/companion-settings-provider';
@@ -32,12 +28,7 @@ import { useLookSettingsStore } from '../features/looks/look-settings-provider';
 import { CompanionCard } from '../features/settings/companion-card';
 import { SettingsLookCard } from '../features/settings/settings-look-card';
 import { SettingsMaxCard } from '../features/settings/settings-max-card';
-import { useMonthReading } from '../features/settings/read-on-phone';
 import { SettingRow, SettingsSection } from '../features/settings/setting-rows';
-import { SettingsBanksRow } from '../features/settings/settings-banks-row';
-import { ReceivingAccountRow } from '../features/owed/receiving-account-row';
-import { nativeReach } from '../features/surfaces/native-reach';
-import { TravelSettingsRow } from '../features/travel/travel-row';
 import { useI18n } from '../i18n/i18n';
 import { homeCurrencyOf } from '../money/use-money-format';
 import { haptics } from '../ui/haptics';
@@ -50,12 +41,19 @@ const DELETE_RED = oklchSrgbHex(0.66, 0.19, 25);
 /** How long "Tap again to delete everything" stays armed. */
 const ARM_MS = 3000;
 
-export default function Settings() {
+export function SettingsContent({
+  embedded = false,
+  scrollRef,
+  onScroll,
+}: {
+  readonly embedded?: boolean;
+  readonly scrollRef?: AnimatedRef<Animated.ScrollView>;
+  readonly onScroll?: React.ComponentProps<typeof Animated.ScrollView>['onScroll'];
+}) {
   const router = useRouter();
   const safe = useSafeAreaInsets();
   const { palette } = useTheme();
   const { t, language, setLanguage } = useI18n();
-  const tr = (vi: string, en: string) => language === 'vi' ? vi : en;
   const toast = useToast();
   const snap = useMoney();
   const store = useMoneyStore();
@@ -67,8 +65,6 @@ export default function Settings() {
   const [armed, setArmed] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const reminders = useReminderPermission();
-  const reading = useMonthReading();
-  const aiMode = useAiMode();
   // The wheels move the time at once; the plan (and the reminder that follows it) is saved when they rest.
   const disarm = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(disarm.current), []);
@@ -131,7 +127,7 @@ export default function Settings() {
           {t('home.settings')}
         </Text>
 
-        <PressScale
+        {!embedded ? <PressScale
           accessibilityRole="button"
           onPress={() => {
             haptics.tap();
@@ -149,31 +145,37 @@ export default function Settings() {
           <Text style={{ ...body(16, 650), color: palette.ink }}>
             {t('common.done')}
           </Text>
-        </PressScale>
+        </PressScale> : null}
       </View>
 
-      <ScrollView
+      <Animated.ScrollView
+        {...(scrollRef ? { ref: scrollRef } : {})}
+        {...(onScroll ? { onScroll } : {})}
+        scrollEventThrottle={16}
+        scrollsToTop={!embedded}
         style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
         contentInsetAdjustmentBehavior="never"
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           paddingHorizontal: 16,
-          paddingTop: 16,
-          paddingBottom: safe.bottom + 24,
-          gap: 26,
+          paddingTop: 12,
+          paddingBottom: safe.bottom + (embedded ? 110 : 24),
+          gap: 20,
         }}
       >
-      <SettingsSection title={tr('Quản lý tài chính', 'Money management')}>
+      <SettingsMaxCard onPress={openMax} />
+
+      <SettingsSection title={t('settings.group.money')}>
         <SettingRow
           first
           icon="payments"
-          label={tr('Nguồn thu nhập', 'Income sources')}
+          label={t('settings.group.income')}
           onPress={() => router.push('/reach?from=plan')}
         />
         <SettingRow
           icon="payments"
-          label={tr('Ngân sách', 'Budget')}
+          label={t('settings.group.budget')}
           onPress={() => router.push('/budget-plan')}
         />
         <SettingRow
@@ -189,22 +191,22 @@ export default function Settings() {
         />
       </SettingsSection>
 
-      <SettingsSection title={tr('Tiết kiệm', 'Savings')}>
+      <SettingsSection title={t('settings.group.savings')}>
         <SettingRow
           first
           icon="payments"
-          label={tr('Hũ tiết kiệm', 'Savings jars')}
+          label={t('settings.group.jars')}
           onPress={() => router.push('/pots')}
         />
         <SettingRow
           icon="payments"
-          label={tr('Hũ Tết', 'New Year jar')}
+          label={t('settings.group.newYear')}
           onPress={() => router.push('/new-year-jar')}
         />
       </SettingsSection>
 
       <Text style={{ ...body(17, 700), color: palette.ink }}>
-        {tr('Cá nhân hóa', 'Personalization')}
+        {t('settings.group.personalization')}
       </Text>
 
       <SettingsLookCard onPress={() => router.push('/looks')} />
@@ -216,7 +218,7 @@ export default function Settings() {
         onSerious={(serious) => void actions.updatePlan({ serious })}
       />
 
-      <SettingsSection title={tr('Giao diện và ngôn ngữ', 'Appearance and language')}>
+      <SettingsSection title={t('settings.group.appearance')}>
         <SettingRow
           first
           icon="category"
@@ -232,7 +234,7 @@ export default function Settings() {
         />
       </SettingsSection>
 
-      <SettingsSection title={tr('Tiện ích', 'Utilities')}>
+      <SettingsSection title={t('settings.group.utilities')}>
         <AiSettingsRow />
         <SettingRow
           icon={
@@ -248,68 +250,19 @@ export default function Settings() {
           }
           onPress={() => router.push('/notifications')}
         />
-        {nativeReach.homeWidgets ? (
-          <SettingRow
-            icon="widgets"
-            label={t('capture.settings.widgets')}
-            value={t('capture.settings.widgetsValue')}
-            onPress={() => router.push({
-              pathname: '/capture-guide',
-              params: { source: 'widgets' },
-            })}
-          />
-        ) : null}
-        {nativeReach.backTap ? (
-          <SettingRow
-            icon="touch_app"
-            label={t('capture.backTap.name')}
-            value={t('capture.status.on')}
-            onPress={() => router.push({
-              pathname: '/capture-guide',
-              params: { source: 'backTap' },
-            })}
-          />
-        ) : null}
-        <SettingsBanksRow />
-        <ReceivingAccountRow />
-        <TravelSettingsRow />
+        <SettingRow
+          icon="widgets"
+          label={t('settings.group.spendmateUtilities')}
+          onPress={() => router.push('/settings-utilities' as Href)}
+        />
       </SettingsSection>
 
-      <CaptureSettingsSection
-        onOpen={(source) => {
-          haptics.tick();
-          router.push({ pathname: '/capture-guide', params: { source } });
-        }}
-      />
-
-      <SettingsSection title={tr('Dữ liệu', 'Data')}>
-        <BackupRow />
-        <ImportSettingsRow />
-        <ExportRow />
-      </SettingsSection>
-
-      <SettingsSection title={tr('Quyền riêng tư', 'Privacy')}>
+      <SettingsSection title={t('settings.group.security')}>
         <SettingRow
           first
           icon="lock"
-          label={t('settings.privacy')}
-          value={aiMode === 'device'
-            ? t('settings.privacy.all')
-            : t('settings.privacy.mostly')}
-          onPress={() => router.push('/privacy')}
-        />
-        <SettingRow
-          icon="receipt_long"
-          label={t('catch.reading.title')}
-          value={
-            reading && reading.accuracy.total > 0
-              ? t('catch.reading.of', {
-                  right: reading.accuracy.right,
-                  total: reading.accuracy.total,
-                })
-              : t('catch.reading.none')
-          }
-          onPress={() => router.push('/read-on-phone')}
+          label={t('settings.group.privacySecurity')}
+          onPress={() => router.push('/settings-security' as Href)}
         />
       </SettingsSection>
 
@@ -319,7 +272,6 @@ export default function Settings() {
         </SettingsSection>
       ) : null}
 
-      <SettingsMaxCard onPress={openMax} />
       <MaxCodesSection />
 
       <View style={{ gap: 8 }}>
@@ -350,11 +302,15 @@ export default function Settings() {
         <Text style={{ ...display(18, 500), color: palette.ink }}>SpendMate</Text>
         <Text style={{ ...body(13), color: palette.inkSoft }}>
           {t('settings.version', {
-            version: `${Application.nativeApplicationVersion ?? ''} (${Application.nativeBuildVersion ?? ''})`,
+            version: Application.nativeApplicationVersion ?? '',
           })}
         </Text>
       </View>
-    </ScrollView>
+    </Animated.ScrollView>
     </View>
   );
+}
+
+export default function Settings() {
+  return <SettingsContent />;
 }

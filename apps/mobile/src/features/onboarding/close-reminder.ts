@@ -1,3 +1,4 @@
+import { reminderPermissionOf } from '../reminders/reminder-permission';
 import {
   closeRemindersAhead,
   DEFAULT_CLOSE_AT,
@@ -53,12 +54,12 @@ export function closeReminderText(language: Language, closeAt: string): string {
 export async function askForReminders(): Promise<boolean> {
   const Notifications = await notifications();
   const current = await Notifications.getPermissionsAsync();
-  if (current.granted) return true;
+  if (reminderPermissionOf(current) === 'granted') return true;
   if (!current.canAskAgain) return false;
   const answer = await Notifications.requestPermissionsAsync({
     ios: { allowAlert: true, allowSound: true, allowBadge: false },
   });
-  return answer.granted;
+  return reminderPermissionOf(answer) === 'granted';
 }
 
 /** Each kind's Android channel name, in the app's language. */

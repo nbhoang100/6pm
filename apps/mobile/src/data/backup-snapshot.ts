@@ -3,6 +3,7 @@ import {
   BACKUP_SNAPSHOT_VERSION,
   backupItemCount,
   photosThatFit,
+  backupPhotoSchema,
   type BackupPhoto,
   type BackupSettingKey,
   type BackupSnapshot,
@@ -13,6 +14,7 @@ import {
 } from '@6pm/domain';
 import { isLanguage } from '@6pm/i18n';
 
+import { BackupError } from '../features/backup/backup-error';
 import { openMoneyTables } from './money-tables';
 import { planSettingsSchema } from './plan-settings';
 import type { PhotoFiles } from './spend-photos';
@@ -159,8 +161,8 @@ function utf8Length(text: string): number {
 }
 
 /**
- * The photos a backup carries: the standing spends' photos, newest spend first, as many as fit
- * beside the rest under the sealed cap (`photosThatFit`). The rest stay on the phone only.
+ * A backup carries every standing spend's photo or fails before uploading.
+ * Never silently replace a complete backup with an incomplete one.
  */
 async function photosOf(
   files: PhotoFiles,
@@ -184,19 +186,31 @@ async function photosOf(
         if (seen.has(name)) return [];
         seen.add(name);
         const jpegBytes = files.size(name);
-        return jpegBytes === null || jpegBytes === 0
-          ? []
-          : [{ name, jpegBytes }];
+        if (jpegBytes === null || jpegBytes <= 0) {
+          throw new BackupError('damaged', 'A linked photo is missing or empty');
+        }
+        return [{ name, jpegBytes }];
       });
     });
   if (candidates.length === 0) return [];
   const carried = photosThatFit(candidates, utf8Length(JSON.stringify(rest)));
+  if (carried.length !== candidates.length) {
+    throw new BackupError('too_large');
+  }
   const photos: BackupPhoto[] = [];
   for (const photo of carried) {
     try {
-      photos.push({ name: photo.name, jpeg: await files.read(photo.name) });
+      const jpeg = await files.read(photo.name);
+      const checked = backupPhotoSchema.safeParse({ name: photo.name, jpeg });
+      if (!checked.success) {
+        throw new BackupError('damaged', 'A linked photo is invalid');
+      }
+      if (files.size(photo.name) !== photo.jpegBytes) {
+        throw new BackupError('damaged', 'A linked photo changed during backup');
+      }
+      photos.push(checked.data);
     } catch {
-      // A photo that cannot be read now is left out; the spend comes back without it.
+      throw new BackupError('damaged', 'A linked photo could not be backed up');
     }
   }
   return photos;
@@ -205,7 +219,7 @@ async function photosOf(
 /**
  * Every table the app keeps, as plain rows. Rows that others point at are read last, so a row
  * written while this runs never points at one that was missed: spends before their categories,
- * and pot moves before their pots. With the photo folder, the spends' photos that fit come too.
+ * and pot moves before their pots. With the photo folder, every linked photo must be carried.
  */
 export async function buildSnapshot(
   db: SqlDatabase,
@@ -280,13 +294,9 @@ export async function buildSnapshot(
 
   const rest = { ...snapshot, spendPhotos };
   const photos = await photosOf(files, spends, rest);
-  const carried = new Set(photos.map((photo) => photo.name));
-
-  const links = spendPhotos.filter((photo) => carried.has(photo.name));
-
   return {
     ...snapshot,
-    spendPhotos: links,
+    spendPhotos,
     photos,
   };
 }

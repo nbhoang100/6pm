@@ -53,7 +53,15 @@ export const devicePhotoFiles: PhotoFiles = {
 /** The picture at `from` kept at `to` at its kept size, by Scan's native module. */
 export async function keepPhotoAt(from: string, to: string): Promise<void> {
   if (!scanCamera) throw new Error('Photos cannot be kept here');
-  await scanCamera.keepPhoto(from, to);
+  const source = new File(from);
+  if (!source.exists || source.size <= 0) {
+    throw new Error('Photo source is missing or empty');
+  }
+  const target = new File(to);
+  await scanCamera.keepPhoto(source.uri, target.uri);
+  if (!target.exists || target.size <= 0) {
+    throw new Error('Kept photo is missing or empty');
+  }
 }
 
 /** The `file://` URI a spend's photo is at, for an image to show. */

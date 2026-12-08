@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@jest/globals';
+import { jest, describe, expect, it } from '@jest/globals';
 
 import type { PlannedNotification } from '@6pm/domain';
 
@@ -19,3 +19,13 @@ describe('what a notification carries for the phone', () => {
     expect(dataOf(notice)).toEqual({ way: 'alert', at: at.toISOString() });
   });
 });
+
+
+// Do not start native Sentry tracing timers in unit tests.
+jest.mock('@sentry/react-native', () => ({
+  captureException: jest.fn(),
+  captureMessage: jest.fn(),
+  addBreadcrumb: jest.fn(),
+  setTag: jest.fn(),
+  setContext: jest.fn(),
+}));

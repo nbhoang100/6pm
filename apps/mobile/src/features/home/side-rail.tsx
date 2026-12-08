@@ -22,14 +22,12 @@ export const SideRail = memo(function SideRail({
   onSelect,
   onReselect,
   onQuickAdd,
-  onSettings,
   onScan,
 }: {
   readonly tab: HomeTab;
   readonly onSelect: (tab: HomeTab) => void;
   readonly onReselect: () => void;
   readonly onQuickAdd: () => void;
-  readonly onSettings: () => void;
   readonly onScan: () => void;
 }) {
   const { t } = useI18n();
@@ -59,7 +57,6 @@ export const SideRail = memo(function SideRail({
       }}
     >
       <GlassButton icon="add" iconSize={26} label={t('home.quickAdd')} onPress={onQuickAdd} />
-      <GlassButton icon="tune" label={t('home.settings')} onPress={onSettings} />
       <View style={{ flex: 1 }} pointerEvents="none" />
       <TabRail active={tab} onSelect={onSelect} onReselect={onReselect} />
       <ScanFab

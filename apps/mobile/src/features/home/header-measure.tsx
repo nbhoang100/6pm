@@ -5,7 +5,7 @@ import { useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { headerGeom, NO_HEADER, type HeaderGeom } from '../../ui/sky/sky-header';
 import { HOME_TABS, type HomeTab } from './home-tabs';
 
-type Headers = readonly [SharedValue<HeaderGeom>, SharedValue<HeaderGeom>, SharedValue<HeaderGeom>];
+type Headers = readonly [SharedValue<HeaderGeom>, SharedValue<HeaderGeom>, SharedValue<HeaderGeom>, SharedValue<HeaderGeom>];
 
 const HeadersContext = createContext<Headers | null>(null);
 
@@ -14,7 +14,8 @@ export function HeaderMeasureProvider({ children }: { readonly children: ReactNo
   const today = useSharedValue<HeaderGeom>(NO_HEADER);
   const plan = useSharedValue<HeaderGeom>(NO_HEADER);
   const diary = useSharedValue<HeaderGeom>(NO_HEADER);
-  const value = useMemo(() => [today, plan, diary] as const, [today, plan, diary]);
+  const settings = useSharedValue<HeaderGeom>(NO_HEADER);
+  const value = useMemo(() => [today, plan, diary, settings] as const, [today, plan, diary, settings]);
   return <HeadersContext value={value}>{children}</HeadersContext>;
 }
 

@@ -85,7 +85,7 @@ export const enLooks = {
   'max.sub.buddy':
     'The midnight sun with its ring, moons and sparkle, and Hạc Giấy, a crane folded from red paper.',
   'max.head.closed': { one: '{count} day closed.', other: '{count} days closed.' },
-  'max.sub.closed': 'Here’s what 6pm Max adds. The Close stays free either way.',
+  'max.sub.closed': 'Here’s what SpendMate Max adds. The Close stays free either way.',
   'max.head.on': 'You’re on Max.',
   'max.sub.on': 'Everything below is unlocked.',
   'max.tile.looks': 'Every look',
@@ -147,7 +147,7 @@ export const enLooks = {
   'max.terms.forGood': 'Yours for good.',
   'max.terms': 'Terms',
   'max.makers.kicker': 'From the makers',
-  'max.makers.title': '6pm is made by indie devs, and it’s open source.',
+  'max.makers.title': 'SpendMate is made by indie devs, and it’s open source.',
   'max.makers.body':
     'The Close, capture and privacy stay free for everyone. Max is what keeps it that way: no ads, no selling your data, no investors to answer to. Thank you for being here.',
   'max.makers.source': 'Source on GitHub',

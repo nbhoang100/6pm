@@ -85,7 +85,7 @@ export const deCaptureAlerts: { readonly [Key in keyof typeof enCaptureAlerts]: 
   'capture.walk.test.alertRow': 'Bankmitteilung · zu prüfen',
   'capture.siri.name': 'Sag’s Siri',
   'capture.siri.sub': 'Sag „In 6pm erfassen“, dann, was es war',
-  'capture.siri.headline': 'Erfass eine Ausgabe laut, ohne 6pm zu öffnen.',
+  'capture.siri.headline': 'Erfass eine Ausgabe laut, ohne SpendMate zu öffnen.',
   'capture.siri.time': 'Nichts einzurichten',
   'capture.siri.step1': 'Sag „Hey Siri, in 6pm erfassen“',
   'capture.siri.step1Chip': 'In 6pm erfassen',

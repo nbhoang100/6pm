@@ -38,14 +38,14 @@ export const HomeTopNav = memo(function HomeTopNav({
           gap: 2,
         }}>
           <Text style={{
-            ...body(12, 600),
+            ...body(14, 600),
             color: palette.inkSoft,
             textTransform: 'uppercase',
           }}>
             {weekday(dayDate)}
           </Text>
           <Text style={{
-            ...body(18, 700),
+            ...body(21, 700),
             color: palette.ink,
           }}>
             {dayMonth(dayDate)}

@@ -143,7 +143,7 @@ export const jaLooks: { readonly [Key in keyof typeof enLooks]: Entry } = {
   'max.terms.forGood': 'ずっとあなたのものです。',
   'max.terms': '利用規約',
   'max.makers.kicker': 'つくり手より',
-  'max.makers.title': '6pmは個人開発者がつくる、オープンソースのアプリです。',
+  'max.makers.title': 'SpendMateは個人開発者がつくる、オープンソースのアプリです。',
   'max.makers.body':
     '締め、キャッチ、プライバシーは、これからもみんな無料。それを支えているのがMaxです。広告なし、データを売らない、投資家の顔色もうかがわない。ここにいてくれて、ありがとう。',
   'max.makers.source': 'GitHubでソースを見る',

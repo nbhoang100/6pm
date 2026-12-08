@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { useRef } from 'react';
 import { Text, View } from 'react-native';
 import { useI18n } from '../i18n/i18n';
 import { Symbol } from '../ui/icons/symbol';
@@ -10,6 +11,7 @@ import { body } from '../ui/type/fonts';
 
 export default function PhotoMenu() {
   const router = useRouter();
+  const opening = useRef(false);
   const { palette } = useTheme();
   const { t } = useI18n();
 
@@ -60,6 +62,8 @@ export default function PhotoMenu() {
             accessibilityRole="button"
             highlight
             onPress={() => {
+              if (opening.current) return;
+              opening.current = true;
               haptics.tap();
               if (item.key === 'qr') {
                 router.replace('/scan');

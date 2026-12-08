@@ -1,3 +1,11 @@
+import { jest } from '@jest/globals';
+
+jest.mock('@sentry/react-native', () => ({
+  captureException: jest.fn(),
+  captureMessage: jest.fn(),
+  addBreadcrumb: jest.fn(),
+}));
+
 import { describe, expect, it } from '@jest/globals';
 
 import { formatVnd, restateClosedDays, type SpendRow } from '@6pm/domain';

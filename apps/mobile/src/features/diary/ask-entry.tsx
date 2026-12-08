@@ -25,23 +25,23 @@ export function AskEntry({ onAsk }: { readonly onAsk: (question?: string) => voi
         borderRadius: 26,
         backgroundColor: palette.cell,
         boxShadow: palette.cardShadow,
-        padding: 16,
-        gap: 14,
+        padding: 14,
+        gap: 10,
       }}
     >
       <PressScale
         accessibilityRole="button"
         onPress={() => onAsk()}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}
       >
-        {!serious ? <Companion size={52} mood="think" /> : null}
+        {!serious ? <Companion size={46} mood="think" /> : null}
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={{ ...body(17, 700), color: palette.ink }}>{t('diary.ask.title')}</Text>
           <Text style={{ ...body(13), color: palette.inkSoft }}>{t('diary.ask.sub')}</Text>
         </View>
         <Symbol name="chevron_right" size={22} color={palette.ink} style={{ opacity: 0.45 }} />
       </PressScale>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5 }}>
         {previews.map((question) => (
           <PressScale
             key={question}
@@ -49,7 +49,7 @@ export function AskEntry({ onAsk }: { readonly onAsk: (question?: string) => voi
             onPress={() => onAsk(question)}
             style={{
               height: 34,
-              paddingHorizontal: 13,
+              paddingHorizontal: 11,
               borderRadius: 99,
               backgroundColor: palette.chipBg,
               justifyContent: 'center',

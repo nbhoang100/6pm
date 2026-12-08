@@ -42,25 +42,48 @@ export class CameraOff extends Error {
 export async function photoInto(source: PhotoSource, uri: string): Promise<boolean> {
   const native = scanCamera;
   if (!native) return false;
-  if (source === 'photos') return (await native.pickPhoto(uri)) !== null;
+  if (source === 'photos') {
+    const result = await native.pickPhoto(uri);
+    return result === null ? false : validatePhoto(uri);
+  }
   const permission = await Camera.getCameraPermissionsAsync();
   const granted = permission.granted || (await Camera.requestCameraPermissionsAsync()).granted;
   if (!granted) throw new CameraOff();
-  return (await native.takePhoto(uri)) !== null;
+  const result = await native.takePhoto(uri);
+  return result === null ? false : validatePhoto(uri);
 }
 
 /**
  * Where a photo clipped on before its spend exists (Quick add) waits: the caches, a new name each
  * time so the image shown is never an earlier one.
  */
+let photoSequence = 0;
+
+function validatePhoto(uri: string): boolean {
+  const file = new File(uri);
+  if (!file.exists || file.size <= 0) {
+    throw new Error('Captured photo is missing or empty');
+  }
+  return true;
+}
+
 export function waitingPhotoUri(now: number = Date.now()): string {
-  return new File(Paths.cache, `waiting-photo-${now.toString(36)}.jpg`).uri;
+  photoSequence += 1;
+  return new File(
+    Paths.cache,
+    `waiting-photo-${now.toString(36)}-${photoSequence.toString(36)}.jpg`,
+  ).uri;
 }
 
 /** Lets a waiting photo go once it is kept with its spend, or was never used. */
 export function dropWaitingPhoto(uri: string): void {
   const file = new File(uri);
   if (file.exists) file.delete();
+  const name = uri.split('/').pop();
+  if (name) {
+    const preview = new File(Paths.cache, `thumb-${name}`);
+    if (preview.exists) preview.delete();
+  }
 }
 
 /** Opens 6pm's page in Settings, where the camera is turned back on. */

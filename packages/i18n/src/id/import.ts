@@ -91,7 +91,7 @@ export const idImport: { readonly [Key in keyof typeof enImport]: Entry } = {
   'import.bring.months': { other: '{count} bulan dirimu, di satu tempat.' },
   'import.bring.failed':
     'Proses membawa terhenti. Yang sudah tertulis tetap ada; bawa lagi untuk menyelesaikannya.',
-  'import.diary.closed': 'DITUTUP DI 6PM',
+  'import.diary.closed': 'DITUTUP DI SpendMate',
   'import.diary.brought': 'DIBAWA MASUK',
   'import.diary.stamp': '{app} · {year}',
   'import.diary.legendClosed': 'Ditutup: ada garis, ada tanda',

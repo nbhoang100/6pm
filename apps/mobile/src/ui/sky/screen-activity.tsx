@@ -36,7 +36,7 @@ export function useScreenActivity(): SharedValue<boolean> | null {
  */
 export function useScreenActive(): boolean {
   const flag = use(ScreenActivityContext);
-  const [active, setActive] = useState(true);
+  const [active, setActive] = useState(flag === null);
   useAnimatedReaction(
     () => (flag ? flag.value : true),
     (next, previous) => {

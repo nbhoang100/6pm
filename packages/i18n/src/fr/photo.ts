@@ -2,6 +2,9 @@ import type { Entry } from '../catalogue-types';
 import type { enPhoto } from '../en-photo';
 
 export const frPhoto: { readonly [Key in keyof typeof enPhoto]: Entry } = {
+  'photo.empty': 'Pas encore de photos',
+  'photo.previous': 'Photo précédente',
+  'photo.next': 'Photo suivante',
   'photo.kept': 'Photo jointe',
   'photo.slot': 'PHOTO',
   'photo.add': 'Ajouter une photo',

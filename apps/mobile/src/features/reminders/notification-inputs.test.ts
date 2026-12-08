@@ -230,3 +230,13 @@ describe('recurring bill reminders', () => {
     ).toBe('/fixed-bills');
   });
 });
+
+
+// Do not start native Sentry tracing timers in unit tests.
+jest.mock('@sentry/react-native', () => ({
+  captureException: jest.fn(),
+  captureMessage: jest.fn(),
+  addBreadcrumb: jest.fn(),
+  setTag: jest.fn(),
+  setContext: jest.fn(),
+}));

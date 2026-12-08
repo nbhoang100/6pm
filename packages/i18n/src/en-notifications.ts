@@ -118,7 +118,7 @@ export const enNotifications = {
   'notify.settings.turnOn': 'Turn on',
   'notify.settings.offInSettings': 'Off in Settings',
   'notify.settings.offSub': 'Nothing reaches you until they’re on.',
-  'notify.settings.kinds': 'What 6pm sends',
+  'notify.settings.kinds': 'What SpendMate sends',
   'notify.kind.close': 'Close reminder',
   'notify.kind.close.sub': 'Every day at {time}, with the day’s news',
   'notify.kind.payday': 'Payday',

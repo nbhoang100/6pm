@@ -90,7 +90,7 @@ export const thImport: { readonly [Key in keyof typeof enImport]: Entry } = {
   'import.bring.years': { other: '{count} ปีของคุณ รวมไว้ที่เดียว' },
   'import.bring.months': { other: '{count} เดือนของคุณ รวมไว้ที่เดียว' },
   'import.bring.failed': 'การพามาหยุดกลางทาง ส่วนที่เขียนแล้วยังอยู่ พามาอีกครั้งเพื่อให้ครบ',
-  'import.diary.closed': 'ปิดวันใน 6PM',
+  'import.diary.closed': 'ปิดวันใน SpendMate',
   'import.diary.brought': 'พามาจากที่อื่น',
   'import.diary.stamp': '{app} · {year}',
   'import.diary.legendClosed': 'ปิดวันแล้ว: มีเส้น มีเครื่องหมาย',

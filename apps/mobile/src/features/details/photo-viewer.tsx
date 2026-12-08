@@ -66,6 +66,7 @@ export function PhotoViewer({
   onReplace,
   onRemove,
   onClosed,
+  gallery,
 }: {
   readonly uri: string;
   readonly from: PrintFrame;
@@ -80,24 +81,31 @@ export function PhotoViewer({
   readonly onRemove: () => void;
   /** Gone: the print shows again. */
   readonly onClosed: () => void;
+  readonly gallery?: {
+    readonly index: number;
+    readonly count: number;
+    readonly onMove: (offset: number) => void;
+  };
 }) {
   const { t } = useI18n();
   const screen = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [aspect, setAspect] = useState(from.width / from.height);
   useEffect(() => {
+    let active = true;
     Image.getSize(
       uri,
       (w, h) => {
-        if (w > 0 && h > 0) setAspect(w / h);
+        if (active && w > 0 && h > 0) setAspect(w / h);
       },
       () => undefined,
     );
+    return () => { active = false; };
   }, [uri]);
 
   // The photo's frame in the full view: as large as fits between the header and the buttons.
   const roomW = screen.width - 40;
-  const roomH = screen.height - TOP - BOTTOM - insets.bottom;
+  const roomH = Math.max(1, screen.height - TOP - BOTTOM - insets.bottom);
   const width = Math.min(roomW, roomH * aspect);
   const height = width / aspect;
   const left = (screen.width - width) / 2;
@@ -155,6 +163,18 @@ export function PhotoViewer({
     );
   };
 
+  const move = (offset: number) => {
+    if (!gallery) return;
+    const next = gallery.index + offset;
+    if (next < 0 || next >= gallery.count) return;
+    zoom.set(1);
+    panX.set(0);
+    panY.set(0);
+    dragX.set(0);
+    dragY.set(0);
+    gallery.onMove(offset);
+  };
+
   const pinch = Gesture.Pinch()
     .onStart(() => {
       zoomFrom.set(zoom.get());
@@ -190,6 +210,16 @@ export function PhotoViewer({
     })
     .onEnd((e) => {
       if (zoom.get() > 1.01) return;
+      if (
+        gallery &&
+        Math.abs(e.translationX) > 55 &&
+        Math.abs(e.translationX) > Math.abs(e.translationY) * 1.3
+      ) {
+        dragY.set(withSpring(0, back));
+        dragX.set(withSpring(0, back));
+        scheduleOnRN(move, e.translationX < 0 ? 1 : -1);
+        return;
+      }
       if (dragY.get() > gestures.sheetDismiss || e.velocityY > 900) {
         scheduleOnRN(close);
         return;
@@ -391,6 +421,39 @@ export function PhotoViewer({
               {t('photo.hint')}
             </Text>
           </View>
+          {gallery ? (
+            <View style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 24,
+            }}>
+              <PressScale
+                accessibilityRole="button"
+                accessibilityLabel={t('photo.previous')}
+                disabled={gallery.index === 0}
+                onPress={() => move(-1)}
+                style={[button, { width: 56, opacity: gallery.index === 0 ? 0.35 : 1 }]}
+              >
+                <Text style={{ color: photoInk.viewerInk, fontSize: 26 }}>‹</Text>
+              </PressScale>
+              <Text style={{ ...body(15, 600), color: photoInk.viewerInk }}>
+                {gallery.index + 1} / {gallery.count}
+              </Text>
+              <PressScale
+                accessibilityRole="button"
+                accessibilityLabel={t('photo.next')}
+                disabled={gallery.index + 1 >= gallery.count}
+                onPress={() => move(1)}
+                style={[button, {
+                  width: 56,
+                  opacity: gallery.index + 1 >= gallery.count ? 0.35 : 1,
+                }]}
+              >
+                <Text style={{ color: photoInk.viewerInk, fontSize: 26 }}>›</Text>
+              </PressScale>
+            </View>
+          ) : (
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <View style={{ flex: 1 }}>
               <ActionMenu
@@ -429,6 +492,7 @@ export function PhotoViewer({
               </Text>
             </PressScale>
           </View>
+          )}
         </Animated.View>
       </GestureHandlerRootView>
     </Modal>

@@ -16,13 +16,14 @@ import { useClock } from '../../ui/theme/clock';
 import { useTheme } from '../../ui/theme/theme';
 import { DiaryPage } from '../diary/diary-page';
 import { PlanPage } from '../plan/plan-page';
+import { SettingsContent } from '../../app/settings';
 import { TodayPage } from '../today/today-page';
 import { onDiaryTabRequest } from '../today/diary-request';
 import { onHomeTabRequest } from './home-tab-request';
 import { HeaderMeasureProvider, useHeaderGeoms } from './header-measure';
 import { HomeNavProvider, type HomeNav } from './home-nav';
 import { HomePage } from './home-page';
-import { HomeScrollProvider, useHomeScroll } from './home-scroll';
+import { HomeScrollProvider, useHomeScroll, useHomePageScroll } from './home-scroll';
 import { HOME_TABS, type HomeTab } from './home-tabs';
 import { HomeTopNav } from './home-top-nav';
 import { useHomeVisible } from './home-visible';
@@ -50,7 +51,7 @@ const Diary = memo(DiaryPage);
 /** What the right page of two keeps from the screen's edges. */
 const PANE_EDGE = 14;
 
-type Mounted = readonly [boolean, boolean, boolean];
+type Mounted = readonly [boolean, boolean, boolean, boolean];
 
 function Shell({ day, initialTab }: { readonly day: DailyNumber; readonly initialTab: HomeTab }) {
   const router = useRouter();
@@ -73,11 +74,15 @@ function Shell({ day, initialTab }: { readonly day: DailyNumber; readonly initia
   const { y } = useHomeScroll();
   const [tab, setTab] = useState<HomeTab>(initialTab);
   const startIndex = HOME_TABS.indexOf(initialTab);
-  const [mounted, setMounted] = useState<Mounted>(() => [true, startIndex === 1, startIndex === 2]);
+  const [mounted, setMounted] = useState<Mounted>(() => [true, startIndex === 1, startIndex === 2, startIndex === 3]);
   const todayRef = useAnimatedRef<Animated.ScrollView>();
   const planRef = useAnimatedRef<Animated.ScrollView>();
   const diaryRef = useAnimatedRef<Animated.ScrollView>();
-  const refs = useMemo(() => [todayRef, planRef, diaryRef] as const, [todayRef, planRef, diaryRef]);
+  const settingsRef = useAnimatedRef<Animated.ScrollView>();
+  const refs = useMemo(
+    () => [todayRef, planRef, diaryRef, settingsRef] as const,
+    [todayRef, planRef, diaryRef, settingsRef],
+  );
   const homeVisible = useHomeVisible();
   const money = useMoney();
   // Neon Alley's sign knows when the day is closed.
@@ -108,6 +113,11 @@ function Shell({ day, initialTab }: { readonly day: DailyNumber; readonly initia
     build,
     onCommit: commitTab,
   });
+  const hasSpread = spread !== null;
+  const skyActive = useDerivedValue(
+    () => homeVisible.get() &&
+      (hasSpread || Math.abs(position.get() - 3) > 0.001),
+  );
   const sunShown = useDerivedValue(() => tabIndex.get() === 0);
   const geoms = useHeaderGeoms();
   const skyHeader = useSkyHeader({ position, tabIndex, geoms, scroll: y });
@@ -127,15 +137,18 @@ function Shell({ day, initialTab }: { readonly day: DailyNumber; readonly initia
     return () => timers.forEach(clearTimeout);
   }, [build]);
 
+  useEffect(() => {
+    if (tab === 'diary') build(3);
+  }, [tab, build]);
+
   const scrollTop = useCallback(() => {
     scheduleOnUI(() => {
       'worklet';
       const i = tabIndex.get();
-      scrollTo(i === 0 ? todayRef : i === 1 ? planRef : diaryRef, 0, 0, true);
+      scrollTo(i === 0 ? todayRef : i === 1 ? planRef : i === 2 ? diaryRef : settingsRef, 0, 0, true);
     });
-  }, [tabIndex, todayRef, planRef, diaryRef]);
+  }, [tabIndex, todayRef, planRef, diaryRef, settingsRef]);
 
-  const openSettings = useCallback(() => router.push('/settings'), [router]);
   const openQuickAdd = useCallback(() => router.push('/quick-add'), [router]);
   const openScan = useCallback(() => router.push('/scan'), [router]);
   const sun = useMemo(
@@ -157,7 +170,7 @@ function Shell({ day, initialTab }: { readonly day: DailyNumber; readonly initia
                   closed={closedToday}
                   scrollY={y}
                   showSun={sun}
-                  active={homeVisible}
+                  active={skyActive}
                   header={skyHeader}
                 />
                 <GestureDetector gesture={pan}>
@@ -179,7 +192,6 @@ function Shell({ day, initialTab }: { readonly day: DailyNumber; readonly initia
                       <Today
                         day={day}
                         scrollRef={todayRef}
-                        onSettings={openSettings}
                         onQuickAdd={openQuickAdd}
                         onOpenDiary={openDiary}
                       />
@@ -203,6 +215,16 @@ function Shell({ day, initialTab }: { readonly day: DailyNumber; readonly initia
                       shown={tab === 'diary'}
                     >
                       {mounted[2] ? <Diary scrollRef={diaryRef} /> : null}
+                    </HomePage>
+                    <HomePage
+                      index={3}
+                      tabIndex={tabIndex}
+                      position={position}
+                      width={width}
+                      homeVisible={homeVisible}
+                      shown={tab === 'settings'}
+                    >
+                      {mounted[3] ? <SettingsTab scrollRef={settingsRef} /> : null}
                     </HomePage>
                   </View>
                 </GestureDetector>
@@ -253,7 +275,6 @@ function Shell({ day, initialTab }: { readonly day: DailyNumber; readonly initia
                     onSelect={goToTab}
                     onReselect={scrollTop}
                     onQuickAdd={openQuickAdd}
-                    onSettings={openSettings}
                     onScan={openScan}
                   />
                 ) : (
@@ -294,4 +315,13 @@ export function HomeShell({
       </HeaderMeasureProvider>
     </HomeScrollProvider>
   );
+}
+
+function SettingsTab({
+  scrollRef,
+}: {
+  readonly scrollRef: ReturnType<typeof useAnimatedRef<Animated.ScrollView>>;
+}) {
+  const onScroll = useHomePageScroll('settings');
+  return <SettingsContent embedded scrollRef={scrollRef} onScroll={onScroll} />;
 }

@@ -85,7 +85,7 @@ export const thCaptureAlerts: { readonly [Key in keyof typeof enCaptureAlerts]: 
   'capture.walk.test.alertRow': 'แจ้งเตือนธนาคาร · รอตรวจ',
   'capture.siri.name': 'บอก Siri',
   'capture.siri.sub': 'พูดว่า “จดใน 6pm” แล้วบอกว่าจ่ายอะไร',
-  'capture.siri.headline': 'จดรายจ่ายด้วยเสียง ไม่ต้องเปิด 6pm',
+  'capture.siri.headline': 'จดรายจ่ายด้วยเสียง ไม่ต้องเปิด SpendMate',
   'capture.siri.time': 'ไม่ต้องตั้งค่าอะไร',
   'capture.siri.step1': 'พูดว่า “หวัดดี Siri จดใน 6pm”',
   'capture.siri.step1Chip': 'จดใน 6pm',

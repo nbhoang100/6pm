@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { Image, Pressable, Text, View } from 'react-native';
+import { FlatList, Image, Pressable, Text, View } from 'react-native';
 
 import { keepPhotoAt } from '../../data/device-photo-files';
+import { File, Paths } from 'expo-file-system';
+import { scanCamera } from '../../../modules/scan-camera';
 import { useMoneyActions } from '../../data/money-provider';
 import { useI18n } from '../../i18n/i18n';
 import { useTheme } from '../../ui/theme/theme';
@@ -13,7 +15,10 @@ import {
   waitingPhotoUri,
 } from '../details/photo-sources';
 
-export function useWaitingPhoto(saving: RefObject<boolean>) {
+export function useWaitingPhoto(
+  saving: RefObject<boolean>,
+  savedSpend: RefObject<string | null>,
+) {
   const { t } = useI18n();
   const toast = useToast();
   const actions = useMoneyActions();
@@ -26,12 +31,12 @@ export function useWaitingPhoto(saving: RefObject<boolean>) {
     mounted.current = true;
     return () => {
       mounted.current = false;
-      if (!saving.current) {
+      if (!saving.current && savedSpend.current === null) {
         waiting.current.forEach(dropWaitingPhoto);
         waiting.current = [];
       }
     };
-  }, [saving]);
+  }, [saving, savedSpend]);
 
   const failed = (error: unknown) =>
     toast(t(error instanceof CameraOff ? 'photo.cameraOff' : 'photo.failed'));
@@ -46,10 +51,6 @@ export function useWaitingPhoto(saving: RefObject<boolean>) {
     photos,
     pick: (key: string) => {
       if (picking.current || saving.current) return;
-      if (waiting.current.length >= 3) {
-        toast('Tối đa 3 ảnh');
-        return;
-      }
       picking.current = true;
       const uri = waitingPhotoUri();
       void photoInto(key === 'camera' ? 'camera' : 'photos', uri)
@@ -71,7 +72,7 @@ export function useWaitingPhoto(saving: RefObject<boolean>) {
       removed.forEach(dropWaitingPhoto);
       update(uri ? waiting.current.filter(p => p !== uri) : []);
     },
-    keepWith: async (spendId: string) => {
+    keepWith: async (spendId: string): Promise<boolean> => {
       const pending = [...waiting.current];
       for (const from of pending) {
         try {
@@ -79,16 +80,75 @@ export function useWaitingPhoto(saving: RefObject<boolean>) {
             spendId,
             to => keepPhotoAt(from, to).then(() => true),
           );
-          if (!saved) toast(t('photo.failed'));
+          if (!saved) {
+            toast(t('photo.failed'));
+            continue;
+          }
         } catch (error) {
           failed(error);
-        } finally {
+          continue;
+        }
+
+        // Remove from the retry queue only after the DB commit.
+        update(waiting.current.filter(uri => uri !== from));
+        try {
           dropWaitingPhoto(from);
+        } catch {
+          // Cache cleanup must not retry a committed photo.
         }
       }
-      update([]);
+      return waiting.current.length === 0;
     },
   };
+}
+
+function WaitingThumbnail({
+  uri,
+  style,
+}: {
+  readonly uri: string;
+  readonly style: React.ComponentProps<typeof Image>['style'];
+}) {
+  const [preview, setPreview] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    setPreview(null);
+    const name = uri.split('/').pop();
+    if (!name || !scanCamera?.makeThumbnail) {
+      setPreview(uri);
+      return;
+    }
+
+    const target = new File(Paths.cache, `thumb-${name}`);
+    const native = scanCamera;
+
+    void (async () => {
+      try {
+        if (!target.exists || target.size <= 0) {
+          if (target.exists) target.delete();
+          await native.makeThumbnail?.(uri, target.uri, 256);
+        }
+        if (active) {
+          setPreview(target.exists && target.size > 0 ? target.uri : uri);
+        }
+      } catch {
+        if (active) setPreview(uri);
+      }
+    })();
+
+    return () => { active = false; };
+  }, [uri]);
+
+  return (
+    <Image
+      source={preview ? { uri: preview } : undefined}
+      style={style}
+      onError={() => {
+        if (preview !== uri) setPreview(uri);
+      }}
+    />
+  );
 }
 
 export function TicketWithPrint({
@@ -145,8 +205,6 @@ export function TicketWithPrint({
             padding: 10,
           }}>
             <View style={{ flexDirection: 'row', gap: 6 }}>
-              {photos.length < 3 ? (
-                <>
                   <Pressable onPress={() => onPick('camera')}
                     style={{
                       padding: 9,
@@ -167,14 +225,12 @@ export function TicketWithPrint({
                       {t('photo.choose')}
                     </Text>
                   </Pressable>
-                </>
-              ) : null}
             </View>
             <Text style={{
               color: uri ? '#fff' : palette.inkSoft,
               fontWeight: '600',
             }}>
-              {photos.length}/3
+              {photos.length}
             </Text>
           </View>
 
@@ -189,18 +245,34 @@ export function TicketWithPrint({
           alignItems: 'center',
           gap: 8,
         }}>
-          {photos.map((photo, i) => (
-            <Pressable key={photo} onPress={() => setIndex(i)}>
-              <Image source={{ uri: photo }} style={{
-                width: 42,
-                height: 42,
-                borderRadius: 9,
-                borderWidth: i === current ? 2 : 0,
-                borderColor: palette.accent,
-                opacity: i === current ? 1 : 0.6,
-              }} />
-            </Pressable>
-          ))}
+          <FlatList
+            horizontal
+            data={photos}
+            keyExtractor={(photo) => photo}
+            extraData={current}
+            showsHorizontalScrollIndicator={false}
+            initialNumToRender={6}
+            maxToRenderPerBatch={6}
+            windowSize={3}
+            style={{ flex: 1 }}
+            contentContainerStyle={{ gap: 8, alignItems: 'center' }}
+            renderItem={({ item: photo, index: i }) => (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${t('photo.open')} ${i + 1}`}
+                onPress={() => setIndex(i)}
+              >
+                <WaitingThumbnail uri={photo} style={{
+                  width: 42,
+                  height: 42,
+                  borderRadius: 9,
+                  borderWidth: i === current ? 2 : 0,
+                  borderColor: palette.accent,
+                  opacity: i === current ? 1 : 0.6,
+                }} />
+              </Pressable>
+            )}
+          />
           <Pressable onPress={() => onDrop(uri)}
             style={{ padding: 10 }}>
             <Text style={{ color: palette.ink, fontSize: 22 }}>

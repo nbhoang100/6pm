@@ -144,7 +144,7 @@ export const thLooks: { readonly [Key in keyof typeof enLooks]: Entry } = {
   'max.terms.forGood': 'เป็นของคุณตลอดไป',
   'max.terms': 'ข้อกำหนด',
   'max.makers.kicker': 'จากคนทำ',
-  'max.makers.title': '6pm ทำโดยนักพัฒนาอิสระ และเป็นโอเพนซอร์ส',
+  'max.makers.title': 'SpendMate ทำโดยนักพัฒนาอิสระ และเป็นโอเพนซอร์ส',
   'max.makers.body':
     'การปิดวัน การจับรายจ่าย และความเป็นส่วนตัว ฟรีสำหรับทุกคนตลอดไป Max คือสิ่งที่ทำให้เป็นแบบนั้นได้ต่อไป ไม่มีโฆษณา ไม่ขายข้อมูลของคุณ ไม่มีนักลงทุนให้ต้องเอาใจ ขอบคุณที่อยู่ตรงนี้นะ',
   'max.makers.source': 'ซอร์สโค้ดบน GitHub',

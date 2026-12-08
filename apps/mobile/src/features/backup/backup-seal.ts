@@ -1,6 +1,8 @@
 import {
   BACKUP_FORMAT_VERSION,
   BACKUP_MAX_SEALED_BYTES,
+  BACKUP_IV_BYTES,
+  BACKUP_TAG_BYTES,
   BACKUP_SNAPSHOT_VERSION,
   backupSnapshotSchema,
   base64DecodedLength,
@@ -42,6 +44,9 @@ export async function sealSnapshot(
   snapshot: BackupSnapshot,
 ): Promise<BackupEnvelope> {
   const plain = utf8Encode(JSON.stringify(backupSnapshotSchema.parse(snapshot)));
+  if (plain.byteLength + BACKUP_IV_BYTES + BACKUP_TAG_BYTES > BACKUP_MAX_SEALED_BYTES) {
+    throw new BackupError('too_large');
+  }
   const data = await crypto.seal(plain, key, aadOf(BACKUP_FORMAT_VERSION));
   if (base64DecodedLength(data) > BACKUP_MAX_SEALED_BYTES) throw new BackupError('too_large');
   return { version: BACKUP_FORMAT_VERSION, data };

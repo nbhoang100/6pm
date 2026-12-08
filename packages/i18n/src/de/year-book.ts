@@ -7,7 +7,7 @@ export const deYearBook: { readonly [Key in keyof typeof enYearBook]: Entry } = 
   'yearBook.binding': 'Dein Jahrbuch wird gebunden …',
   'yearBook.failed': 'Das Jahrbuch ließ sich nicht binden. Versuch es gleich noch mal.',
   'yearBook.shareTitle': 'Das Jahrbuch {year}',
-  'yearBook.cover.kicker': '6PM · GELDTAGEBÜCHER',
+  'yearBook.cover.kicker': 'SpendMate · GELDTAGEBÜCHER',
   'yearBook.cover.sub': {
     one: 'Ein Geldtagebuch, gebunden am 31. Dezember.',
     other: '{count} Geldtagebücher, gebunden am 31. Dezember.',

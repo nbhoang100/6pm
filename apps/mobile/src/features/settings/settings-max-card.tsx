@@ -88,10 +88,10 @@ export function SettingsMaxCard({ onPress }: { readonly onPress: () => void }) {
           overflow: 'hidden',
           backgroundColor: MAX_INK,
           boxShadow: palette.cardShadow,
-          paddingTop: 16,
-          paddingHorizontal: 16,
-          paddingBottom: 15,
-          gap: 14,
+          paddingTop: 12,
+          paddingHorizontal: 14,
+          paddingBottom: 12,
+          gap: 10,
         }}
       >
         <SkyBands />
@@ -108,15 +108,15 @@ export function SettingsMaxCard({ onPress }: { readonly onPress: () => void }) {
           style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
         >
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Text style={{ ...leading(display(24, 700, -0.02, MAX_FONT), 24), color: '#ffffff' }}>
+            <Text style={{ ...leading(display(22, 700, -0.02, MAX_FONT), 22), color: '#ffffff' }}>
               SpendMate
             </Text>
             <MaxBadge size="card" />
           </View>
           <View
             style={{
-              height: 24,
-              paddingHorizontal: 10,
+              height: 22,
+              paddingHorizontal: 8,
               borderRadius: 99,
               backgroundColor: 'rgba(255,255,255,.16)',
               flexDirection: 'row',
@@ -146,19 +146,19 @@ export function SettingsMaxCard({ onPress }: { readonly onPress: () => void }) {
         borderRadius: 22,
         backgroundColor: palette.cell,
         boxShadow: palette.cardShadow,
-        paddingVertical: 12,
-        paddingLeft: 12,
-        paddingRight: 14,
+        paddingVertical: 9,
+        paddingLeft: 10,
+        paddingRight: 12,
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 12,
+        gap: 10,
       }}
     >
       <View
         style={{
-          width: 44,
-          height: 44,
-          borderRadius: 14,
+          width: 40,
+          height: 40,
+          borderRadius: 12,
           overflow: 'hidden',
           backgroundColor: MAX_INK,
           alignItems: 'center',

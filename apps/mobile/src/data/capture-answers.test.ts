@@ -10,6 +10,12 @@ import { moneyActions } from './money-actions';
 import { createMoneyStore, type MoneyStore } from './money-store';
 import { DEFAULT_PLAN, writePlan } from './plan-settings';
 
+jest.mock('@sentry/react-native', () => ({
+  captureException: jest.fn(),
+  captureMessage: jest.fn(),
+  addBreadcrumb: jest.fn(),
+}));
+
 jest.mock('expo-crypto', () => ({ randomUUID: () => crypto.randomUUID() }));
 
 // Every name, account and code here is made up.

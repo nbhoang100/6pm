@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { Text, View, type ViewProps } from 'react-native';
 import Animated, {
+  cancelAnimation,
   Easing,
   ReduceMotion,
   useAnimatedStyle,
@@ -15,6 +16,7 @@ import Animated, {
 import { curves, durations } from '@6pm/theme';
 
 import { isSymbolName, Symbol } from '../../ui/icons/symbol';
+import { useScreenActive } from '../../ui/sky/screen-activity';
 import { useTheme } from '../../ui/theme/theme';
 import { jarColours, PARTNER_BADGE, PAST_DATE_WARM, TARGET_LINE } from './jar-colours';
 import { jarGeometry } from './jar-geometry';
@@ -124,9 +126,13 @@ export function Jar({
   const iconLowStyle = useAnimatedStyle(() => ({ opacity: iconHigh.value ? 0 : 1 }));
   const iconHighStyle = useAnimatedStyle(() => ({ opacity: iconHigh.value ? 1 : 0 }));
 
+  const active = useScreenActive();
   const wave = useSharedValue(0);
   useEffect(() => {
-    if (!slosh) return;
+    if (!slosh || !active) {
+      cancelAnimation(wave);
+      return;
+    }
     wave.value = withRepeat(
       withSequence(
         withTiming(1, { duration: 1600, easing: Easing.inOut(Easing.sin) }),
@@ -137,7 +143,8 @@ export function Jar({
       undefined,
       ReduceMotion.System,
     );
-  }, [slosh, wave]);
+    return () => cancelAnimation(wave);
+  }, [slosh, wave, active]);
   const k = width / 52;
   const surfaceStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: -3 * k * wave.value }, { scaleY: 1 + 0.04 * wave.value }],
@@ -430,8 +437,13 @@ function PauseGlyph({ size, color }: { readonly size: number; readonly color: st
 
 /** The last drip of a jar spent to empty. */
 function Drip({ hue, k }: { readonly hue: number; readonly k: number }) {
+  const active = useScreenActive();
   const t = useSharedValue(0);
   useEffect(() => {
+    if (!active) {
+      cancelAnimation(t);
+      return;
+    }
     t.value = withRepeat(
       withTiming(1, { duration: 1600, easing: Easing.in(Easing.quad) }),
       -1,
@@ -439,7 +451,8 @@ function Drip({ hue, k }: { readonly hue: number; readonly k: number }) {
       undefined,
       ReduceMotion.System,
     );
-  }, [t]);
+    return () => cancelAnimation(t);
+  }, [t, active]);
   const style = useAnimatedStyle(() => ({
     opacity: t.value < 0.2 ? t.value * 5 : 1 - t.value,
     transform: [{ translateY: 22 * k * t.value }],

@@ -7,7 +7,7 @@ export const esYearBook: { readonly [Key in keyof typeof enYearBook]: Entry } = 
   'yearBook.binding': 'Encuadernando tu anuario…',
   'yearBook.failed': 'No se pudo encuadernar el anuario. Inténtalo de nuevo en un momento.',
   'yearBook.shareTitle': 'El anuario de {year}',
-  'yearBook.cover.kicker': '6PM · DIARIOS DEL DINERO',
+  'yearBook.cover.kicker': 'SpendMate · DIARIOS DEL DINERO',
   'yearBook.cover.sub': {
     one: 'Un diario del dinero, encuadernado el 31 de diciembre.',
     other: '{count} diarios del dinero, encuadernados el 31 de diciembre.',

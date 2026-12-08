@@ -55,6 +55,17 @@ enum KeptPhoto {
     if !manager.fileExists(atPath: folder.path) {
       try manager.createDirectory(at: folder, withIntermediateDirectories: true)
     }
+    // Caches are already excluded from device backups.
+    let caches = manager.urls(
+      for: .cachesDirectory, in: .userDomainMask
+    ).first
+    if let caches {
+      let path = folder.standardizedFileURL.path
+      let cachePath = caches.standardizedFileURL.path
+      if path == cachePath || path.hasPrefix(cachePath + "/") {
+        return
+      }
+    }
     var folder = folder
     var values = URLResourceValues()
     values.isExcludedFromBackup = true
@@ -150,13 +161,20 @@ final class CameraPick: NSObject, UIImagePickerControllerDelegate, UINavigationC
     _ picker: UIImagePickerController,
     didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]
   ) {
-    picker.dismiss(animated: true)
-    finish(.success(info[.originalImage] as? UIImage))
+    let picture = info[.originalImage] as? UIImage
+    picker.dismiss(animated: true) {
+      if let picture {
+        self.finish(.success(picture))
+      } else {
+        self.finish(.failure(ScanCameraException("image")))
+      }
+    }
   }
 
   func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
-    picker.dismiss(animated: true)
-    finish(.success(nil))
+    picker.dismiss(animated: true) {
+      self.finish(.success(nil))
+    }
   }
 
   private func finish(_ result: Result<UIImage?, Error>) {

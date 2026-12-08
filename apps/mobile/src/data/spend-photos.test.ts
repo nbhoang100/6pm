@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { readDayRecords } from './diary-queries';
 
 import { openMemoryDb } from '../features/backup/test/memory-db';
 import { moneyActions } from './money-actions';
@@ -12,6 +13,12 @@ import {
   prunePhotos,
   type SpendPhotos,
 } from './spend-photos';
+
+jest.mock('@sentry/react-native', () => ({
+  captureException: jest.fn(),
+  captureMessage: jest.fn(),
+  addBreadcrumb: jest.fn(),
+}));
 
 jest.mock('expo-crypto', () => ({ randomUUID: () => crypto.randomUUID() }));
 
@@ -211,20 +218,28 @@ describe('multiple spend photos', () => {
     expect(folder.names()).toHaveLength(3);
   });
 
-  it('rejects a fourth photo', async () => {
-    const { folder, actions } = await open();
+  it('keeps twenty photos without a fixed count limit', async () => {
+    const { store, folder, actions } = await open();
     const spend = await actions.addSpend(shoes);
 
-    for (let i = 0; i < 3; i++) {
-      await actions.appendPhoto(spend.id, picture(folder, String(i)));
+    for (let i = 0; i < 20; i++) {
+      expect(
+        await actions.appendPhoto(spend.id, picture(folder, String(i))),
+      ).not.toBeNull();
     }
 
-    expect(
-      await actions.appendPhoto(spend.id, picture(folder, 'fourth')),
-    ).toBeNull();
+    const names = await actions.listPhotos(spend.id);
 
-    expect(await actions.listPhotos(spend.id)).toHaveLength(3);
-    expect(folder.names()).toHaveLength(3);
+    expect(names).toHaveLength(20);
+    expect(new Set(names).size).toBe(20);
+    expect(folder.names()).toHaveLength(20);
+    expect(await photoOf(store, spend.id)).toBe(names[0]);
+
+    expect(names.map(name => folder.files.get(name))).toEqual(
+      Array.from({ length: 20 }, (_, i) =>
+        Buffer.from(String(i)).toString('base64'),
+      ),
+    );
   });
 
   it('preserves every live photo during pruning', async () => {
@@ -278,11 +293,11 @@ describe('multiple spend photos', () => {
 });
 
 describe('multiple photo undo', () => {
-  it('deletes and restores all three photos with the spend', async () => {
+  it('deletes and restores all twelve photos with the spend', async () => {
     const { store, folder, actions } = await open();
     const spend = await actions.addSpend(shoes);
 
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 12; i++) {
       await actions.appendPhoto(
         spend.id,
         picture(folder, String(i)),
@@ -360,7 +375,7 @@ describe('individual photo removal', () => {
     expect(await photoOf(store, spend.id)).toBe(names[0]);
   });
 
-  it('does not restore a fourth photo', async () => {
+  it('restores a removed photo beyond the old count limit', async () => {
     const { folder, actions } = await open();
     const spend = await actions.addSpend(shoes);
 
@@ -368,11 +383,87 @@ describe('individual photo removal', () => {
       await actions.appendPhoto(spend.id, picture(folder, String(i)));
     }
 
+    const before = await actions.listPhotos(spend.id);
+
     await actions.removePhoto(spend.id);
     await actions.appendPhoto(spend.id, picture(folder, 'new'));
 
-    expect(await actions.restorePhoto(spend.id)).toBeNull();
-    expect(await actions.listPhotos(spend.id)).toHaveLength(3);
-    expect(folder.names()).toHaveLength(3);
+    const added = await actions.listPhotos(spend.id);
+
+    expect(await actions.restorePhoto(spend.id)).not.toBeNull();
+
+    expect(await actions.listPhotos(spend.id)).toEqual([
+      ...before,
+      added[added.length - 1],
+    ]);
+
+    expect(folder.names()).toHaveLength(4);
+  });
+});
+
+
+describe('day photo integration', () => {
+  it('keeps all twenty photos linked to one transaction', async () => {
+    const { store, folder, actions } = await open();
+    const spend = await actions.addSpend(shoes);
+
+    for (let i = 0; i < 20; i++) {
+      await actions.appendPhoto(
+        spend.id, picture(folder, String(i)),
+      );
+    }
+
+    const names = await actions.listPhotos(spend.id);
+    const data = await readDayRecords(store, TODAY);
+
+    expect(names).toHaveLength(20);
+    expect(new Set(names).size).toBe(20);
+    expect(data.photosBySpend.get(spend.id)).toEqual(names);
+    expect(data.photosBySpend.size).toBe(1);
+    expect(folder.names()).toHaveLength(20);
+  });
+
+  it('isolates photos by day and follows delete and undo', async () => {
+    const { store, folder, actions } = await open();
+
+    const first = await actions.addSpend(shoes);
+    const second = await actions.addSpend(shoes);
+
+    await actions.appendPhoto(first.id, picture(folder, 'first'));
+    await actions.appendPhoto(first.id, picture(folder, 'second'));
+    await actions.appendPhoto(second.id, picture(folder, 'third'));
+
+    const firstNames = await actions.listPhotos(first.id);
+    const secondNames = await actions.listPhotos(second.id);
+
+    expect(firstNames).toHaveLength(2);
+    expect(secondNames).toHaveLength(1);
+
+    const read = async (day = TODAY) =>
+      (await readDayRecords(store, day)).photosBySpend;
+
+    const before = await read();
+
+    expect(before.get(first.id)).toEqual(firstNames);
+    expect(before.get(second.id)).toEqual(secondNames);
+
+    const otherDay = await read('2026-10-10');
+
+    expect(otherDay.has(first.id)).toBe(false);
+    expect(otherDay.has(second.id)).toBe(false);
+
+    await actions.setStatus(first.id, 'deleted');
+
+    const deleted = await read();
+
+    expect(deleted.has(first.id)).toBe(false);
+    expect(deleted.get(second.id)).toEqual(secondNames);
+
+    await actions.undo(first.id);
+
+    const restored = await read();
+
+    expect(restored.get(first.id)).toEqual(firstNames);
+    expect(restored.get(second.id)).toEqual(secondNames);
   });
 });

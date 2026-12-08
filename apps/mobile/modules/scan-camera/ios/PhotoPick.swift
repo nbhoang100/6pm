@@ -13,6 +13,7 @@ final class PhotoPick: NSObject, PHPickerViewControllerDelegate {
   static func pick() async throws -> Data? {
     guard active == nil else { throw ScanCameraException("busy") }
     guard let host = await settledHost() else { throw ScanCameraException("host") }
+    guard active == nil else { throw ScanCameraException("busy") }
     let pick = PhotoPick()
     active = pick
     return try await withCheckedThrowingContinuation { continuation in
@@ -27,16 +28,21 @@ final class PhotoPick: NSObject, PHPickerViewControllerDelegate {
   }
 
   func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
-    picker.dismiss(animated: true)
-    guard let provider = results.first?.itemProvider,
-      provider.hasItemConformingToTypeIdentifier(UTType.image.identifier)
-    else {
-      finish(.success(nil))
-      return
-    }
-    provider.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { data, error in
-      Task { @MainActor in
-        if let data { self.finish(.success(data)) } else { self.finish(.failure(error ?? ScanCameraException("load"))) }
+    picker.dismiss(animated: true) {
+      guard let provider = results.first?.itemProvider,
+        provider.hasItemConformingToTypeIdentifier(UTType.image.identifier)
+      else {
+        self.finish(.success(nil))
+        return
+      }
+      provider.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { data, error in
+        Task { @MainActor in
+          if let data {
+            self.finish(.success(data))
+          } else {
+            self.finish(.failure(error ?? ScanCameraException("load")))
+          }
+        }
       }
     }
   }
@@ -50,7 +56,9 @@ final class PhotoPick: NSObject, PHPickerViewControllerDelegate {
   static func topViewController() -> UIViewController? {
     let windows = UIApplication.shared.connectedScenes
       .compactMap { $0 as? UIWindowScene }
+      .filter { $0.activationState == .foregroundActive }
       .flatMap(\.windows)
+      .filter { !$0.isHidden && $0.alpha > 0 }
     var top = (windows.first { $0.isKeyWindow } ?? windows.first)?.rootViewController
     // A menu or sheet on its way out cannot present anything: the one under it does.
     while let next = top?.presentedViewController, !next.isBeingDismissed { top = next }
@@ -60,14 +68,19 @@ final class PhotoPick: NSObject, PHPickerViewControllerDelegate {
   /// The top view controller once nothing is moving: a menu picked from is still closing when
   /// its action runs, and a picker presented over it then would never show.
   static func settledHost() async -> UIViewController? {
-    for _ in 0..<20 {
-      if let top = topViewController(), top.transitionCoordinator == nil,
+    for _ in 0..<60 {
+      if Task.isCancelled { return nil }
+      if let top = topViewController(),
+        top.viewIfLoaded?.window != nil,
+        !top.isBeingDismissed,
+        !top.isBeingPresented,
+        top.transitionCoordinator == nil,
         top.presentedViewController == nil
       {
         return top
       }
       try? await Task.sleep(nanoseconds: 50_000_000)
     }
-    return topViewController()
+    return nil
   }
 }

@@ -1,11 +1,11 @@
 
 import { useState } from 'react';
 import {
-  ActivityIndicator,
   Text,
   View,
 } from 'react-native';
 import Animated, {
+  FadeIn,
   useReducedMotion,
 } from 'react-native-reanimated';
 
@@ -579,8 +579,15 @@ export function OnboardingFlow({
       </View>
 
       {o.leaving ? (
-        <View
+        <Animated.View
+          entering={FadeIn.duration(180)}
           accessibilityViewIsModal
+          accessibilityRole="progressbar"
+          accessibilityLabel={
+            i18n.language === 'vi'
+              ? 'Đang chuẩn bị SpendMate'
+              : 'Getting SpendMate ready'
+          }
           style={{
             position: 'absolute',
             top: 0,
@@ -588,39 +595,27 @@ export function OnboardingFlow({
             bottom: 0,
             left: 0,
             zIndex: 100,
-            backgroundColor: 'rgba(20,15,30,.55)',
+            backgroundColor: 'rgba(20,15,30,.08)',
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
-          <View
+          <Text
             style={{
+              ...textBody(16, 600),
+              color: pal.btnFg,
               backgroundColor: pal.btnBg,
-              borderRadius: 24,
-              paddingHorizontal: 30,
-              paddingVertical: 24,
-              alignItems: 'center',
-              gap: 14,
+              paddingHorizontal: 20,
+              paddingVertical: 12,
+              borderRadius: 20,
+              textAlign: 'center',
             }}
           >
-            <ActivityIndicator
-              size="large"
-              color={pal.btnFg}
-            />
-
-            <Text
-              style={{
-                ...textBody(16, 600),
-                color: pal.btnFg,
-                textAlign: 'center',
-              }}
-            >
-              {i18n.language === 'vi'
-                ? 'Đang chuẩn bị SpendMate…'
-                : 'Getting SpendMate ready…'}
-            </Text>
-          </View>
-        </View>
+            {i18n.language === 'vi'
+              ? 'Đang chuẩn bị SpendMate…'
+              : 'Getting SpendMate ready…'}
+          </Text>
+        </Animated.View>
       ) : null}
     </View>
   );

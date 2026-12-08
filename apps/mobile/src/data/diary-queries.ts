@@ -2,6 +2,7 @@ import * as Sentry from '@sentry/react-native';
 import { useEffect, useState } from 'react';
 
 import {
+  PHOTO_NAME,
   countsTowardDay,
   cycleMonth,
   jarReceiptLines,
@@ -305,18 +306,45 @@ export async function readDayRecords(
   readonly voided: readonly { readonly spend: SpendRow; readonly why: 'failed' | 'reversal' }[];
   readonly closed: boolean;
   readonly no: number;
+  readonly photosBySpend: ReadonlyMap<string, readonly string[]>;
 }> {
-  const [spends, closed, no, voided] = await Promise.all([
+  const [spends, closed, no, voided, photos] = await Promise.all([
     readSpendsBetween(store, day, day),
     readClosedBetween(store, day, day),
     readReceiptNumber(store, day),
     readVoided(store, day),
+    store.db.getAllAsync<{ spend_id: string; name: string }>(
+      `SELECT p.spend_id, p.name
+       FROM spend_photos p
+       JOIN spends s ON s.id = p.spend_id
+       WHERE s.day = ? AND s.status != 'deleted'
+       ORDER BY p.spend_id, p.sort, p.name`,
+      [day],
+    ),
   ]);
   const givenBack = await readGivenBack(
     store,
     spends.filter((s) => s.direction !== 'in').map((s) => s.id),
   );
-  return { day, spends, givenBack, voided, closed: closed.length > 0, no };
+  const photosBySpend = new Map<string, string[]>();
+  for (const spend of spends) {
+    photosBySpend.set(
+      spend.id,
+      spend.photo && PHOTO_NAME.test(spend.photo) ? [spend.photo] : [],
+    );
+  }
+  for (const photo of photos) {
+    const names = photosBySpend.get(photo.spend_id);
+    if (names && PHOTO_NAME.test(photo.name) && !names.includes(photo.name)) {
+      names.push(photo.name);
+    }
+  }
+
+  return {
+    day, spends, givenBack, voided,
+    closed: closed.length > 0,
+    no, photosBySpend,
+  };
 }
 
 /**
@@ -370,13 +398,17 @@ const nothing = () => null;
 export function useStoreQuery<T>(
   read: (store: MoneyStore) => Promise<T>,
   watch?: unknown,
+  enabled = true,
 ): T | null {
   const store = useMoneyStore();
   // With no `watch`, follow every publish; with one, the snapshot is not subscribed to at all.
-  const snapshot = useMoneySelector(watch === undefined ? whole : nothing);
+  const snapshot = useMoneySelector(
+    enabled && watch === undefined ? whole : nothing,
+  );
   const trigger = watch ?? snapshot;
   const [value, setValue] = useState<T | null>(null);
   useEffect(() => {
+    if (!enabled) return;
     let live = true;
     read(store).then(
       (next) => {
@@ -387,6 +419,6 @@ export function useStoreQuery<T>(
     return () => {
       live = false;
     };
-  }, [store, trigger, read]);
+  }, [store, trigger, read, enabled]);
   return value;
 }

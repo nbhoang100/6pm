@@ -90,7 +90,7 @@ export const koImport: { readonly [Key in keyof typeof enImport]: Entry } = {
   'import.bring.years': { other: '{count}년의 당신, 한곳에 모였어요.' },
   'import.bring.months': { other: '{count}개월의 당신, 한곳에 모였어요.' },
   'import.bring.failed': '가져오다 멈췄어요. 이미 쓴 건 남아 있어요. 다시 가져오면 마저 들어와요.',
-  'import.diary.closed': '6PM에서 마감함',
+  'import.diary.closed': 'SpendMate에서 마감함',
   'import.diary.brought': '가져옴',
   'import.diary.stamp': '{app} · {year}',
   'import.diary.legendClosed': '마감한 날: 선과 표시',

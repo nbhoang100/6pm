@@ -51,8 +51,8 @@ const deviceFile: CaptureLogFile = {
 /** The capture log on this phone. */
 export const deviceCaptureLog = createCaptureLog(deviceFile);
 
-/** The name the log goes by in the share sheet: `6pm-capture-log-2026-11-15.txt`. */
-const sentName = (today: string) => `6pm-capture-log-${today.replace(/[^0-9-]/g, '')}.txt`;
+/** The name the log goes by in the share sheet: `SpendMate-capture-log-2026-11-15.txt`. */
+const sentName = (today: string) => `SpendMate-capture-log-${today.replace(/[^0-9-]/g, '')}.txt`;
 
 /**
  * "Send the log": the share sheet with a copy of what the log holds now, every expired event
@@ -82,7 +82,7 @@ export async function sendCaptureLog(today: string): Promise<boolean> {
  * Nothing leaves the phone unless they pick a place in the sheet.
  */
 export async function sendRowReport(today: string, text: string): Promise<void> {
-  const copy = new File(Paths.cache, `6pm-capture-row-${today.replace(/[^0-9-]/g, '')}.txt`);
+  const copy = new File(Paths.cache, `SpendMate-capture-row-${today.replace(/[^0-9-]/g, '')}.txt`);
   await copy.write(text);
   try {
     await Sharing.shareAsync(copy.uri, { mimeType: 'text/plain', UTI: 'public.plain-text' });

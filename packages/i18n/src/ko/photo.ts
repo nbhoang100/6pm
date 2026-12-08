@@ -2,6 +2,9 @@ import type { Entry } from '../catalogue-types';
 import type { enPhoto } from '../en-photo';
 
 export const koPhoto: { readonly [Key in keyof typeof enPhoto]: Entry } = {
+  'photo.empty': '아직 사진이 없어요',
+  'photo.previous': '이전 사진',
+  'photo.next': '다음 사진',
   'photo.kept': '사진 있음',
   'photo.slot': '사진',
   'photo.add': '사진 추가',

@@ -1,7 +1,7 @@
-const PREFIX = '6pm-spends-';
+const PREFIX = 'SpendMate-spends-';
 const SUFFIX = '.csv';
 
-/** The CSV's name in Files, Mail or Sheets: `6pm-spends-2026-10-12.csv`. */
+/** The CSV's name in Files, Mail or Sheets: `SpendMate-spends-2026-10-12.csv`. */
 export function exportFileName(today: string): string {
   return `${PREFIX}${today.replace(/[^0-9-]/g, '')}${SUFFIX}`;
 }
@@ -33,7 +33,7 @@ export async function withExportFile<T>(
   use: (uri: string) => Promise<T>,
 ): Promise<T> {
   for (const old of folder.names()) {
-    if (old.startsWith(PREFIX) && old.endsWith(SUFFIX)) removeQuietly(folder, old);
+    if ((old.startsWith(PREFIX) || old.startsWith('6pm-spends-')) && old.endsWith(SUFFIX)) removeQuietly(folder, old);
   }
   const uri = await folder.write(name, text);
   try {

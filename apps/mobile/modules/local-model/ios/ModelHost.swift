@@ -9,7 +9,7 @@ struct LoadOptions {
   let backend: String
   let contextTokens: Int
   /// The model keeps a running state the runtime does not reset between conversations (Qwen3.5's
-  /// linear attention), so each answer gets a fresh engine, built again in the background.
+  /// linear attention), so each answer gets a fresh engine, rebuilt on demand.
   let freshPerAnswer: Bool
 }
 
@@ -81,14 +81,11 @@ final class ModelHost {
     setLoaded(options.modelId)
   }
 
-  /// A model whose state outlives a conversation is rebuilt after each answer, before the next.
+  /// Discard conversation state after an answer.
+  /// Rebuild only when another answer is requested.
   private func refreshIfNeeded() {
     guard let options, options.freshPerAnswer else { return }
-    queue.async {
-      guard self.options?.modelId == options.modelId, self.engine != nil else { return }
-      self.drop(keepOptions: true)
-      try? self.build(options)
-    }
+    drop(keepOptions: true)
   }
 
   private func drop(keepOptions: Bool = false) {

@@ -36,14 +36,25 @@ export function CategoryRow({
       horizontal
       showsHorizontalScrollIndicator={false}
       // The chosen tile lifts and rings itself: room above and below so neither is cut off.
-      style={{ marginHorizontal: -16, marginBottom: -4, flexGrow: 0 }}
-      contentContainerStyle={{ gap: GAP, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 6 }}
+      keyboardShouldPersistTaps="handled"
+      nestedScrollEnabled
+      style={{ marginHorizontal: -16, flexGrow: 0, flexShrink: 0 }}
+      contentContainerStyle={{
+        gap: GAP,
+        paddingHorizontal: 16,
+        paddingTop: 10,
+        paddingBottom: 8,
+        alignItems: 'flex-start',
+      }}
     >
       {categories.map((c) => {
         const on = c.id === chosen;
         return (
           <PressScale
             key={c.id}
+            accessibilityRole="button"
+            accessibilityLabel={c.name}
+            accessibilityState={{ selected: on }}
             onPress={() => {
               haptics.tick();
               onPick(c.id);
@@ -68,9 +79,10 @@ export function CategoryRow({
               />
             </View>
             <Text
-              numberOfLines={1}
+              numberOfLines={2}
               style={{
                 ...body(11.5, on ? 650 : 500),
+                textAlign: 'center',
                 color: palette.ink,
                 maxWidth: COLUMN + GAP,
                 marginHorizontal: -GAP / 2,

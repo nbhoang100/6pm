@@ -113,7 +113,7 @@ describe('describeLedgerAnswer', () => {
       { key: 'This week', value: '300.000₫' },
       { key: 'Last week', value: '200.000₫' },
     ]);
-    expect(card.note).toBe('This counts what 6pm has kept since 09-28.');
+    expect(card.note).toBe('This counts what SpendMate has kept since 09-28.');
   });
 
   it('lists spends newest first and says how many more there are', () => {

@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Platform, Text, type TextInput, useWindowDimensions, View } from 'react-native';
+import { Platform, Text, type TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
@@ -168,10 +168,9 @@ export default function QuickAdd() {
   );
   const jars = jarsToSpendFrom(snap.pots, snap.potSaved, fromPot);
   const saving = useRef(false);
-  const { height: screen } = useWindowDimensions();
-  const { top: safeTop, bottom: safeBottom } = useSafeAreaInsets();
-  const [headerHeight, setHeaderHeight] = useState(60);
-  const [footerHeight, setFooterHeight] = useState(320);
+  const savedSpend = useRef<string | null>(null);
+  const [retryPhotos, setRetryPhotos] = useState(false);
+  const { bottom: safeBottom } = useSafeAreaInsets();
   // What the user taught 6pm: typing a merchant it knows picks that merchant's category.
   const [rules, setRules] = useState<readonly MerchantRuleRow[]>([]);
   useEffect(() => {
@@ -257,13 +256,24 @@ export default function QuickAdd() {
     : null;
 
   // A photo clipped on the ticket waits until Keep it gives it to the spend.
-  const waitingPhoto = useWaitingPhoto(saving);
+  const waitingPhoto = useWaitingPhoto(saving, savedSpend);
   const openedPhoto = useRef(false);
 
+  const initialPhotoPick = useRef(waitingPhoto.pick);
+  initialPhotoPick.current = waitingPhoto.pick;
+
   useEffect(() => {
-    if (openedPhoto.current || !params.photoSource) return;
-    openedPhoto.current = true;
-    waitingPhoto.pick(params.photoSource);
+    const source = params.photoSource;
+    if (openedPhoto.current) return;
+    if (source !== 'camera' && source !== 'photos') return;
+
+    const timer = setTimeout(() => {
+      if (openedPhoto.current) return;
+      openedPhoto.current = true;
+      initialPhotoPick.current(source);
+    }, 450);
+
+    return () => clearTimeout(timer);
   }, [params.photoSource]);
 
   /** Keep it on the money-in face: written and placed at once, never left for the close. */
@@ -284,7 +294,31 @@ export default function QuickAdd() {
     edge.dismiss();
   };
 
+  const finishSavedSpend = async (id: string) => {
+    const complete = await waitingPhoto.keepWith(id);
+    if (!complete) {
+      setRetryPhotos(true);
+      saving.current = false;
+      return;
+    }
+
+    setRetryPhotos(false);
+    haptics.success();
+    if (splitting && !voice.incoming) {
+      router.replace({ pathname: '/split', params: { spend: id } });
+      return;
+    }
+    say('capture');
+    edge.dismiss();
+  };
+
   const save = async () => {
+    if (saving.current) return;
+    if (savedSpend.current !== null) {
+      saving.current = true;
+      await finishSavedSpend(savedSpend.current);
+      return;
+    }
     if (mode === 'envelopes') return lixi.save();
     if (face === 'in') return keepIn();
     // A second tap before the sheet has closed must not write the spend again.
@@ -326,14 +360,12 @@ export default function QuickAdd() {
       saving.current = false;
       return;
     }
-    haptics.success();
-    if (savedId !== null) await waitingPhoto.keepWith(savedId);
-    if (splitting && savedId !== null && !voice.incoming) {
-      router.replace({ pathname: '/split', params: { spend: savedId } });
+    if (savedId === null) {
+      saving.current = false;
       return;
     }
-    say('capture');
-    edge.dismiss();
+    savedSpend.current = savedId;
+    await finishSavedSpend(savedId);
   };
 
   const turn = (next: QuickFace) => {
@@ -347,8 +379,7 @@ export default function QuickAdd() {
   const modeSwitch = envelopesOn && face === 'out';
   const header = (
     <View
-      onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}
-      style={{ paddingTop: 8, paddingHorizontal: 16, gap: 8 }}
+      style={{ flexShrink: 0, paddingTop: 8, paddingHorizontal: 16, gap: 8 }}
     >
       <View
         style={{
@@ -543,30 +574,73 @@ export default function QuickAdd() {
       ? Math.max(22 - safeBottom, 8)
       : 22;
 
+  if (retryPhotos) {
+    return (
+      <EdgeSheet sheet={edge}>
+        <View style={{
+          padding: 24,
+          paddingBottom: footerBottom,
+          gap: 16,
+          alignItems: 'center',
+        }}>
+          <Symbol name="photo_library" size={36} color={palette.inkSoft} />
+          <Text style={{
+            ...body(18, 650),
+            color: palette.ink,
+            textAlign: 'center',
+          }}>
+            {t('photo.failed')}
+          </Text>
+          <Text style={{
+            ...body(14),
+            color: palette.inkSoft,
+            textAlign: 'center',
+          }}>
+            {language === 'vi'
+              ? 'Giao dịch đã lưu. Hãy thử lưu lại những ảnh còn lại.'
+              : 'Transaction saved. Retry saving the remaining photos.'}
+          </Text>
+          <Text style={{ ...body(16, 600), color: palette.ink }}>
+            {waitingPhoto.photos.length}
+          </Text>
+          <PressScale
+            accessibilityRole="button"
+            onPress={() => void save()}
+            style={{
+              alignSelf: 'stretch',
+              padding: 16,
+              borderRadius: 16,
+              backgroundColor: palette.btnBg,
+              alignItems: 'center',
+            }}
+          >
+            <Text style={{ ...body(16, 650), color: palette.btnFg }}>
+              {language === 'vi' ? 'Thử lưu ảnh lại' : 'Retry photos'}
+            </Text>
+          </PressScale>
+        </View>
+      </EdgeSheet>
+    );
+  }
+
   return (
     <EdgeSheet sheet={edge}>
       {header}
       {/* The sheet is as tall as this; past the tallest sheet (a small phone, the largest text)
           it scrolls instead of cutting off Keep. */}
       <EdgeSheetScroll
-        style={{
-          flexShrink: 1,
-          maxHeight: Math.max(
-            0,
-            screen - safeTop - headerHeight
-              - (mode === 'envelopes' ? 0 : footerHeight),
-          ),
-        }}
+        style={{ minHeight: 0, flexShrink: 1 }}
         alwaysBounceVertical={false}
-        showsVerticalScrollIndicator={false}
+        showsVerticalScrollIndicator={true}
+        nestedScrollEnabled
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
-          paddingTop: 14,
+          paddingTop: 10,
           paddingHorizontal: 16,
           // Standing on the bottom edge, Keep stays clear of the home indicator; on Android the
           // sheet already keeps its navigation bar clear, so 8 more is all it takes.
-          paddingBottom: mode === 'envelopes' ? footerBottom : 12,
-          gap: 14,
+          paddingBottom: mode === 'envelopes' ? footerBottom : 16,
+          gap: 10,
         }}
       >
         {mode === 'envelopes' ? (
@@ -656,9 +730,9 @@ export default function QuickAdd() {
             ) : null}
             <FaceSwap
               face={face}
-              style={{ marginHorizontal: -16, marginTop: -6 }}
+              style={{ marginHorizontal: -16, flexShrink: 0 }}
               out={
-                <View style={{ paddingHorizontal: 16, gap: 14 }}>
+                <View style={{ paddingHorizontal: 16, gap: 10 }}>
                   <CategoryRow
                     categories={ordered}
                     chosen={categoryId}
@@ -697,7 +771,6 @@ export default function QuickAdd() {
       </EdgeSheetScroll>
       {mode !== 'envelopes' ? (
         <View
-          onLayout={(e) => setFooterHeight(e.nativeEvent.layout.height)}
           style={{
             flexShrink: 0,
             paddingTop: 8,

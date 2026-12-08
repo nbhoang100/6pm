@@ -3,7 +3,7 @@ import type { enReceiptEmail } from '../en-receipt-email';
 
 export const deReceiptEmail: { readonly [Key in keyof typeof enReceiptEmail]: Entry } = {
   'receiptEmail.copy': 'Adresse kopieren',
-  'receiptEmail.share': 'Deine 6pm-Adresse teilen',
+  'receiptEmail.share': 'Deine SpendMate-Adresse teilen',
   'receiptEmail.offline': 'Deine Adresse erscheint, sobald du online bist',
   'receiptEmail.from': 'Von {address}',
   'receiptEmail.deviceMode': 'Aus, solange die KI auf diesem iPhone bleibt',

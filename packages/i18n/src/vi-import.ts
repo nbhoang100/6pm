@@ -90,7 +90,7 @@ export const viImport: { readonly [Key in keyof typeof enImport]: Entry } = {
   'import.bring.years': { other: '{count} năm của bạn, gom về một chỗ.' },
   'import.bring.months': { other: '{count} tháng của bạn, gom về một chỗ.' },
   'import.bring.failed': 'Việc mang về bị dừng. Phần đã ghi vẫn giữ; mang về lần nữa để xong.',
-  'import.diary.closed': 'ĐÃ CHỐT TRONG 6PM',
+  'import.diary.closed': 'ĐÃ CHỐT TRONG SpendMate',
   'import.diary.brought': 'MANG VỀ',
   'import.diary.stamp': '{app} · {year}',
   'import.diary.legendClosed': 'Đã chốt: có vạch, có dấu',

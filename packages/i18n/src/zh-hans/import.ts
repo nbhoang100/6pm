@@ -90,7 +90,7 @@ export const zhHansImport: { readonly [Key in keyof typeof enImport]: Entry } = 
   'import.bring.years': { other: '{count} 年的你，都在一处了。' },
   'import.bring.months': { other: '{count} 个月的你，都在一处了。' },
   'import.bring.failed': '带入中断了。已写入的会保留；再带入一次即可完成。',
-  'import.diary.closed': '已在 6PM 收工',
+  'import.diary.closed': '已在 SpendMate 收工',
   'import.diary.brought': '已带入',
   'import.diary.stamp': '{app} · {year}',
   'import.diary.legendClosed': '已收工：有线，有勾',

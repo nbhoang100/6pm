@@ -102,7 +102,7 @@ export const enImport = {
   },
   'import.bring.failed':
     'The bring-in stopped. What was written stays; bring it in again to finish.',
-  'import.diary.closed': 'CLOSED IN 6PM',
+  'import.diary.closed': 'CLOSED IN SpendMate',
   'import.diary.brought': 'BROUGHT IN',
   'import.diary.stamp': '{app} · {year}',
   'import.diary.legendClosed': 'Closed: line, ticks',

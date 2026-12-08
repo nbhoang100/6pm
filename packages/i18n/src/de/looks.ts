@@ -150,7 +150,7 @@ export const deLooks: { readonly [Key in keyof typeof enLooks]: Entry } = {
   'max.terms.forGood': 'Für immer deins.',
   'max.terms': 'Bedingungen',
   'max.makers.kicker': 'Von den Machern',
-  'max.makers.title': '6pm kommt von Indie-Entwicklern und ist Open Source.',
+  'max.makers.title': 'SpendMate kommt von Indie-Entwicklern und ist Open Source.',
   'max.makers.body':
     'Tagesabschluss, Erfassen und Datenschutz bleiben für alle gratis. Max sorgt dafür, dass es so bleibt: keine Werbung, kein Verkauf deiner Daten, keine Investoren, denen wir Rechenschaft schulden. Danke, dass du da bist.',
   'max.makers.source': 'Quellcode auf GitHub',

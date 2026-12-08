@@ -144,7 +144,7 @@ export const idLooks: { readonly [Key in keyof typeof enLooks]: Entry } = {
   'max.terms.forGood': 'Milikmu selamanya.',
   'max.terms': 'Ketentuan',
   'max.makers.kicker': 'Dari pembuatnya',
-  'max.makers.title': '6pm dibuat oleh developer indie, dan kodenya terbuka.',
+  'max.makers.title': 'SpendMate dibuat oleh developer indie, dan kodenya terbuka.',
   'max.makers.body':
     'Tutup hari, pencatatan, dan privasi tetap gratis untuk semua orang. Max yang menjaganya tetap begitu: tanpa iklan, tanpa menjual datamu, tanpa investor yang harus dituruti. Terima kasih sudah di sini.',
   'max.makers.source': 'Kode sumber di GitHub',

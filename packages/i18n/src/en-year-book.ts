@@ -5,7 +5,7 @@ export const enYearBook = {
   'yearBook.binding': 'Binding your year book…',
   'yearBook.failed': 'Couldn’t bind the year book. Try again in a moment.',
   'yearBook.shareTitle': 'The {year} year book',
-  'yearBook.cover.kicker': '6PM · MONEY DIARIES',
+  'yearBook.cover.kicker': 'SpendMate · MONEY DIARIES',
   'yearBook.cover.sub': {
     one: 'One money diary, bound on 31 December.',
     other: '{count} money diaries, bound on 31 December.',

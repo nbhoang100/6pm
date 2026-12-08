@@ -3,17 +3,24 @@ name: Build SpendMate IPA
 
 on:
   workflow_dispatch:
+  push:
+    tags:
+      - 'spendmate-v*'
 
 permissions:
   contents: read
 
 concurrency:
-  group: spendmate-ipa-${{ github.ref }}
+  group: spendmate-ipa-release
   cancel-in-progress: false
 
 jobs:
   build:
-    if: github.repository == 'nbhoang100/SpendMate' && github.ref == 'refs/heads/spendmate-v3.0.0'
+    if: >-
+      github.repository == 'nbhoang100/SpendMate' &&
+      (startsWith(github.ref, 'refs/tags/spendmate-v') ||
+      (github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/spendmate-v3.0.0'))
     permissions:
       contents: write
     runs-on: macos-26-intel
@@ -22,7 +29,6 @@ jobs:
     env:
       APP_VARIANT: e2e-test
       APP_BUNDLE_ID: com.nbhoang.spendmate
-      APP_VERSION: "3.0.0"
       CI: "true"
       SENTRY_DISABLE_AUTO_UPLOAD: "true"
       SENTRY_ALLOW_FAILURE: "true"
@@ -30,6 +36,33 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v7
+
+      - name: Resolve release version
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          VERSION=$(python3 - <<'PYTHON'
+          import re
+          from pathlib import Path
+
+          config = Path("apps/mobile/app.config.ts").read_text()
+          match = re.search(
+              r"const APP_VERSION = '([0-9]+[.][0-9]+[.][0-9]+)';",
+              config,
+          )
+          if not match:
+              raise SystemExit("Invalid APP_VERSION")
+          print(match.group(1))
+          PYTHON
+          )
+
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            test "$GITHUB_REF_NAME" = "spendmate-v${VERSION}"
+          fi
+
+          echo "APP_VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "Release version: $VERSION"
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
@@ -54,6 +87,13 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Validate source before build
+        run: |
+          pnpm --filter ./apps/mobile typecheck
+          pnpm --filter ./packages/i18n test
+          pnpm --filter ./packages/domain test
+          pnpm --filter ./apps/mobile exec jest --maxWorkers=2
 
       - name: Sync native Swift files
         run: |
@@ -149,6 +189,15 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             DEVELOPMENT_TEAM="" \
             build 2>&1 | tee "$RUNNER_TEMP/build.log"
+
+      - name: Preserve Xcode build log
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: SpendMate-build-log
+          path: ${{ runner.temp }}/build.log
+          retention-days: 14
+          if-no-files-found: ignore
 
       - name: Package IPA
         run: |

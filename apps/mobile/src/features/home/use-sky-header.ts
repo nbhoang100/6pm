@@ -54,12 +54,13 @@ export function useSkyHeader({
     SharedValue<HeaderGeom>,
     SharedValue<HeaderGeom>,
     SharedValue<HeaderGeom>,
+    SharedValue<HeaderGeom>,
   ];
   readonly scroll: SharedValue<number>;
 }): SkyHeader {
   const away = useSharedValue(clamp01(position.get()));
   const enter = useSharedValue(0);
-  const [today, plan, diary] = geoms;
+  const [today, plan, diary, settings] = geoms;
 
   useAnimatedReaction(
     () => position.get(),
@@ -82,7 +83,8 @@ export function useSkyHeader({
     if (p <= 0) return today.value;
     if (p < 1) return blendHeaders(today.value, plan.value, p);
     if (p < 2) return blendHeaders(plan.value, diary.value, p - 1);
-    return diary.value;
+    if (p < 3) return blendHeaders(diary.value, settings.value, p - 2);
+    return settings.value;
   });
   // Today's date rides its hero, which drifts down at half the scroll and fades over 300 pt;
   // the other headers drift at a third and are gone by 70 pt.

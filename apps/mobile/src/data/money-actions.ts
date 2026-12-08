@@ -487,7 +487,6 @@ export function moneyActions(
     ): Promise<SpendRow | null> => {
       const before = await current(id);
       if (!before || before.status === 'deleted') return null;
-      if ((await readSpendPhotos(store.db, id)).length >= 3) return null;
 
       const { name, uri } = photos.place(id);
       let committed = false;
@@ -500,7 +499,6 @@ export function moneyActions(
           if (!row || row.status === 'deleted') return null;
 
           const names = await readSpendPhotos(store.db, id);
-          if (names.length >= 3) return null;
 
           const next: SpendRow = {
             ...row,
@@ -643,7 +641,6 @@ export function moneyActions(
         if (!row || row.status === 'deleted') return null;
 
         const names = await readSpendPhotos(store.db, id);
-        if (names.length >= 3) return null;
 
         const photo = await photos.bringBack(`removed:${id}`);
         if (!photo) return null;

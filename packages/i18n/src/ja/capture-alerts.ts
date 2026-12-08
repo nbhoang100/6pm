@@ -85,7 +85,7 @@ export const jaCaptureAlerts: { readonly [Key in keyof typeof enCaptureAlerts]: 
   'capture.walk.test.alertRow': '銀行の通知 · 確認待ち',
   'capture.siri.name': 'Siriに話す',
   'capture.siri.sub': '「6pmで記録」と言って、何に使ったかを話す',
-  'capture.siri.headline': '6pmを開かずに、声で支出を記録。',
+  'capture.siri.headline': 'SpendMateを開かずに、声で支出を記録。',
   'capture.siri.time': '設定はいりません',
   'capture.siri.step1': '「Hey Siri、6pmで記録」と話しかける',
   'capture.siri.step1Chip': '6pmで記録',

@@ -2,6 +2,9 @@ import type { Entry } from '../catalogue-types';
 import type { enPhoto } from '../en-photo';
 
 export const zhHansPhoto: { readonly [Key in keyof typeof enPhoto]: Entry } = {
+  'photo.empty': '暂无照片',
+  'photo.previous': '上一张照片',
+  'photo.next': '下一张照片',
   'photo.kept': '已附照片',
   'photo.slot': '照片',
   'photo.add': '添加照片',

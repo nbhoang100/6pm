@@ -1,4 +1,5 @@
-import { Linking, Text } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Alert, AppState, Linking, Text } from 'react-native';
 import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
 
 import type { NotificationKind } from '@6pm/domain';
@@ -39,14 +40,58 @@ export function NotificationsScreen() {
   const permission = useReminderPermission();
   const { settings, update } = useNotificationSettings();
 
-  const fix = () => {
+  const requesting = useRef(false);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    void refreshReminderPermission();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        void refreshReminderPermission();
+      }
+    });
+    return () => sub.remove();
+  }, []);
+
+  const fix = async () => {
+    if (requesting.current) return;
+    requesting.current = true;
+    setBusy(true);
     haptics.tick();
-    if (permission === 'ask') {
-      askForReminders()
-        .then(() => refreshReminderPermission())
-        .catch(() => undefined);
-    } else {
-      void Linking.openSettings();
+
+    try {
+      const current = await refreshReminderPermission();
+
+      if (current === 'granted') return;
+
+      if (current === 'denied') {
+        await Linking.openSettings();
+        return;
+      }
+
+      const granted = await askForReminders();
+      const next = await refreshReminderPermission();
+
+      if (!granted && next === 'denied') {
+        await Linking.openSettings();
+      }
+    } catch {
+      Alert.alert(
+        t('settings.notifications'),
+        t('notify.settings.offSub'),
+        [
+          { text: t('common.done') },
+          {
+            text: t('notify.settings.offInSettings'),
+            onPress: () => {
+              void Linking.openSettings().catch(() => undefined);
+            },
+          },
+        ],
+      );
+    } finally {
+      requesting.current = false;
+      setBusy(false);
     }
   };
   const allowed = permission === 'granted';
@@ -65,6 +110,7 @@ export function NotificationsScreen() {
           icon={allowed ? 'notifications' : 'notifications_off'}
           label={t('settings.notifications')}
           {...(allowed ? {} : { sub: t('notify.settings.offSub') })}
+          subLines={3}
           value={
             permission === null
               ? ''
@@ -74,7 +120,7 @@ export function NotificationsScreen() {
                   ? t('notify.settings.turnOn')
                   : t('notify.settings.offInSettings')
           }
-          {...(allowed || permission === null ? {} : { onPress: fix })}
+          {...(allowed || busy ? {} : { onPress: () => void fix() })}
         />
       </SettingsSection>
 

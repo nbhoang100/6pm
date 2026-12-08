@@ -8,7 +8,7 @@ export const zhHansYearBook: { readonly [Key in keyof typeof enYearBook]: Entry 
   'yearBook.binding': '正在装订你的年度纪念册…',
   'yearBook.failed': '年度纪念册没装订成功，稍后再试一次。',
   'yearBook.shareTitle': '{year} 年度纪念册',
-  'yearBook.cover.kicker': '6PM · 消费日记',
+  'yearBook.cover.kicker': 'SpendMate · 消费日记',
   'yearBook.cover.sub': { other: '{count} 本消费日记，于 12 月 31 日装订。' },
   'yearBook.cover.closed': { other: '{count} 天在 6PM 日结' },
   'yearBook.summary.kicker': '年度纪念册 · {year}',

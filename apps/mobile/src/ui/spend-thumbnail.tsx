@@ -34,7 +34,7 @@ async function thumbnailUri(
   );
   const file = new File(folder, `${pixels}-${revision}-${name}`);
 
-  if (file.exists) return file.uri;
+  if (file.exists && file.size > 0) return file.uri;
 
   const key = file.uri;
   const existing = pending.get(key);
@@ -46,6 +46,7 @@ async function thumbnailUri(
       return original;
     }
 
+    if (file.exists && file.size <= 0) file.delete();
     if (!file.exists) {
       await scanCamera?.makeThumbnail?.(
         original, file.uri, pixels
@@ -59,7 +60,7 @@ async function thumbnailUri(
       return original;
     }
 
-    return file.exists ? file.uri : original;
+    return file.exists && file.size > 0 ? file.uri : original;
   }).catch(() => original).finally(() => {
     pending.delete(key);
   });
@@ -72,20 +73,22 @@ async function thumbnailUri(
 interface Props extends Omit<ImageProps, 'source'> {
   readonly name: string;
   readonly pixels: ThumbnailSize;
+  readonly thumbnailOnly?: boolean;
 }
 
 export const SpendThumbnail = memo(function SpendThumbnail({
   name,
   pixels,
+  thumbnailOnly = false,
   onError,
   ...props
 }: Props) {
   const original = photoUri(name);
-  const key = `${pixels}:${name}`;
+  const key = `${pixels}:${name}:${thumbnailOnly}`;
 
   const [loaded, setLoaded] = useState<{
     key: string;
-    uri: string;
+    uri: string | null;
   } | null>(null);
 
   useEffect(() => {
@@ -93,15 +96,21 @@ export const SpendThumbnail = memo(function SpendThumbnail({
 
     void thumbnailUri(name, pixels).then(
       uri => {
-        if (active) setLoaded({ key, uri });
+        if (active) setLoaded({
+          key,
+          uri: thumbnailOnly && uri === original ? null : uri,
+        });
       },
       () => {
-        if (active) setLoaded({ key, uri: original });
+        if (active) setLoaded({
+          key,
+          uri: thumbnailOnly ? null : original,
+        });
       },
     );
 
     return () => { active = false; };
-  }, [name, pixels, key, original]);
+  }, [name, pixels, key, original, thumbnailOnly]);
 
   const uri = loaded?.key === key ? loaded.uri : null;
 
@@ -111,7 +120,10 @@ export const SpendThumbnail = memo(function SpendThumbnail({
       source={uri ? { uri } : undefined}
       onError={event => {
         if (uri && uri !== original) {
-          setLoaded({ key, uri: original });
+          setLoaded({
+            key,
+            uri: thumbnailOnly ? null : original,
+          });
         } else {
           onError?.(event);
         }

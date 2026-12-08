@@ -83,7 +83,7 @@ export const zhHansCaptureAlerts: { readonly [Key in keyof typeof enCaptureAlert
   'capture.walk.test.alertRow': '银行通知 · 待确认',
   'capture.siri.name': '对 Siri 说',
   'capture.siri.sub': '说“用 6pm 记账”，再说花在哪儿',
-  'capture.siri.headline': '说一声就记好一笔，不用打开 6pm。',
+  'capture.siri.headline': '说一声就记好一笔，不用打开 SpendMate。',
   'capture.siri.time': '不用设置',
   'capture.siri.step1': '说“嘿 Siri，用 6pm 记账”',
   'capture.siri.step1Chip': '用 6pm 记账',

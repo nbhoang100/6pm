@@ -33,6 +33,7 @@ type PageRefs = readonly [
   AnimatedRef<Animated.ScrollView>,
   AnimatedRef<Animated.ScrollView>,
   AnimatedRef<Animated.ScrollView>,
+  AnimatedRef<Animated.ScrollView>,
 ];
 
 /**
@@ -66,7 +67,7 @@ export function useHomePager({
   const lo = useSharedValue(startIndex);
   const hi = useSharedValue(startIndex);
   const grab = useSharedValue(startIndex);
-  const [todayRef, planRef, diaryRef] = refs;
+  const [todayRef, planRef, diaryRef, settingsRef] = refs;
 
   useEffect(() => {
     built.set([...mounted]);
@@ -81,11 +82,11 @@ export function useHomePager({
       'worklet';
       for (let i = 0; i <= LAST; i++) {
         if (i === keep || !built.get()[i]) continue;
-        scrollTo(i === 0 ? todayRef : i === 1 ? planRef : diaryRef, 0, 0, false);
+        scrollTo(i === 0 ? todayRef : i === 1 ? planRef : i === 2 ? diaryRef : settingsRef, 0, 0, false);
         pageY[i]?.set(0);
       }
     },
-    [built, todayRef, planRef, diaryRef, pageY],
+    [built, todayRef, planRef, diaryRef, settingsRef, pageY],
   );
 
   const commit = useCallback(

@@ -140,7 +140,7 @@ export const zhHansLooks: { readonly [Key in keyof typeof enLooks]: Entry } = {
   'max.terms.forGood': '永久属于你。',
   'max.terms': '条款',
   'max.makers.kicker': '来自开发者',
-  'max.makers.title': '6pm 由独立开发者打造，而且是开源的。',
+  'max.makers.title': 'SpendMate 由独立开发者打造，而且是开源的。',
   'max.makers.body':
     '日结、记账和隐私对所有人永远免费。Max 让这件事能一直坚持下去：没有广告，不卖你的数据，也不用看投资人的脸色。谢谢你在这里。',
   'max.makers.source': 'GitHub 上的源代码',

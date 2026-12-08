@@ -8,7 +8,7 @@ export const idYearBook: { readonly [Key in keyof typeof enYearBook]: Entry } = 
   'yearBook.binding': 'Menjilid buku tahunanmu…',
   'yearBook.failed': 'Buku tahunan belum bisa dijilid. Coba lagi sebentar lagi.',
   'yearBook.shareTitle': 'Buku tahunan {year}',
-  'yearBook.cover.kicker': '6PM · DIARI UANG',
+  'yearBook.cover.kicker': 'SpendMate · DIARI UANG',
   'yearBook.cover.sub': { other: '{count} diari uang, dijilid 31 Desember.' },
   'yearBook.cover.closed': { other: '{count} HARI DITUTUP JAM 6PM' },
   'yearBook.summary.kicker': 'BUKU TAHUNAN · {year}',

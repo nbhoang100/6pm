@@ -1,11 +1,11 @@
-/** What an image shared out of 6pm is of; it names the file the other app receives. */
+/** What an image shared out of SpendMate is of; it names the file the other app receives. */
 export type ShareKind = 'receipt' | 'money-diary' | 'payment-qr' | 'jar' | 'card';
 
-const PREFIX = '6pm-';
+const PREFIX = 'SpendMate-';
 const SUFFIX = '.png';
 
 /**
- * The file name the receiving app shows: `6pm-receipt-2026-10-09.png`. The key (a day or a month)
+ * The file name the receiving app shows: `SpendMate-receipt-2026-10-09.png`. The key (a day or a month)
  * keeps only characters every file system accepts.
  */
 export function shareFileName(kind: ShareKind, key: string): string {
@@ -15,7 +15,7 @@ export function shareFileName(kind: ShareKind, key: string): string {
 
 /** A file this feature wrote and may delete. */
 export function isShareFile(name: string): boolean {
-  return name.startsWith(PREFIX) && name.endsWith(SUFFIX);
+  return (name.startsWith(PREFIX) || name.startsWith('6pm-')) && name.endsWith(SUFFIX);
 }
 
 /** The cache folder the images pass through, kept small enough to test without a device. */

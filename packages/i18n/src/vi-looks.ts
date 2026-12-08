@@ -141,8 +141,8 @@ export const viLooks: { readonly [Key in keyof typeof enLooks]: Entry } = {
   'max.terms.ends': 'Kết thúc ngày {date}.',
   'max.terms.forGood': 'Của bạn trọn đời.',
   'max.terms': 'Điều khoản',
-  'max.makers.kicker': 'Từ những người làm ra 6pm',
-  'max.makers.title': '6pm do các nhà phát triển độc lập làm ra, và mã nguồn mở.',
+  'max.makers.kicker': 'Từ những người làm ra SpendMate',
+  'max.makers.title': 'SpendMate do các nhà phát triển độc lập làm ra, và mã nguồn mở.',
   'max.makers.body':
     'Chốt ngày, ghi chép và quyền riêng tư luôn miễn phí cho mọi người. Max là thứ giữ cho điều đó tiếp tục: không quảng cáo, không bán dữ liệu của bạn, không nhà đầu tư nào phải chiều. Cảm ơn bạn đã ở đây.',
   'max.makers.source': 'Mã nguồn trên GitHub',

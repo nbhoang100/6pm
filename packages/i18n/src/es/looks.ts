@@ -146,7 +146,7 @@ export const esLooks: { readonly [Key in keyof typeof enLooks]: Entry } = {
   'max.terms.forGood': 'Tuyo para siempre.',
   'max.terms': 'Condiciones',
   'max.makers.kicker': 'De quienes lo hacemos',
-  'max.makers.title': '6pm lo hacen desarrolladores independientes, y es de código abierto.',
+  'max.makers.title': 'SpendMate lo hacen desarrolladores independientes, y es de código abierto.',
   'max.makers.body':
     'El cierre, la captura y la privacidad siguen gratis para todo el mundo. Max es lo que lo mantiene así: sin anuncios, sin vender tus datos, sin inversores a quienes rendir cuentas. Gracias por estar aquí.',
   'max.makers.source': 'Código en GitHub',

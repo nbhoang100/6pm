@@ -103,7 +103,7 @@ export const deImport: { readonly [Key in keyof typeof enImport]: Entry } = {
   },
   'import.bring.failed':
     'Das Mitbringen hat angehalten. Was geschrieben ist, bleibt; bring es noch einmal mit, um fertig zu werden.',
-  'import.diary.closed': 'IN 6PM ABGESCHLOSSEN',
+  'import.diary.closed': 'IN SpendMate ABGESCHLOSSEN',
   'import.diary.brought': 'MITGEBRACHT',
   'import.diary.stamp': '{app} · {year}',
   'import.diary.legendClosed': 'Abgeschlossen: Linie, Häkchen',

@@ -221,7 +221,7 @@ export function ReceivingAccountSheet({ then }: { readonly then?: string | undef
             }}
           >
             <View style={{ width: 84, height: 84, opacity: preview ? 1 : 0.15 }}>
-              <QrCode payload={preview ?? '6pm'} size={84} />
+              <QrCode payload={preview ?? 'SpendMate'} size={84} />
             </View>
             <View style={{ gap: 4, flex: 1, minWidth: 0 }}>
               <Text style={{ ...mono(9.5, 400, 0.12), color: owedInk.qrSoft }}>

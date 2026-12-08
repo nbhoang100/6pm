@@ -25,7 +25,7 @@ export interface HomeScroll {
   /** 1 while the tab bar is condensed (scrolling down past 80 pt), animated. */
   readonly barMin: SharedValue<number>;
   /** Each page's own scroll offset, by index into `HOME_TABS`, kept while it is off screen too. */
-  readonly pageY: readonly [SharedValue<number>, SharedValue<number>, SharedValue<number>];
+  readonly pageY: readonly [SharedValue<number>, SharedValue<number>, SharedValue<number>, SharedValue<number>];
 }
 
 const NAV_AFTER_BY_INDEX = HOME_TABS.map((tab) => NAV_AFTER[tab]);
@@ -45,9 +45,10 @@ export function HomeScrollProvider({ children }: { readonly children: ReactNode 
   const today = useSharedValue(0);
   const plan = useSharedValue(0);
   const diary = useSharedValue(0);
+  const settings = useSharedValue(0);
   const value = useMemo(
-    () => ({ y, nav, barMin, pageY: [today, plan, diary] as const }),
-    [y, nav, barMin, today, plan, diary],
+    () => ({ y, nav, barMin, pageY: [today, plan, diary, settings] as const }),
+    [y, nav, barMin, today, plan, diary, settings],
   );
   return <HomeScrollContext value={value}>{children}</HomeScrollContext>;
 }

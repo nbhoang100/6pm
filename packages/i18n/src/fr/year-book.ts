@@ -7,7 +7,7 @@ export const frYearBook: { readonly [Key in keyof typeof enYearBook]: Entry } = 
   'yearBook.binding': 'Reliure de ton album en cours…',
   'yearBook.failed': 'Impossible de relier l’album. Réessaie dans un instant.',
   'yearBook.shareTitle': 'L’album de l’année {year}',
-  'yearBook.cover.kicker': '6PM · JOURNAUX D’ARGENT',
+  'yearBook.cover.kicker': 'SpendMate · JOURNAUX D’ARGENT',
   'yearBook.cover.sub': {
     one: '{count} journal d’argent, relié le 31 décembre.',
     other: '{count} journaux d’argent, reliés le 31 décembre.',

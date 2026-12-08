@@ -143,7 +143,7 @@ export const koLooks: { readonly [Key in keyof typeof enLooks]: Entry } = {
   'max.terms.forGood': '평생 이용할 수 있어요.',
   'max.terms': '약관',
   'max.makers.kicker': '만든 사람들이 전해요',
-  'max.makers.title': '6pm은 인디 개발자가 만들고, 오픈 소스예요.',
+  'max.makers.title': 'SpendMate은 인디 개발자가 만들고, 오픈 소스예요.',
   'max.makers.body':
     '마감, 지출 잡기, 개인정보 보호는 누구에게나 무료로 남아요. Max가 그걸 지켜 줘요. 광고 없이, 데이터 판매 없이, 눈치 볼 투자자 없이. 함께해 줘서 고마워요.',
   'max.makers.source': 'GitHub에서 소스 보기',

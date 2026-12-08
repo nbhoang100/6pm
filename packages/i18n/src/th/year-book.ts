@@ -7,7 +7,7 @@ export const thYearBook: { readonly [Key in keyof typeof enYearBook]: Entry } = 
   'yearBook.binding': 'กำลังเข้าเล่มสมุดประจำปีของคุณ…',
   'yearBook.failed': 'เข้าเล่มสมุดประจำปีไม่สำเร็จ ลองใหม่อีกสักครู่นะ',
   'yearBook.shareTitle': 'สมุดประจำปี {year}',
-  'yearBook.cover.kicker': '6PM · ไดอารี่เงิน',
+  'yearBook.cover.kicker': 'SpendMate · ไดอารี่เงิน',
   'yearBook.cover.sub': { other: 'ไดอารี่เงิน {count} เล่ม เข้าเล่มเมื่อ 31 ธันวาคม' },
   'yearBook.cover.closed': { other: 'ปิดวันตอน 6PM ไป {count} วัน' },
   'yearBook.summary.kicker': 'สมุดประจำปี · {year}',

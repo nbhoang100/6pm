@@ -2,6 +2,9 @@ import type { Entry } from './catalogue-types';
 import type { enPhoto } from './en-photo';
 
 export const viPhoto: { readonly [Key in keyof typeof enPhoto]: Entry } = {
+  'photo.empty': 'Chưa có ảnh',
+  'photo.previous': 'Ảnh trước',
+  'photo.next': 'Ảnh tiếp theo',
   'photo.kept': 'Có ảnh kèm',
   'photo.slot': 'ẢNH',
   'photo.add': 'Thêm ảnh',

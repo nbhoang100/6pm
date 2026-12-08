@@ -7,7 +7,7 @@ export const viYearBook: { readonly [Key in keyof typeof enYearBook]: Entry } = 
   'yearBook.binding': 'Đang đóng cuốn sổ của bạn…',
   'yearBook.failed': 'Chưa đóng cuốn được. Thử lại chút nữa nha.',
   'yearBook.shareTitle': 'Cuốn sổ năm {year}',
-  'yearBook.cover.kicker': '6PM · NHẬT KÝ TIỀN',
+  'yearBook.cover.kicker': 'SpendMate · NHẬT KÝ TIỀN',
   'yearBook.cover.sub': { other: '{count} cuốn nhật ký tiền, đóng cuốn ngày 31/12.' },
   'yearBook.cover.closed': { other: '{count} NGÀY CHỐT LÚC 6PM' },
   'yearBook.summary.kicker': 'CUỐN SỔ CẢ NĂM · {year}',

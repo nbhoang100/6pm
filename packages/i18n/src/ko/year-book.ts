@@ -7,7 +7,7 @@ export const koYearBook: { readonly [Key in keyof typeof enYearBook]: Entry } = 
   'yearBook.binding': '이어북을 묶는 중…',
   'yearBook.failed': '이어북을 묶지 못했어요. 잠시 후 다시 시도해 주세요.',
   'yearBook.shareTitle': '{year} 이어북',
-  'yearBook.cover.kicker': '6PM · 머니 다이어리',
+  'yearBook.cover.kicker': 'SpendMate · 머니 다이어리',
   'yearBook.cover.sub': { other: '머니 다이어리 {count}권, 12월 31일에 묶었어요.' },
   'yearBook.cover.closed': { other: '6PM에 마감한 날 {count}일' },
   'yearBook.summary.kicker': '이어북 · {year}',

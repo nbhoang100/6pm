@@ -77,6 +77,8 @@ function Screens() {
         <Stack.Screen name="index" />
         <Stack.Screen name="onboarding" options={{ animation: 'fade', gestureEnabled: false }} />
         <Stack.Screen name="settings" options={takeover} />
+        <Stack.Screen name="settings-utilities" options={takeover} />
+        <Stack.Screen name="settings-security" options={takeover} />
         <Stack.Screen name="budget-plan" options={takeover} />
         <Stack.Screen name="fixed-bills" options={takeover} />
         <Stack.Screen name="capture-guide" options={sheet} />

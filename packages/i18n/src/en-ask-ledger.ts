@@ -51,7 +51,7 @@ export const enAskLedger = {
   'ask.answer.noSuchCategory': 'I can’t find a {category} category. Ask about one of yours.',
   'ask.answer.noRange': 'There’s nothing to look at for that yet.',
   'ask.answer.chat': 'Anytime. Ask me about your money whenever you like.',
-  'ask.answer.partial': 'This counts what 6pm has kept since {since}.',
+  'ask.answer.partial': 'This counts what SpendMate has kept since {since}.',
   'ask.row.total': 'Total',
   'ask.row.before': 'Before',
   'ask.answer.goalPace.months': {

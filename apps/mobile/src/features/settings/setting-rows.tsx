@@ -18,7 +18,7 @@ export function SettingsSection({
 }) {
   const { palette } = useTheme();
   return (
-    <View style={{ gap: 8 }}>
+    <View style={{ gap: 6 }}>
       <View
         style={{
           flexDirection: 'row',
@@ -83,12 +83,12 @@ export function SettingRow({
       disabled={!onPress}
       onPress={onPress}
       accessibilityRole={onPress ? 'button' : undefined}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14 }}
+      style={{ flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: 10, paddingHorizontal: 12 }}
     >
       <View
         style={{
-          width: 32,
-          height: 32,
+          width: 30,
+          height: 30,
           borderRadius: 10,
           backgroundColor: palette.chipBg,
           alignItems: 'center',
@@ -103,7 +103,8 @@ export function SettingRow({
           flexDirection: 'row',
           alignItems: 'center',
           gap: sub ? 10 : 8,
-          paddingVertical: sub ? 11 : 13,
+          minHeight: 44,
+          paddingVertical: sub ? 9 : 8,
           borderTopWidth: 0.5,
           borderTopColor: first ? 'transparent' : palette.hair,
         }}

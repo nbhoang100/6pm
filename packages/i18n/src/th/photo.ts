@@ -2,6 +2,9 @@ import type { Entry } from '../catalogue-types';
 import type { enPhoto } from '../en-photo';
 
 export const thPhoto: { readonly [Key in keyof typeof enPhoto]: Entry } = {
+  'photo.empty': 'ยังไม่มีรูปภาพ',
+  'photo.previous': 'รูปก่อนหน้า',
+  'photo.next': 'รูปถัดไป',
   'photo.kept': 'มีรูปแนบ',
   'photo.slot': 'รูป',
   'photo.add': 'เพิ่มรูป',

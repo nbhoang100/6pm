@@ -355,3 +355,13 @@ describe('the seller’s Sunday close (takings 2.250.000, costs 550.000, kept 1.
     expect(periodOf(sat)).toMatchObject({ kind: 'landed', waiting: false });
   });
 });
+
+
+// Keep native Sentry timers out of pure data tests.
+jest.mock('@sentry/react-native', () => ({
+  captureException: jest.fn(),
+  captureMessage: jest.fn(),
+  addBreadcrumb: jest.fn(),
+  setTag: jest.fn(),
+  setContext: jest.fn(),
+}));

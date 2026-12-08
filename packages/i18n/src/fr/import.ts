@@ -100,7 +100,7 @@ export const frImport: { readonly [Key in keyof typeof enImport]: Entry } = {
   },
   'import.bring.failed':
     'L’import s’est arrêté. Ce qui est écrit reste ; apportez-le encore pour finir.',
-  'import.diary.closed': 'CLÔTURÉ DANS 6PM',
+  'import.diary.closed': 'CLÔTURÉ DANS SpendMate',
   'import.diary.brought': 'APPORTÉ',
   'import.diary.stamp': '{app} · {year}',
   'import.diary.legendClosed': 'Clôturé : ligne et coches',

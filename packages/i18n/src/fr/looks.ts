@@ -152,7 +152,7 @@ export const frLooks: { readonly [Key in keyof typeof enLooks]: Entry } = {
   'max.terms.forGood': 'À toi pour toujours.',
   'max.terms': 'Conditions',
   'max.makers.kicker': 'De la part des créateurs',
-  'max.makers.title': '6pm est fait par des développeurs indépendants, et il est open source.',
+  'max.makers.title': 'SpendMate est fait par des développeurs indépendants, et il est open source.',
   'max.makers.body':
     'La clôture, la capture et la confidentialité restent gratuites pour tous. Max permet que ça dure : pas de pub, pas de revente de tes données, pas d’investisseurs à qui rendre des comptes. Merci d’être là.',
   'max.makers.source': 'Code source sur GitHub',

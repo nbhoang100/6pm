@@ -557,17 +557,18 @@ describe("the spends' photos in the snapshot", () => {
     },
   );
 
-  it('leaves out what does not fit, and that spend comes back without its photo', async () => {
-    const { db, folder } = await phoneWithPhoto(BACKUP_MAX_SEALED_BYTES / 1000 / 2);
-    // Over the size a kept photo can be: it stays on the phone.
-    const snapshot = await buildSnapshot(db, TAKEN, folder);
-    expect(snapshot.photos).toEqual([]);
+  it('refuses an oversized photo without deleting local data', async () => {
+    const { db, folder } = await phoneWithPhoto(
+      BACKUP_MAX_SEALED_BYTES / 1000 / 2,
+    );
+    const before = [...folder.files.entries()];
 
-    const fresh = openMemoryDb();
-    const freshFolder = memoryPhotoFiles();
-    await restoreSnapshot(fresh, snapshot, freshFolder);
-    expect(await photoOf(fresh, 'spend-1')).toBeNull();
-    expect(freshFolder.names()).toEqual([]);
+    await expect(buildSnapshot(db, TAKEN, folder)).rejects.toMatchObject({
+      reason: 'too_large',
+    });
+
+    expect(await photoOf(db, 'spend-1')).toBe('spend-1-mk2.jpg');
+    expect([...folder.files.entries()]).toEqual(before);
   });
 
   it("never writes a photo no spend in the backup holds, or a deleted spend's", async () => {
@@ -657,18 +658,46 @@ describe('multiple photos in backup format 12', () => {
     expect(freshFolder.files).toEqual(folder.files);
   });
 
-  it('promotes another photo when the cover was not carried', async () => {
+  it('refuses a backup when a linked photo is missing', async () => {
     const { db, folder, names } = await phoneWithThreePhotos();
-
     folder.files.delete(names[0]!);
 
+    await expect(buildSnapshot(db, TAKEN, folder)).rejects.toMatchObject({
+      reason: 'damaged',
+    });
+
+    expect(await photoOf(db, 'spend-1')).toBe(names[0]);
+    expect((await linksOf(db)).map((p) => p.name)).toEqual(names);
+    expect(folder.names()).toHaveLength(2);
+  });
+
+  it('backs up and restores twenty photos in order', async () => {
+    const { db, folder, jpeg } = await phoneWithPhoto();
+    const names = ['spend-1-mk2.jpg'];
+
+    for (let i = 1; i < 20; i += 1) {
+      names.push(`spend-1-extra-${i}.jpg`);
+    }
+
+    for (const [sort, name] of names.entries()) {
+      folder.files.set(name, jpeg);
+      await db.runAsync(
+        'INSERT INTO spend_photos (spend_id, name, sort) VALUES (?, ?, ?)',
+        ['spend-1', name, sort],
+      );
+    }
+
     const snapshot = await buildSnapshot(db, TAKEN, folder);
+    expect(snapshot.photos).toHaveLength(20);
+    expect(snapshot.spendPhotos).toHaveLength(20);
+
     const fresh = openMemoryDb();
+    const freshFolder = memoryPhotoFiles();
 
-    await restoreSnapshot(fresh, snapshot, memoryPhotoFiles());
+    await restoreSnapshot(fresh, snapshot, freshFolder);
 
-    expect(await photoOf(fresh, 'spend-1')).toBe(names[1]);
-    expect((await linksOf(fresh)).map((p) => p.name)).toEqual(names.slice(1));
+    expect((await linksOf(fresh)).map((p) => p.name)).toEqual(names);
+    expect(freshFolder.files).toEqual(folder.files);
   });
 
   it('restores a format 11 backup with a single photo', async () => {

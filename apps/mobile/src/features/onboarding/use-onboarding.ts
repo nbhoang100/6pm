@@ -57,7 +57,6 @@ import { STEP_COUNT } from './onboarding-palette';
  */
 
 const START = { payday: 25 } as const;
-const LEAVE_MS = 650;
 
 export const WELCOME_STEP = 0;
 export const MONEY_IN_STEP = 1;
@@ -268,10 +267,6 @@ export function useOnboarding(startStep = WELCOME_STEP) {
     setLeaving(true);
     haptics.tap();
 
-    const shown = new Promise<void>((resolve) => {
-      setTimeout(resolve, LEAVE_MS);
-    });
-
     try {
       await completeOnboarding(
         store,
@@ -322,8 +317,6 @@ export function useOnboarding(startStep = WELCOME_STEP) {
       setLeaving(false);
       return;
     }
-
-    await shown;
 
     router.replace('/');
   };

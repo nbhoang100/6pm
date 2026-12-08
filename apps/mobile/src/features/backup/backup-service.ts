@@ -118,9 +118,10 @@ export function createBackupService(deps: BackupServiceDeps): BackupService {
     }
 
     const takenAt = new Date(deps.now()).toISOString();
-    const snapshot = await data.build(takenAt);
+    let snapshot: BackupSnapshot;
     let envelope;
     try {
+      snapshot = await data.build(takenAt);
       envelope = await sealSnapshot(crypto, key, snapshot);
     } catch (error) {
       if (isBackupError(error) && error.reason === 'too_large') await state.setTooLarge(true);

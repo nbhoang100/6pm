@@ -6,7 +6,7 @@ export const deMaxCodes: { readonly [Key in keyof typeof enMaxCodes]: Entry } = 
   'maxCodes.give': 'Max an Freunde verschenken',
   'maxCodes.give.sub': 'Link zu einem Max-Angebot senden',
   'maxCodes.give.message':
-    'SpendMate sagt mir, wie viel ich heute ausgeben kann, und erfasst meine Ausgaben von selbst. Hier ist ein 6pm-Max-Angebot für dich: {url}',
+    'SpendMate sagt mir, wie viel ich heute ausgeben kann, und erfasst meine Ausgaben von selbst. Hier ist ein SpendMate-Max-Angebot für dich: {url}',
   'maxCodes.give.failed': 'Teilen ließ sich nicht öffnen. Versuch es noch mal.',
   'maxCodes.redeem': 'Code einlösen',
   'maxCodes.head.friend': 'Ein Freund schenkt dir Max.',

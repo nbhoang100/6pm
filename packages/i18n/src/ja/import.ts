@@ -91,7 +91,7 @@ export const jaImport: { readonly [Key in keyof typeof enImport]: Entry } = {
   'import.bring.months': { other: '{count} か月分のあなたが、ひとつの場所に。' },
   'import.bring.failed':
     '持ってくる途中で止まりました。書けた分は残っています。もう一度持ってくると最後まで入ります。',
-  'import.diary.closed': '6PM で締めた',
+  'import.diary.closed': 'SpendMate で締めた',
   'import.diary.brought': '持ってきた',
   'import.diary.stamp': '{app} · {year}',
   'import.diary.legendClosed': '締めた日：線と印あり',

@@ -9,8 +9,15 @@ export type ReminderPermission = 'granted' | 'ask' | 'denied';
 export function reminderPermissionOf(status: {
   readonly granted: boolean;
   readonly canAskAgain: boolean;
+  readonly ios?: { readonly status: number };
 }): ReminderPermission {
-  if (status.granted) return 'granted';
+  // iOS: authorized (2), provisional (3), ephemeral (4).
+  if (
+    status.granted ||
+    status.ios?.status === 2 ||
+    status.ios?.status === 3 ||
+    status.ios?.status === 4
+  ) return 'granted';
   return status.canAskAgain ? 'ask' : 'denied';
 }
 

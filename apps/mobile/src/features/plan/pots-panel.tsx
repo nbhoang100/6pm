@@ -1,7 +1,9 @@
+import { useScreenActive } from '../../ui/sky/screen-activity';
 import { useRouter, type Href } from 'expo-router';
 import { useEffect, useRef, type ComponentRef } from 'react';
 import { Text, View } from 'react-native';
 import Animated, {
+  cancelAnimation,
   Easing,
   ReduceMotion,
   useAnimatedStyle,
@@ -205,6 +207,7 @@ function JarCell({
   const jarView = useRef<ComponentRef<typeof View>>(null);
   const awayStyle = useJarAwayStyle(cell.key);
   const level = useSharedValue(fill > 0 ? cell.from : cell.level);
+  const screenActive = useScreenActive();
   const glow = useSharedValue(0);
   useEffect(() => {
     if (fill === 0) {
@@ -218,7 +221,10 @@ function JarCell({
     );
   }, [fill, cell.level, cell.from, order, level]);
   useEffect(() => {
-    if (cell.chip === null) return;
+    if (cell.chip === null || !screenActive) {
+      cancelAnimation(glow);
+      return;
+    }
     glow.value = withRepeat(
       withSequence(
         withTiming(1, { duration: GLOW_MS, easing: Easing.inOut(Easing.ease) }),
@@ -229,7 +235,8 @@ function JarCell({
       undefined,
       reduceMotion,
     );
-  }, [cell.chip, glow]);
+    return () => cancelAnimation(glow);
+  }, [cell.chip, glow, screenActive, reduceMotion]);
   const glowStyle = useAnimatedStyle(() => ({ opacity: glow.value }));
   const bodyTop = Math.round(6 * (JAR_H / 66));
   return (

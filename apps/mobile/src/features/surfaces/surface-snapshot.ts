@@ -266,7 +266,7 @@ export function surfaceSnapshot(input: SnapshotInput): SurfaceSnapshot {
       streakLine1: t('widgets.streak.line1').toLocaleUpperCase(localeOf(language)),
       streakLine2: t('widgets.streak.line2').toLocaleUpperCase(localeOf(language)),
       stamp: t('widgets.stamp').toLocaleUpperCase(localeOf(language)),
-      brand: '6pm',
+      brand: 'SpendMate',
       hidden: HIDDEN,
       scan: scan.label,
       'glyph.scan': scan.glyph,

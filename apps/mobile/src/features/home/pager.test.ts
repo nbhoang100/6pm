@@ -46,3 +46,27 @@ describe('followFinger', () => {
     expect(followFinger(2.5, 0, 2, W)).toBeCloseTo(2 - past, 6);
   });
 });
+
+
+describe('four-tab home pager', () => {
+  it('swipes from Diary to Settings', () => {
+    expect(at(2.6, 0, 2, 0, 3)).toBe(3);
+    expect(at(2.2, -900, 2, 0, 3)).toBe(3);
+  });
+
+  it('swipes from Settings back to Diary', () => {
+    expect(at(2.4, 0, 3, 0, 3)).toBe(2);
+  });
+
+  it('never moves past Settings', () => {
+    expect(at(3.4, -5000, 3, 0, 3)).toBe(3);
+  });
+
+  it('respects lazy mounting of Settings', () => {
+    expect(at(2.6, -900, 2, 0, 2)).toBe(2);
+  });
+
+  it('follows the finger between Diary and Settings', () => {
+    expect(followFinger(2.5, 0, 3, W)).toBe(2.5);
+  });
+});

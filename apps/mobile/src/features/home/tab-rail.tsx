@@ -84,7 +84,7 @@ export const TabRail = memo(function TabRail({
       />
       {HOME_TABS.map((tab) => {
         const on = tab === active;
-        const label = t(TAB_META[tab].label);
+        const label = tab === 'plan' ? t('tabs.report') : t(TAB_META[tab].label);
         return (
           <Pressable
             key={tab}
@@ -107,7 +107,7 @@ export const TabRail = memo(function TabRail({
               weight={on ? 500 : 400}
               color={palette.ink}
             />
-            <Text numberOfLines={1} style={{ ...body(9.5, 650), color: palette.ink }}>
+            <Text numberOfLines={1} adjustsFontSizeToFit style={{ ...body(9.5, 650), color: palette.ink }}>
               {label}
             </Text>
           </Pressable>

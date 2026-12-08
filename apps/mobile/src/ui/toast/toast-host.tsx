@@ -26,7 +26,13 @@ import { body } from '../type/fonts';
 
 /** The resting Dynamic Island the toast grows out of, and the toast it becomes (design points). */
 const ISLAND = { top: 11, width: 126, height: 37, radius: 24 };
-const TOAST = { inset: 14, height: 80, radius: 40 };
+const TOAST = {
+  inset: 14,
+  padding: 16,
+  gap: 12,
+  contentHeight: 48,
+  radius: 40,
+};
 /** Phones with a Dynamic Island have a top safe area of at least this; notched and older ones less. */
 const ISLAND_SAFE_TOP = 59;
 /** Without an island the pill starts this far below the status bar instead. */
@@ -79,7 +85,7 @@ function Island({
   readonly onDismiss: () => void;
 }) {
   const { serious } = useTheme();
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const open = useSharedValue(0);
   // The last line stays drawn while the island shrinks back, then the pill is removed.
@@ -99,13 +105,22 @@ function Island({
   }, [open, text]);
 
   const top = islandTop(insets.top);
-  const full = width - TOAST.inset * 2;
+  const hasIsland = insets.top >= ISLAND_SAFE_TOP;
+  const full = Math.min(460, width - TOAST.inset * 2);
+  const cameraSpace = hasIsland ? ISLAND.height + 4 : 0;
+  const companionSize = full < 340 ? 38 : 44;
+  const contentHeight = Math.max(
+    TOAST.contentHeight,
+    Math.ceil(39 * Math.max(1, fontScale)) + 8,
+  );
+  const toastHeight = cameraSpace + contentHeight + 20;
+  const toastRadius = Math.min(TOAST.radius, toastHeight / 2);
   const pill = useAnimatedStyle(() => {
     const t = open.get();
     return {
       width: ISLAND.width + (full - ISLAND.width) * t,
-      height: ISLAND.height + (TOAST.height - ISLAND.height) * t,
-      borderRadius: ISLAND.radius + (TOAST.radius - ISLAND.radius) * t,
+      height: ISLAND.height + (toastHeight - ISLAND.height) * t,
+      borderRadius: ISLAND.radius + (toastRadius - ISLAND.radius) * t,
     };
   });
   // The shadow lives on its own view and only fades: it should not ring the hardware island at rest.
@@ -139,29 +154,42 @@ function Island({
                 exiting={lineOut}
                 style={{
                   width: full,
-                  height: TOAST.height,
+                  height: toastHeight,
                   flexDirection: 'row',
-                  alignItems: 'flex-end',
-                  gap: 12,
-                  paddingLeft: 14,
-                  paddingRight: 22,
-                  paddingBottom: 6,
+                  alignItems: 'center',
+                  gap: TOAST.gap,
+                  paddingHorizontal: TOAST.padding,
+                  paddingTop: cameraSpace + 10,
+                  paddingBottom: 10,
                 }}
               >
                 {/* Serious mode removes the companion; its words stay. */}
-                {!serious ? <Companion size={48} mood="happy" /> : null}
-                {/* Below the camera cutout, which would cover a line drawn through the middle. */}
+                {!serious ? (
+                  <View style={{
+                    width: companionSize,
+                    height: companionSize,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}>
+                    <Companion size={companionSize} mood="happy" />
+                  </View>
+                ) : null}
+                {/* Both the companion and text share the same content center. */}
                 <View
                   style={{
                     flex: 1,
-                    alignSelf: 'stretch',
+                    minWidth: 0,
                     justifyContent: 'center',
-                    paddingTop: ISLAND.height - 6,
                   }}
                 >
                   <Text
                     numberOfLines={2}
-                    style={{ ...body(15, 550, -0.01), lineHeight: 19.5, color: '#fff' }}
+                    style={{
+                      ...body(15, 550, -0.01),
+                      lineHeight: 19.5,
+                      color: '#fff',
+                      textAlign: serious ? 'center' : 'left',
+                    }}
                   >
                     {shown}
                   </Text>

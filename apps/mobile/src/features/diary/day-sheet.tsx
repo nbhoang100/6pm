@@ -1,6 +1,9 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import {
+  FlatList, Pressable, ScrollView, Text, View,
+  useWindowDimensions,
+} from 'react-native';
 import Animated, {
   FadeIn,
   FadeOut,
@@ -14,7 +17,8 @@ import type { LocalDate } from '@6pm/domain';
 
 import { notDailyOf, readDayRecords, useStoreQuery } from '../../data/diary-queries';
 import { SpendThumbnail } from '../../ui/spend-thumbnail';
-import { CategoryTile } from '../../ui/category-tile';
+import { photoUri } from '../../data/device-photo-files';
+import { PhotoViewer, type PrintFrame } from '../details/photo-viewer';
 import { useMoneyActions, useMoneySelector } from '../../data/money-provider';
 import type { MoneySnapshot, MoneyStore } from '../../data/money-store';
 import { useI18n } from '../../i18n/i18n';
@@ -54,6 +58,12 @@ export function DaySheet({ day }: { readonly day: LocalDate }) {
   const { palette } = useTheme();
   const { t, language } = useI18n();
   const [grid, setGrid] = useState(true);
+  const screen = useWindowDimensions();
+  const [viewing, setViewing] = useState<{
+    index: number;
+    from: PrintFrame;
+  } | null>(null);
+  const tile = Math.max(1, Math.floor((screen.width - 48) / 3));
   const today = useMoneySelector(snap => snap.today);
   const money = useMoneyFormat();
   const dates = useDiaryDates();
@@ -82,6 +92,16 @@ export function DaySheet({ day }: { readonly day: LocalDate }) {
     .filter(row => row.direction !== 'in')
     .reduce((sum, row) => sum + row.amount, 0) ?? 0;
 
+  const photos = (views?.rows ?? []).flatMap(row =>
+    (data?.photosBySpend.get(row.id) ?? []).map(name => ({
+      name,
+      row,
+      key: `${row.id}:${name}`,
+    })),
+  );
+
+  const selected = viewing ? photos[viewing.index] : undefined;
+
   const add = () => router.push({
     pathname: '/quick-add',
     params: { day, face: 'out' },
@@ -100,6 +120,55 @@ export function DaySheet({ day }: { readonly day: LocalDate }) {
     });
   };
   const confirm = (id: string) => void run(() => actions.setStatus(id, 'kept'));
+
+  const header = (
+          <View style={{ alignItems: 'center', gap: 8, paddingVertical: 12 }}>
+            <Text style={{ ...body(14), color: palette.inkSoft }}>
+              {language === 'vi' ? 'Tổng chi trong ngày' : 'Daily expenses'}
+            </Text>
+            <Text style={{
+              ...body(34, 700),
+              ...tabular,
+              color: palette.dark ? '#ff8585' : '#d74747',
+            }}>
+              {money.full(totalSpent)}
+            </Text>
+
+            <View style={{
+              flexDirection: 'row',
+              backgroundColor: palette.chipBg,
+              borderRadius: 14,
+              padding: 4,
+              gap: 4,
+            }}>
+              {[true, false].map(value => (
+                <Pressable
+                  key={String(value)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: grid === value }}
+                  onPress={() => setGrid(value)}
+                  style={{
+                    paddingVertical: 9,
+                    paddingHorizontal: 18,
+                    borderRadius: 11,
+                    backgroundColor: grid === value
+                      ? palette.btnBg
+                      : 'transparent',
+                  }}
+                >
+                  <Text style={{
+                    ...body(14, 600),
+                    color: grid === value ? palette.btnFg : palette.ink,
+                  }}>
+                    {value
+                      ? (language === 'vi' ? '▦  Lưới ảnh' : '▦  Grid')
+                      : (language === 'vi' ? '☰  Danh sách' : '☰  List')}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+  );
 
   return (
     <View style={{
@@ -149,6 +218,100 @@ export function DaySheet({ day }: { readonly day: LocalDate }) {
         <View style={{ width: 44 }} />
       </View>
 
+      {grid ? (
+        <FlatList
+          key="day-photos"
+          style={{ flex: 1 }}
+          data={photos}
+          numColumns={3}
+          keyExtractor={item => item.key}
+          initialNumToRender={9}
+          maxToRenderPerBatch={9}
+          windowSize={5}
+          showsVerticalScrollIndicator={false}
+          contentInsetAdjustmentBehavior="never"
+          contentContainerStyle={{
+            paddingHorizontal: 16,
+            paddingTop: 8,
+            paddingBottom: safe.bottom + 110,
+          }}
+          columnWrapperStyle={{ gap: 8, marginBottom: 8 }}
+          ListHeaderComponent={records && views && data ? header : undefined}
+          ListEmptyComponent={data ? (
+            <View style={{
+              paddingVertical: 42,
+              alignItems: 'center',
+              gap: 12,
+            }}>
+              <Symbol name="photo_library" size={36} color={palette.inkSoft} />
+              <Text style={{ ...body(15), color: palette.inkSoft }}>
+                {t('photo.empty')}
+              </Text>
+            </View>
+          ) : undefined}
+          renderItem={({ item, index }) => (
+            <Pressable
+              accessibilityRole="imagebutton"
+              accessibilityLabel={`${t('photo.open')}: ${item.row.name}`}
+              onPress={() => setViewing({
+                index,
+                from: {
+                  x: (screen.width - tile) / 2,
+                  y: (screen.height - tile) / 2,
+                  width: tile,
+                  height: tile,
+                  rotate: 0,
+                },
+              })}
+              style={{
+                width: tile,
+                height: tile,
+                borderRadius: 15,
+                overflow: 'hidden',
+                backgroundColor: palette.cell,
+              }}
+            >
+              <View style={{
+                position: 'absolute',
+                inset: 0,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}>
+                <Symbol name="photo_library" size={28} color={palette.inkSoft} />
+              </View>
+              <SpendThumbnail
+                name={item.name}
+                pixels={256}
+                thumbnailOnly
+                resizeMode="cover"
+                style={{ width: tile, height: tile }}
+              />
+              <View style={{
+                position: 'absolute',
+                bottom: 0,
+                left: 0,
+                right: 0,
+                padding: 7,
+                backgroundColor: 'rgba(0,0,0,.65)',
+              }}>
+                <Text numberOfLines={1} style={{
+                  ...body(11, 600),
+                  color: '#fff',
+                }}>
+                  {item.row.name}
+                </Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit style={{
+                  ...body(14, 700),
+                  ...tabular,
+                  color: '#fff',
+                }}>
+                  {item.row.amount}
+                </Text>
+              </View>
+            </Pressable>
+          )}
+        />
+      ) : (
       <ScrollView
         style={{ flex: 1 }}
         contentInsetAdjustmentBehavior="never"
@@ -163,163 +326,9 @@ export function DaySheet({ day }: { readonly day: LocalDate }) {
       {records && views && data ? (
         // Rows fade in only when they come later, never as the sheet opens.
         <LayoutAnimationConfig skipEntering>
-          <View style={{ alignItems: 'center', gap: 8, paddingVertical: 12 }}>
-            <Text style={{ ...body(14), color: palette.inkSoft }}>
-              {language === 'vi' ? 'Tổng chi trong ngày' : 'Daily expenses'}
-            </Text>
-            <Text style={{
-              ...body(34, 700),
-              ...tabular,
-              color: palette.dark ? '#ff8585' : '#d74747',
-            }}>
-              {money.full(totalSpent)}
-            </Text>
+          {header}
 
-            <View style={{
-              flexDirection: 'row',
-              backgroundColor: palette.chipBg,
-              borderRadius: 14,
-              padding: 4,
-              gap: 4,
-            }}>
-              {[true, false].map(value => (
-                <Pressable
-                  key={String(value)}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: grid === value }}
-                  onPress={() => setGrid(value)}
-                  style={{
-                    paddingVertical: 9,
-                    paddingHorizontal: 18,
-                    borderRadius: 11,
-                    backgroundColor: grid === value
-                      ? palette.btnBg
-                      : 'transparent',
-                  }}
-                >
-                  <Text style={{
-                    ...body(14, 600),
-                    color: grid === value ? palette.btnFg : palette.ink,
-                  }}>
-                    {value
-                      ? (language === 'vi' ? '▦  Lưới ảnh' : '▦  Grid')
-                      : (language === 'vi' ? '☰  Danh sách' : '☰  List')}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-          </View>
 
-          {grid ? (
-            <View style={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              gap: '2%',
-            }}>
-              {views.rows.map(row => {
-                const spend = records.records.find(item => item.id === row.id);
-                const category = categories.find(item => item.id === spend?.categoryId);
-                return (
-                  <Pressable
-                    key={row.id}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${row.name}, ${row.amount}`}
-                    onPress={() => open(row.id)}
-                    style={{
-                      width: '32%',
-                      aspectRatio: 1,
-                      borderRadius: 15,
-                      overflow: 'hidden',
-                      backgroundColor: palette.cell,
-                      opacity: row.skipped ? 0.5 : 1,
-                    }}
-                  >
-                    {row.photo ? (
-                      <SpendThumbnail
-                        name={row.photo}
-                        pixels={512}
-                        resizeMode="cover"
-                        style={{
-                          position: 'absolute',
-                          width: '100%',
-                          height: '100%',
-                        }}
-                      />
-                    ) : (
-                      <View style={{
-                        flex: 1,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}>
-                        <CategoryTile
-                          icon={row.icon}
-                          hue={row.hue}
-                          size={44}
-                          radius={14}
-                          glyph={24}
-                        />
-                      </View>
-                    )}
-
-                    <View style={{
-                      position: 'absolute',
-                      top: 6,
-                      left: 6,
-                      right: 6,
-                      alignItems: 'flex-start',
-                    }}>
-                      <Text numberOfLines={1} style={{
-                        ...body(10, 650),
-                        color: row.photo ? '#fff' : palette.ink,
-                        backgroundColor: row.photo
-                          ? 'rgba(0,0,0,.65)'
-                          : palette.chipBg,
-                        paddingHorizontal: 6,
-                        paddingVertical: 4,
-                        borderRadius: 7,
-                        maxWidth: '100%',
-                      }}>
-                        {category?.name ?? row.name}
-                      </Text>
-                    </View>
-
-                    <View style={{
-                      position: 'absolute',
-                      bottom: 0,
-                      left: 0,
-                      right: 0,
-                      padding: 7,
-                      backgroundColor: row.photo
-                        ? 'rgba(0,0,0,.65)'
-                        : palette.chipBg,
-                    }}>
-                      <Text
-                        numberOfLines={1}
-                        adjustsFontSizeToFit
-                        style={{
-                          ...body(14, 700),
-                          ...tabular,
-                          textAlign: 'center',
-                          color: row.photo ? '#fff' : palette.ink,
-                        }}
-                      >
-                        {row.amount}
-                      </Text>
-                      {row.tag ? (
-                        <Text numberOfLines={1} style={{
-                          fontSize: 9,
-                          textAlign: 'center',
-                          color: row.photo ? '#fff' : palette.inkSoft,
-                        }}>
-                          {row.tag}
-                        </Text>
-                      ) : null}
-                    </View>
-                  </Pressable>
-                );
-              })}
-            </View>
-          ) : null}
 
           <Animated.View
             layout={cardLayout}
@@ -411,6 +420,28 @@ export function DaySheet({ day }: { readonly day: LocalDate }) {
         </LayoutAnimationConfig>
       ) : null}
       </ScrollView>
+      )}
+
+      {viewing && selected ? (
+        <PhotoViewer
+          uri={photoUri(selected.name)}
+          from={viewing.from}
+          title={`${selected.row.name} · ${selected.row.amount}`}
+          subtitle={dates.stamp(day)}
+          replaceActions={[]}
+          onReplace={() => undefined}
+          onRemove={() => undefined}
+          onClosed={() => setViewing(null)}
+          gallery={{
+            index: viewing.index,
+            count: photos.length,
+            onMove: offset => setViewing(current => current ? {
+              ...current,
+              index: Math.max(0, Math.min(photos.length - 1, current.index + offset)),
+            } : null),
+          }}
+        />
+      ) : null}
 
       {day && day <= today ? (
         <PressScale

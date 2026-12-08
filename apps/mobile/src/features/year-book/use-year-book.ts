@@ -21,7 +21,7 @@ import { displayStack, fontFaces } from './year-book-fonts';
 import { PAGE, yearBookHtml } from './year-book-html';
 
 const NO_MARGINS = { top: 0, right: 0, bottom: 0, left: 0 };
-const BOOK_FILE = /^6pm-year-book-\d{4}\.pdf$/;
+const BOOK_FILE = /^(?:SpendMate|6pm)-year-book-\d{4}\.pdf$/;
 
 function sweepBooks() {
   try {
@@ -69,7 +69,7 @@ export function useYearBook() {
       setBinding(year);
       // A book an interrupted share left behind is swept first, so the cache never keeps old years.
       sweepBooks();
-      const named = new File(Paths.cache, `6pm-year-book-${year}.pdf`);
+      const named = new File(Paths.cache, `SpendMate-year-book-${year}.pdf`);
       let printed: File | null = null;
       try {
         const payday = snap.plan?.payday ?? { kind: 'lastDay' as const };

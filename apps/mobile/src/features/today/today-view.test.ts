@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals';
 import { describe, expect, it } from '@jest/globals';
 
 import {
@@ -240,3 +241,13 @@ describe('a pay or a landing on its row', () => {
     expect(row?.meta).toBe('05:00 · Money in · manual');
   });
 });
+
+
+// Keep native Sentry timers out of pure data tests.
+jest.mock('@sentry/react-native', () => ({
+  captureException: jest.fn(),
+  captureMessage: jest.fn(),
+  addBreadcrumb: jest.fn(),
+  setTag: jest.fn(),
+  setContext: jest.fn(),
+}));

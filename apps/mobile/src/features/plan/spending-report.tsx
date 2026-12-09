@@ -106,6 +106,8 @@ export function SpendingReport({
     expense: oldExpense,
   } = reportTotals(data?.before ?? []);
 
+  const volume = Math.max(income, expense);
+
   const change = (amount: number, before: number) => {
     if (before <= 0) return t('report.noPrevious');
     const percent = Math.round((amount - before) / before * 100);
@@ -212,7 +214,7 @@ export function SpendingReport({
           [t('report.income'), income, GREEN, oldIncome],
           [t('report.expense'), expense, RED, oldExpense],
         ].map(([label, amount, color, before]) => (
-          <View key={String(label)} style={{ ...card, flex: 1, gap: 8 }}>
+          <View key={String(label)} style={{ ...card, flex: 1, gap: 8, backgroundColor: color === GREEN ? '#E8F7ED' : '#FDECEC' }}>
             <Text style={{ color: palette.inkSoft }}>{label}</Text>
             <Text numberOfLines={1} adjustsFontSizeToFit
               style={{ color: String(color), ...body(23, 700) }}>
@@ -238,6 +240,28 @@ export function SpendingReport({
         </Text>
 
       </View>
+
+      {data && volume > 0 ? (
+        <View style={{ ...card, gap: 12 }}>
+          <Text style={{ color: palette.ink, ...body(19, 700) }}>
+            {language === 'vi' ? 'So sánh thu chi' : 'Income and expenses'}
+          </Text>
+          <View style={{ flexDirection: 'row', gap: 12 }}>
+            {[
+              { label: t('report.income'), value: income, color: '#8AD6A3' },
+              { label: t('report.expense'), value: expense, color: '#F3A6A6' },
+            ].map(({ label, value, color }) => (
+              <View key={label} style={{ flex: 1, alignItems: 'center', gap: 6 }}
+                accessible accessibilityLabel={`${label}: ${money.full(value)}`}>
+                <View style={{ height: 92, width: '75%', justifyContent: 'flex-end' }}>
+                  <View style={{ height: 92 * value / volume, borderRadius: 6, backgroundColor: color }} />
+                </View>
+                <Text style={{ color: palette.inkSoft, ...body(13, 600) }}>{label}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
+      ) : null}
 
       <View style={{ ...card, gap: 16 }}>
         <Text style={{ color: palette.ink, ...body(19, 700) }}>

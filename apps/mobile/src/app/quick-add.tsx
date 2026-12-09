@@ -1,4 +1,3 @@
-import { showSavedActivity } from '../features/surfaces/show-saved-activity';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
@@ -16,7 +15,6 @@ import {
 } from '@6pm/domain';
 
 import { useMoney, useMoneyActions, useMoneyStore } from '../data/money-provider';
-import { useCompanionToast } from '../features/companion/use-companion-toast';
 import { useRunAction } from '../features/companion/use-run-action';
 import { jarChoiceOf } from '../features/close/jar-choice-of';
 import { WhenPicker } from '../features/details/when-picker';
@@ -45,6 +43,7 @@ import { ChoiceMenu } from '../ui/primitives/choice-menu';
 import { useTravel } from '../features/travel/travel-provider';
 import { initialKeypad, useTravelEntry } from '../features/travel/use-travel-entry';
 import { useI18n } from '../i18n/i18n';
+import { useToast } from '../ui/toast/toast-host';
 import { useMoneyFormat } from '../money/use-money-format';
 import { CategoryTile } from '../ui/category-tile';
 import { haptics } from '../ui/haptics';
@@ -66,12 +65,17 @@ const HEADER_TEXT_MOST = 1.6;
 export default function QuickAdd() {
   const { palette } = useTheme();
   const { t, language } = useI18n();
+  const toast = useToast();
+  const showSaved = () => toast(
+    language === 'vi' ? 'Đã lưu giao dịch' : 'Transaction saved',
+    undefined,
+    'success',
+  );
   const { now, hour } = useClock();
   const snap = useMoney();
   const actions = useMoneyActions();
   const store = useMoneyStore();
   const run = useRunAction();
-  const say = useCompanionToast();
   const router = useRouter();
   const edge = useEdgeSheet();
   const params = useLocalSearchParams<{
@@ -263,8 +267,7 @@ export default function QuickAdd() {
     // No photo goes with money in: one clipped on the other face is let go.
     waitingPhoto.drop();
     haptics.success();
-    void showSavedActivity(language);
-    say('capture');
+    showSaved();
     edge.dismiss();
   };
 
@@ -278,12 +281,11 @@ export default function QuickAdd() {
 
     setRetryPhotos(false);
     haptics.success();
-    void showSavedActivity(language);
+    showSaved();
     if (splitting) {
       router.replace({ pathname: '/split', params: { spend: id } });
       return;
     }
-    say('capture');
     edge.dismiss();
   };
 

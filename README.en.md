@@ -40,6 +40,14 @@ SpendMate is a customized personal finance companion for iPhone, based on the op
 - In-app version checking.
 - Eleven visual themes and ten languages.
 
+## Version 5.0.1
+
+- Select a day on the Today calendar to view its totals. Tap the selected day again to open the transaction from its photo.
+- Use **With photos** in the diary to find transactions with attachments.
+- Compare income and expenses by week, month or year in Reports.
+
+See the [release notes](release-notes.md) for the full update.
+
 ## Version 3.0.0
 
 Redesigned screens, batched calendar queries, cached image thumbnails, reduced off-screen animation work and improved navigation.

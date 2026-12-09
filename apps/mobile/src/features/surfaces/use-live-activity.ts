@@ -53,7 +53,7 @@ export function useLiveActivity(look: WidgetLook, format: MoneyFormat) {
           const now = inputs.current;
           const running = await native.listActivities();
           for (const activity of running) {
-            if (activity.kind === 'close') {
+            if (activity.kind === 'close' || activity.kind === 'saved') {
               await native.endActivity(activity.id, null);
             }
           }

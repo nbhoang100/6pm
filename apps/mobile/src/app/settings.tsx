@@ -28,7 +28,7 @@ import { haptics } from '../ui/haptics';
 import { PressScale } from '../ui/primitives/press-scale';
 import { useToast } from '../ui/toast/toast-host';
 import { useTheme } from '../ui/theme/theme';
-import { body, display } from '../ui/type/fonts';
+import { body } from '../ui/type/fonts';
 
 const DELETE_RED = oklchSrgbHex(0.66, 0.19, 25);
 /** How long "Tap again to delete everything" stays armed. */
@@ -157,6 +157,13 @@ export function SettingsContent({
       >
 
 
+      <View style={{ backgroundColor: '#FFFFFF', borderRadius: 16, padding: 16, gap: 4 }}>
+        <Text style={{ ...body(20, 700), color: '#171717' }}>SpendMate</Text>
+        <Text style={{ ...body(14), color: '#636366' }}>
+          {t('settings.version', { version: installedVersion() })}
+        </Text>
+      </View>
+
       <SettingsSection title={t('settings.group.money')}>
         <SettingRow
           first
@@ -274,14 +281,6 @@ export function SettingsContent({
         </PressScale>
       </View>
 
-      <View style={{ alignItems: 'center', gap: 4, paddingTop: 4, paddingHorizontal: 20 }}>
-        <Text style={{ ...display(18, 500), color: palette.ink }}>SpendMate</Text>
-        <Text style={{ ...body(13), color: palette.inkSoft }}>
-          {t('settings.version', {
-            version: installedVersion(),
-          })}
-        </Text>
-      </View>
     </Animated.ScrollView>
     </View>
   );

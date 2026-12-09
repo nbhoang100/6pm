@@ -5,28 +5,6 @@ import WidgetKit
 
 /// The content states the app writes (`features/surfaces/activity-state.ts`), already worded. The
 /// later fields are optional: an activity started by an older app still decodes.
-struct SavedTransactionState: Decodable {
-  let title: String
-}
-
-struct SavedTransactionBanner: View {
-  let state: SavedTransactionState
-
-  var body: some View {
-    HStack(spacing: 10) {
-      Image(systemName: "checkmark.circle.fill")
-        .font(.system(size: 24))
-        .foregroundStyle(Color.green)
-      Text(state.title)
-        .font(.system(size: 15, weight: .semibold))
-        .foregroundStyle(Color.white)
-        .lineLimit(2)
-      Spacer(minLength: 0)
-    }
-    .padding(14)
-  }
-}
-
 struct PendingPayState: Decodable {
   struct Parts: Decodable {
     let prefix: String
@@ -78,8 +56,7 @@ extension SurfaceAttributes.ContentState {
 /// The look's display face, as the widgets last wrote it.
 var activityDisplayFont: String? { SurfaceSnapshot.load()?.strings["font.display"] }
 
-/// The one Live Activity type: a waiting QR payment (`pendingPay`), a trip (`travel`) or the
-/// close at six (`close`).
+/// Live Activities for waiting QR payments and travel.
 struct SurfaceActivityWidget: Widget {
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: SurfaceAttributes.self) { context in
@@ -91,23 +68,16 @@ struct SurfaceActivityWidget: Widget {
       let state = context.state
       let pay = attributes.kind == "pendingPay" ? state.decoded(PendingPayState.self) : nil
       let trip = attributes.kind == "travel" ? state.decoded(TravelState.self) : nil
-      let saved = attributes.kind == "saved"
-        ? state.decoded(SavedTransactionState.self) : nil
       return DynamicIsland {
         DynamicIslandExpandedRegion(.bottom) {
-          if let saved {
-            SavedTransactionBanner(state: saved)
-          } else if let pay {
+          if let pay {
             PendingPayExpanded(state: pay)
           } else if let trip {
             TravelExpanded(state: trip)
           }
         }
       } compactLeading: {
-        if saved != nil {
-          Image(systemName: "checkmark.circle.fill")
-            .foregroundStyle(Color.green)
-        } else if pay != nil {
+        if pay != nil {
           Image(systemName: "creditcard")
             .foregroundStyle(Color.white)
         } else if let trip {
@@ -115,12 +85,7 @@ struct SurfaceActivityWidget: Widget {
             .foregroundStyle(Color(css: trip.accent))
         }
       } compactTrailing: {
-        if let saved {
-          Text(saved.title)
-            .font(.system(size: 11, weight: .semibold))
-            .foregroundStyle(Color.white)
-            .lineLimit(1)
-        } else if let pay {
+        if let pay {
           Text(pay.short)
             .font(SurfaceFont.body(size: 14, weight: 650))
             .foregroundStyle(Color(css: pay.accent))
@@ -130,10 +95,7 @@ struct SurfaceActivityWidget: Widget {
             .foregroundStyle(Color(css: trip.accent))
         }
       } minimal: {
-        if saved != nil {
-          Image(systemName: "checkmark.circle.fill")
-            .foregroundStyle(Color.green)
-        } else if let pay {
+        if let pay {
           Text(pay.short)
             .font(.system(size: 12, weight: .semibold))
             .foregroundStyle(Color(css: pay.accent))
@@ -174,9 +136,6 @@ struct LockBanner: View {
         TravelLock(state: trip)
           .padding(EdgeInsets(top: 14, leading: 16, bottom: 16, trailing: 16))
           .widgetURL(appLink(trip.path))
-      } else if attributes.kind == "saved",
-        let saved = state.decoded(SavedTransactionState.self) {
-        SavedTransactionBanner(state: saved)
       }
     }
     .foregroundStyle(ThemeTokens.Activity.ink)

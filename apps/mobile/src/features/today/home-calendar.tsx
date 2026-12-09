@@ -1,7 +1,8 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Image, Pressable, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { readSpendsBetween, useStoreQuery } from '../../data/diary-queries';
+import { photoUri } from '../../data/device-photo-files';
 import { useMoney } from '../../data/money-provider';
 import { useI18n } from '../../i18n/i18n';
 import { useScreenActive } from '../../ui/sky/screen-activity';
@@ -14,6 +15,9 @@ const OUT = '#DC2626';
 const INK = '#171717';
 const MUTED = '#8E8E93';
 const CELL = '#F5F5F7';
+const BLUE = '#007AFF';
+const IN_BG = '#E8F7ED';
+const OUT_BG = '#FDECEC';
 
 function dateOf(day: string) {
   return new Date(day + 'T12:00:00');
@@ -62,6 +66,13 @@ export function HomeCalendar(_: {
     async (store: Parameters<typeof readSpendsBetween>[0]) => ({
       rangeKey,
       spends: await readSpendsBetween(store, from, to),
+      photos: await store.db.getAllAsync<{ spend_id: string; name: string }>(
+        `SELECT p.spend_id, p.name FROM spend_photos p
+         JOIN spends s ON s.id = p.spend_id
+         WHERE s.day BETWEEN ? AND ? AND s.status = 'kept'
+         ORDER BY p.sort, p.name`,
+        [from, to],
+      ),
     }),
     [from, to, rangeKey],
   );
@@ -71,16 +82,33 @@ export function HomeCalendar(_: {
     ? result.spends : EMPTY;
 
   const totals = useMemo(() => {
-    const map = new Map<string, { income: number; expense: number }>();
+    const photosBySpend = new Map<string, string[]>();
+    for (const photo of result?.rangeKey === rangeKey ? result.photos : []) {
+      const names = photosBySpend.get(photo.spend_id) ?? [];
+      names.push(photo.name);
+      photosBySpend.set(photo.spend_id, names);
+    }
+    const map = new Map<string, {
+      income: number;
+      expense: number;
+      photo?: { name: string; spendId: string };
+      photoCount: number;
+    }>();
     for (const spend of spends) {
       if (spend.status !== 'kept') continue;
-      const row = map.get(spend.day) ?? { income: 0, expense: 0 };
+      const row = map.get(spend.day) ?? { income: 0, expense: 0, photoCount: 0 };
+      const names = photosBySpend.get(spend.id) ?? [];
+      const name = spend.photo || names[0];
+      if (name) {
+        row.photo = { name, spendId: spend.id };
+        row.photoCount += new Set([name, ...names]).size;
+      }
       if (spend.direction === 'in') row.income += Math.abs(spend.amount);
       else row.expense += Math.abs(spend.amount);
       map.set(spend.day, row);
     }
     return map;
-  }, [spends]);
+  }, [rangeKey, result, spends]);
 
   const selectedTotals = totals.get(selected) ?? {
     income: 0, expense: 0,
@@ -143,18 +171,18 @@ export function HomeCalendar(_: {
           <View key={item.label} style={{
             flex: 1,
             minWidth: 0,
-            borderRadius: 18,
-            backgroundColor: CELL,
-            padding: 13,
-            gap: 8,
+            borderRadius: 12,
+            backgroundColor: item.color === IN ? IN_BG : OUT_BG,
+            padding: 10,
+            gap: 5,
           }}>
             <Text style={{
               color: item.color, fontSize: 13, fontWeight: '600',
             }}>{item.arrow}  {item.label}</Text>
             <Text numberOfLines={1} adjustsFontSizeToFit style={{
-              color: INK, fontSize: 25, fontWeight: '700',
+              color: INK, fontSize: 20, fontWeight: '700',
               fontVariant: ['tabular-nums'],
-            }}>{money.short(item.amount)}</Text>
+            }}>{money.full(item.amount)}</Text>
           </View>
         ))}
       </View>
@@ -212,7 +240,9 @@ export function HomeCalendar(_: {
                 const inMonth = date.getMonth() === anchor.getMonth();
                 const chosen = day === selected;
                 const total = totals.get(day);
-                const fg = chosen ? '#FFFFFF' : INK;
+                const photo = total?.photo;
+                const photoCount = total?.photoCount ?? 0;
+                const fg = photo ? '#FFFFFF' : chosen ? BLUE : INK;
 
                 return (
                   <Pressable
@@ -220,18 +250,41 @@ export function HomeCalendar(_: {
                     disabled={!inMonth}
                     accessibilityRole="button"
                     accessibilityState={{ selected: chosen }}
-                    accessibilityLabel={day}
-                    onPress={() => setPicked(day)}
+                    accessibilityLabel={photo
+                      ? `${day}, ${photoCount} ${vi ? 'ảnh' : 'photos'}`
+                      : day}
+                    onPress={() => {
+                      if (chosen && photo) {
+                        router.push({ pathname: '/spend/[id]', params: { id: photo.spendId } });
+                      } else {
+                        setPicked(day);
+                      }
+                    }}
                     style={{
                       flex: 1, minWidth: 0,
-                      borderRadius: 11,
+                      borderRadius: 8,
                       alignItems: 'center',
                       justifyContent: 'center',
-                      backgroundColor: chosen ? INK : '#FFFFFF',
+                      backgroundColor: CELL,
+                      overflow: 'hidden',
+                      borderWidth: chosen ? 1.5 : 0,
+                      borderColor: BLUE,
                       opacity: inMonth ? 1 : 0,
                       gap: 2,
                     }}
                   >
+                    {photo ? (
+                      <>
+                        <Image
+                          source={{ uri: photoUri(photo.name) }}
+                          resizeMode="cover"
+                          style={{ position: 'absolute', width: '100%', height: '100%' }}
+                        />
+                        <View style={{
+                          position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)',
+                        }} />
+                      </>
+                    ) : null}
                     <Text style={{
                       color: fg,
                       fontSize: 13,
@@ -241,7 +294,7 @@ export function HomeCalendar(_: {
                     {total?.income ? (
                       <Text numberOfLines={1} adjustsFontSizeToFit
                         style={{
-                          color: chosen ? '#FFFFFF' : IN,
+                          color: photo ? '#FFFFFF' : IN,
                           fontSize: 9, fontWeight: '600',
                         }}>+{money.short(total.income)}</Text>
                     ) : null}
@@ -249,16 +302,15 @@ export function HomeCalendar(_: {
                     {total?.expense ? (
                       <Text numberOfLines={1} adjustsFontSizeToFit
                         style={{
-                          color: chosen ? '#FFFFFF' : OUT,
+                          color: photo ? '#FFFFFF' : OUT,
                           fontSize: 9, fontWeight: '600',
                         }}>{money.short(total.expense)}</Text>
                     ) : null}
-
-                    {!total?.income && !total?.expense ? (
+                    {photo && photoCount > 1 ? (
                       <Text style={{
-                        color: chosen ? '#FFFFFF' : '#C7C7CC',
-                        fontSize: 15,
-                      }}>⊕</Text>
+                        position: 'absolute', top: 1, right: 2,
+                        color: '#FFFFFF', fontSize: 8, fontWeight: '700',
+                      }}>+{photoCount - 1}</Text>
                     ) : null}
                   </Pressable>
                 );
@@ -306,7 +358,8 @@ export function HomeCalendar(_: {
             style={({ pressed }) => ({
               flex: 1,
               minHeight: 62,
-              backgroundColor: CELL,
+              backgroundColor: item.face === 'photo'
+                ? INK : item.face === 'in' ? IN_BG : OUT_BG,
               borderRadius: 15,
               alignItems: 'center',
               justifyContent: 'center',
@@ -314,9 +367,9 @@ export function HomeCalendar(_: {
               opacity: pressed ? 0.65 : 1,
             })}
           >
-            <Symbol name={item.icon} size={25} color={item.color} />
+            <Symbol name={item.icon} size={25} color={item.face === 'photo' ? '#FFFFFF' : item.color} />
             <Text style={{
-              color: INK, fontSize: 12, fontWeight: '600',
+              color: item.face === 'photo' ? '#FFFFFF' : INK, fontSize: 12, fontWeight: '600',
             }}>{item.label}</Text>
           </Pressable>
         ))}

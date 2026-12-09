@@ -13,7 +13,7 @@ struct ActivityTiming: Record {
 
 /// Starting, updating and ending the Live Activity. The app decides when; this only does it.
 enum LiveActivities {
-  static let kinds: Set<String> = ["pendingPay", "travel", "saved"]
+  static let kinds: Set<String> = ["pendingPay", "travel"]
 
   static var enabled: Bool { ActivityAuthorizationInfo().areActivitiesEnabled }
 
@@ -57,16 +57,6 @@ enum LiveActivities {
         attributes: attributes, content: content, pushType: nil, style: .standard,
         alertConfiguration: alert, start: startAt
       ).id
-    }
-    if kind == "saved" {
-      guard let activity = try? Activity.request(
-        attributes: attributes, content: content, pushType: nil
-      ) else { return nil }
-      Task {
-        try? await Task.sleep(nanoseconds: 3_000_000_000)
-        await activity.end(nil, dismissalPolicy: .immediate)
-      }
-      return activity.id
     }
     return try? Activity.request(attributes: attributes, content: content, pushType: nil).id
   }

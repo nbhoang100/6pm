@@ -36,9 +36,9 @@ import { SpendRow } from '../today/spend-row';
 import { useSpendLabels } from '../today/use-spend-rows';
 import { toRowViews } from '../today/today-view';
 
-type Filter = 'all' | 'in' | 'out';
+type Filter = 'all' | 'in' | 'out' | 'photo';
 
-const FILTERS = ['all', 'in', 'out'] as const;
+const FILTERS = ['all', 'in', 'out', 'photo'] as const;
 
 const HEADER: HeaderShape = {
   parents: { title: 'block' },
@@ -146,9 +146,9 @@ export function DiaryPage({ scrollRef }: {
   const rows = allRows
     .filter(s =>
       filter === 'all' ||
-      (filter === 'in'
-        ? s.direction === 'in'
-        : s.direction !== 'in'))
+      (filter === 'photo' && Boolean(s.photo)) ||
+      (filter === 'in' && s.direction === 'in') ||
+      (filter === 'out' && s.direction !== 'in'))
     .filter(s => {
       if (!query) return true;
 
@@ -322,7 +322,7 @@ export function DiaryPage({ scrollRef }: {
 
       <View
         onLayout={e => setSegmentWidth(
-          Math.max(0, (e.nativeEvent.layout.width - 8) / 3)
+          Math.max(0, (e.nativeEvent.layout.width - 8) / FILTERS.length)
         )}
         style={{
           flexDirection: 'row',
@@ -357,13 +357,14 @@ export function DiaryPage({ scrollRef }: {
             }}
             style={{
               flex: 1,
-              padding: 11,
+              paddingVertical: 11,
+              paddingHorizontal: 2,
               borderRadius: 14,
               alignItems: 'center',
               backgroundColor: 'transparent',
             }}
           >
-            <Text style={{
+            <Text numberOfLines={1} adjustsFontSizeToFit style={{
               color: filter === item
                 ? palette.btnFg
                 : item === 'in'
@@ -377,6 +378,7 @@ export function DiaryPage({ scrollRef }: {
                 t('diary.list.all'),
                 t('diary.list.income'),
                 t('diary.list.expense'),
+                language === 'vi' ? 'Có ảnh' : 'With photos',
               ][i]}
             </Text>
           </Pressable>

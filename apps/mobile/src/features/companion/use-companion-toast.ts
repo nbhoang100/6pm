@@ -27,7 +27,7 @@ export type CompanionEvent =
   | 'widgets'
   | 'yearBook';
 
-/** Says an event's line in the island, in the chosen persona (plain words in serious mode). */
+/** Shows an event's plain-language message in a toast. */
 export function useCompanionToast() {
   const toast = useToast();
   const { t } = useI18n();

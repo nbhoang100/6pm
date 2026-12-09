@@ -6,7 +6,7 @@ export interface InboxFile {
   readonly json: string;
 }
 
-export type ActivityKind = 'pendingPay' | 'travel' | 'close' | 'saved';
+export type ActivityKind = 'pendingPay' | 'travel';
 
 /** When an activity starts by itself (iOS 26 and later), goes stale, and what it says as it does. */
 export interface ActivityTiming {
@@ -18,7 +18,7 @@ export interface ActivityTiming {
 
 export interface RunningActivity {
   readonly id: string;
-  readonly kind: ActivityKind;
+  readonly kind: ActivityKind | 'close' | 'saved';
   readonly key: string;
   readonly stateJson: string;
 }

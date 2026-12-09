@@ -27,6 +27,14 @@ Personal Finance Companion for iPhone
 
 SpendMate là ứng dụng quản lý tài chính cá nhân dành cho iPhone, được phát triển dựa trên dự án mã nguồn mở 6pm.
 
+## SpendMate 5.0.1
+
+- Chọn một ngày trên lịch Hôm nay để xem tổng thu chi. Chạm lại ô đang chọn có ảnh để mở giao dịch.
+- Dùng bộ lọc **Có ảnh** trong Nhật ký để tìm giao dịch đã đính kèm ảnh.
+- Xem biểu đồ so sánh thu chi theo tuần, tháng hoặc năm trong Báo cáo.
+
+Xem [ghi chú phiên bản](release-notes.md) để biết các thay đổi khác.
+
 ## SpendMate 3.1.0 — Stability & Refinement Update
 
 | Tính năng | Mô tả |

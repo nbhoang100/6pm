@@ -1,7 +1,7 @@
-import { categoryIconResponseSchema, suggestCategoryIcon, type CategoryIcon } from '@6pm/domain';
+import { suggestCategoryIcon, type CategoryIcon } from '@6pm/domain';
 
 import type { ApiClient } from '../api/api-client';
-import { requireServerAi, type AiModeSettings } from '../privacy/ai-mode';
+import type { AiModeSettings } from '../privacy/ai-mode';
 import { ICON_PACKS, isPackLocked } from './icon-packs';
 
 /** How long the typing has to rest before the server is asked. */
@@ -29,22 +29,10 @@ export function mayAutoPick(initial: { readonly name: string; readonly icon: str
  * editor keeps the icon it has (the phone's own word match has already had its say).
  */
 export async function askCategoryIcon(
-  request: ApiClient['request'],
-  settings: AiModeSettings,
-  name: string,
-  icons: readonly string[],
+  _request: ApiClient['request'],
+  _settings: AiModeSettings,
+  _name: string,
+  _icons: readonly string[],
 ): Promise<CategoryIcon | null> {
-  try {
-    requireServerAi(settings, 'category-icon');
-    const answer = await request({
-      method: 'POST',
-      path: '/v1/category-icon',
-      body: { name: name.trim(), icons },
-      schema: categoryIconResponseSchema,
-      timeoutMs: ICON_ASK_TIMEOUT_MS,
-    });
-    return answer.icon !== null && icons.includes(answer.icon) ? answer.icon : null;
-  } catch {
-    return null;
-  }
+  return null;
 }

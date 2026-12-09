@@ -1,20 +1,29 @@
-# SpendMate 3.1.1
+# SpendMate 5.0.0 — Big Update
 
-## Cải tiến hệ thống cập nhật
+## Giao diện
+- Giao diện Clean White.
+- Thanh điều hướng hiệu ứng kính.
+- Màn hình Hôm nay với lịch thu chi.
+- Điều hướng bằng các nút tab.
 
-- Ưu tiên nhận diện phiên bản từ cấu hình ứng dụng.
-- Đồng bộ phiên bản hiển thị trong Cài đặt.
-- Chỉ ghi nhận chu kỳ kiểm tra sau khi kiểm tra thành công.
-- Hiển thị lỗi khi không đọc được phiên bản.
-- Yêu cầu xác thực lại nguồn JSON cập nhật.
-- Mở trang GitHub Releases khi chọn cập nhật.
-- Bổ sung 10 bài kiểm thử hệ thống cập nhật.
+## Quản lý thu chi
+- Đơn giản hóa nhập khoản thu và khoản chi.
+- Báo cáo theo tuần, tháng và năm.
+- Nhật ký giao dịch và bộ lọc thu chi.
+- Sắp xếp lại giao diện Cài đặt.
+
+## Tinh giản
+- Loại bỏ giao diện tùy chỉnh khỏi trải nghiệm chính.
+- Loại bỏ nhập liệu bằng giọng nói.
+- Tinh giản các chức năng AI và bạn đồng hành.
+- Ưu tiên xử lý dữ liệu trên thiết bị.
 
 ## Tương thích
-
 - Giữ nguyên Bundle ID và App Group.
-- Giữ nguyên Widget, App Intents và Shortcuts.
-- Giữ nguyên 11 giao diện và 10 ngôn ngữ.
-- Giữ nguyên các cải tiến của SpendMate 3.1.0.
-- Lỗi ký ExtensionKit qua SideStore chưa được giải quyết.
-- Tiếp tục kiểm chứng trên thiết bị iOS thực tế.
+- Duy trì Widget, Share Extension và App Intents.
+- IPA unsigned dành cho sideload.
+- Cần kiểm chứng khả năng ký và cài đặt qua SideStore.
+
+## Kiểm thử
+- 4.203 bài kiểm thử đã vượt qua trước khi nâng phiên bản.
+- Kiểm thử thiết bị thực tế vẫn cần thực hiện.

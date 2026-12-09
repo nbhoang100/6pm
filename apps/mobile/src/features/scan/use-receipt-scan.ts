@@ -7,8 +7,6 @@ import {
   billScanned,
   billTopicOf,
   parts as dateParts,
-  lookedReceiptCard,
-  receiptReadResponseSchema,
   scannedReceiptCard,
   scannedReceiptItem,
   splitEqually,
@@ -26,17 +24,14 @@ import { usePlanActions } from '../../data/plan-actions';
 import { useI18n } from '../../i18n/i18n';
 import { phoneNumberStyle } from '../../money/device-money';
 import { useHomeCurrency } from '../../money/use-money-format';
-import { apiLanguageOf } from '../api/api-language';
 import { useApi } from '../api/native-api';
 import { createEnrichShared } from '../capture/enrich-shared';
 import { BILL_CARDS } from '../onboarding/bill-deck';
-import { requireServerAi } from '../privacy/ai-mode';
 import { contextStrings, hostOf, surfaceContext } from '../surfaces/surface-context';
 import { useOwedActions } from '../owed/use-owed';
 import { useTravel } from '../travel/travel-provider';
 
 /** The server's closer look gets as long as Share to 6pm gives it. */
-const LOOK_TIMEOUT_MS = 20_000;
 
 const host = hostOf(Constants.expoConfig?.extra?.['apiBase']) ?? '';
 
@@ -145,55 +140,21 @@ export function useReceiptScan() {
     [store, t],
   );
 
-  const lookCloser = useCallback(
-    async (receipt: ScannedReceipt, photo: string, context: SurfaceContext) => {
-      const settle = (card: ScannedCard | null) =>
-        setPhase((p) =>
-          p.kind === 'card' && p.receipt === receipt
-            ? card
-              ? { ...p, card, bill: billOf(receipt, card), looking: false }
-              : { ...p, looking: false }
-            : p,
-        );
-      try {
-        const answer = await api.request({
-          method: 'POST',
-          path: '/v1/receipts/read',
-          body: {
-            image: photo,
-            language: apiLanguageOf(language),
-            currencyHint: tripCurrency,
-            ...(home.code === 'VND' ? {} : { homeCurrency: home.code }),
-          },
-          schema: receiptReadResponseSchema,
-          timeoutMs: LOOK_TIMEOUT_MS,
-        });
-        settle(lookedReceiptCard(receipt.lines, answer, context, new Date()));
-      } catch {
-        // Offline, slow or refused: the phone's own reading stays.
-        settle(null);
-      }
-    },
-    [api, language, tripCurrency, home.code, billOf],
-  );
-
-  /** Makes the card for a receipt read on this iPhone, and asks for a closer look if unsure. */
   const show = useCallback(
     async (receipt: ScannedReceipt) => {
       current.current = receipt;
       const context = await contextNow();
       const card = scannedReceiptCard(receipt.lines, context, new Date());
-      let allowed = receipt.photo !== null;
-      try {
-        requireServerAi(db, 'receipt-read');
-      } catch {
-        allowed = false;
-      }
-      const looking = card.needsCheck && allowed;
-      setPhase({ kind: 'card', receipt, card, bill: billOf(receipt, card), context, looking });
-      if (looking && receipt.photo !== null) void lookCloser(receipt, receipt.photo, context);
+      setPhase({
+        kind: 'card',
+        receipt,
+        card,
+        bill: billOf(receipt, card),
+        context,
+        looking: false,
+      });
     },
-    [contextNow, db, lookCloser, billOf],
+    [contextNow, billOf],
   );
 
   /** Takes the photo with `capture` and reads it. */

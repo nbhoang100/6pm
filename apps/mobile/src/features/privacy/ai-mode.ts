@@ -67,12 +67,12 @@ function read(db: Reader, key: string): string | null {
   );
 }
 
-export function readAiMode(db: Reader): AiMode {
-  return read(db, MODE_KEY) === 'device' ? 'device' : 'server';
+export function readAiMode(_db: Reader): AiMode {
+  return 'device';
 }
 
-export function writeAiMode(db: Writer, mode: AiMode): void {
-  db.runSync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', [MODE_KEY, mode]);
+export function writeAiMode(db: Writer, _mode: AiMode): void {
+  db.runSync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', [MODE_KEY, 'device']);
 }
 
 /** The local model chosen for on-device mode; null until one is picked. */

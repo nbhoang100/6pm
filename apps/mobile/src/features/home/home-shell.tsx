@@ -1,5 +1,4 @@
 import { useRouter } from 'expo-router';
-import { GestureDetector } from 'react-native-gesture-handler';
 import { memo, startTransition, useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import type Animated from 'react-native-reanimated';
@@ -25,8 +24,7 @@ import { HOME_TABS, type HomeTab } from './home-tabs';
 import { HomeTopNav } from './home-top-nav';
 import { useHomeVisible } from './home-visible';
 import { SideRail } from './side-rail';
-import { OpenAskProvider, OpenSpendProvider, SpreadPane } from '../duo/spread-pane';
-import { AskPreview } from '../duo/ask-preview';
+import { OpenSpendProvider, SpreadPane } from '../duo/spread-pane';
 import { StandCounter } from '../duo/market-mode';
 import { BankDrop } from '../duo/bank-drop';
 import { DiaryBridgeProvider } from '../duo/diary-bridge';
@@ -65,7 +63,7 @@ function Shell({ day, initialTab }: { readonly day: DailyNumber; readonly initia
   const paneTop = rail > 0 ? PANE_EDGE : insets.top + PANE_EDGE;
   const paneBottom = rail > 0 ? PANE_EDGE : insets.bottom + PANE_EDGE;
   const page = useSpreadPage(spread !== null);
-  const { pane, diaryDay, affording } = page;
+  const { pane, diaryDay } = page;
   const [tab, setTab] = useState<HomeTab>(initialTab);
   const startIndex = HOME_TABS.indexOf(initialTab);
   const [mounted, setMounted] = useState<Mounted>(() => [true, startIndex === 1, startIndex === 2, startIndex === 3]);
@@ -96,7 +94,7 @@ function Shell({ day, initialTab }: { readonly day: DailyNumber; readonly initia
     [build],
   );
 
-  const { tabIndex, position, pan, goTo } = useHomePager({
+  const { tabIndex, position, goTo } = useHomePager({
     startIndex,
     refs,
     mounted,
@@ -139,11 +137,10 @@ function Shell({ day, initialTab }: { readonly day: DailyNumber; readonly initia
     <HomeNavProvider value={homeNav}>
       <BankDrop>
         <OpenSpendProvider value={spread ? page.openSpend : null}>
-          <OpenAskProvider value={spread ? page.openAsk : null}>
             <DiaryBridgeProvider value={spread ? page.setDiaryDay : null}>
               <View style={{ flex: 1, backgroundColor: palette.st[2] }}>
 
-                <GestureDetector gesture={pan}>
+
                   <View
                     collapsable={false}
                     style={[
@@ -197,7 +194,7 @@ function Shell({ day, initialTab }: { readonly day: DailyNumber; readonly initia
                       {mounted[3] ? <SettingsTab scrollRef={settingsRef} /> : null}
                     </HomePage>
                   </View>
-                </GestureDetector>
+
                 {spread ? (
                   <View
                     style={{
@@ -208,7 +205,7 @@ function Shell({ day, initialTab }: { readonly day: DailyNumber; readonly initia
                       bottom: paneBottom,
                     }}
                   >
-                    {tab === 'diary' && diaryDay && pane.kind !== 'ask' ? (
+                    {tab === 'diary' && diaryDay ? (
                       <DayPane view={diaryDay} />
                     ) : (
                       <SpreadPane
@@ -220,19 +217,7 @@ function Shell({ day, initialTab }: { readonly day: DailyNumber; readonly initia
                     )}
                   </View>
                 ) : null}
-                {spread && pane.kind === 'ask' && affording !== null ? (
-                  <View
-                    pointerEvents="none"
-                    style={{
-                      position: 'absolute',
-                      left: 22,
-                      width: width - 50,
-                      bottom: bottom(28),
-                    }}
-                  >
-                    <AskPreview day={day} amount={affording} />
-                  </View>
-                ) : null}
+
                 <HomeTopNav
                   edge={spread ? windowWidth - width : rail}
                   tab={tab}
@@ -263,14 +248,13 @@ function Shell({ day, initialTab }: { readonly day: DailyNumber; readonly initia
                 <StandCounter day={day} />
               </View>
             </DiaryBridgeProvider>
-          </OpenAskProvider>
         </OpenSpendProvider>
       </BankDrop>
     </HomeNavProvider>
   );
 }
 
-/** Home: Today, Plan and Diary as one swipeable surface under the glass tab bar and scan button. */
+/** Home: Today, Plan and Diary as one tap-controlled surface under the glass tab bar and scan button. */
 export function HomeShell({
   day,
   initialTab = 'today',

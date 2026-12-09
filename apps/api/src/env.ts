@@ -30,7 +30,6 @@ export type Bindings = Secrets & {
   readonly IP_RATE_LIMIT: RateLimit;
   readonly DEVICE_RATE_LIMIT: RateLimit;
   readonly BACKUP_RATE_LIMIT: RateLimit;
-  readonly EMAIL_RATE_LIMIT: RateLimit;
   readonly RECEIPT_READ_RATE_LIMIT: RateLimit;
   readonly ICON_PICK_RATE_LIMIT: RateLimit;
   readonly IMPORT_MAP_RATE_LIMIT: RateLimit;

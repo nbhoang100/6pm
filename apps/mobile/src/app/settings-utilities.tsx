@@ -20,6 +20,7 @@ export default function SettingsUtilities() {
       <SettingsSection title={title}>
         {nativeReach.homeWidgets ? (
           <SettingRow
+            first
             icon="widgets"
             label={t('capture.settings.widgets')}
             value={t('capture.settings.widgetsValue')}

@@ -1,22 +1,22 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { paletteFor, type Palette } from '@6pm/theme';
+import { spendmatePalette, type Palette } from '@6pm/theme';
 
 import { samePalette } from './same-palette';
 
-const at = (hour: number) => paletteFor({ look: 'golden', hour, serious: false });
+const at = (_hour: number) => spendmatePalette('white');
 
 describe('samePalette', () => {
   it('is true for the same palette computed twice', () => {
     expect(samePalette(at(9), at(9))).toBe(true);
   });
 
-  it('is false once a colour moves, even only in the sky', () => {
-    expect(samePalette(at(17), at(17.5))).toBe(false);
+  it('keeps the same palette throughout the day', () => {
+    expect(samePalette(at(17), at(17.5))).toBe(true);
   });
 
-  it('tells a light palette from a dark one', () => {
-    expect(samePalette(at(9), at(23))).toBe(false);
+  it('detects a changed dark flag', () => {
+    expect(samePalette(at(9), { ...at(23), dark: true })).toBe(false);
   });
 
   it('compares the sky colours one by one', () => {

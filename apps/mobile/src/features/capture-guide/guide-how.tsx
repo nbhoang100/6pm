@@ -1,7 +1,5 @@
-import { View } from 'react-native';
 
 import { useI18n } from '../../i18n/i18n';
-import { ForwardingCheckCard } from '../receipt-email/forwarding-check-card';
 import { BANK_ALERT_SHORTCUT_READY, BANK_ALERT_SHORTCUT_URL } from './bank-alert-shortcut';
 import { surfaces } from '../../../modules/surfaces';
 import { haptics } from '../../ui/haptics';
@@ -139,32 +137,6 @@ function Walked({
         </>
       ) : null}
 
-      {source === 'email' ? (
-        <>
-          {/* The confirmation Gmail sent to 6pm, for the walkthrough's fourth step. */}
-          <ForwardingCheckCard />
-          <GuideSection title={t('capture.walk.email.otherTitle')}>
-            <View style={{ gap: 12 }}>
-              <OtherMailCard
-                name="capture.walk.email.outlook"
-                steps={[
-                  'capture.walk.email.outlook1',
-                  'capture.walk.email.outlook2',
-                  'capture.walk.email.outlook3',
-                ]}
-              />
-              <OtherMailCard
-                name="capture.walk.email.icloud"
-                steps={[
-                  'capture.walk.email.icloud1',
-                  'capture.walk.email.icloud2',
-                  'capture.walk.email.icloud3',
-                ]}
-              />
-            </View>
-          </GuideSection>
-        </>
-      ) : null}
     </>
   );
 }

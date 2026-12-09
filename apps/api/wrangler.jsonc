@@ -60,12 +60,6 @@
           "namespace_id": "6303",
           "simple": { "limit": 12, "period": 60 },
         },
-        // Mail to one receipt address: a person forwards a handful a day, a filter a few at once.
-        {
-          "name": "EMAIL_RATE_LIMIT",
-          "namespace_id": "6304",
-          "simple": { "limit": 20, "period": 60 },
-        },
         // A receipt photo the phone could not read goes to the vision model: a person shares a few
         // a day, so one device and one address each get a small allowance (see `limitReceiptReads`).
         {
@@ -136,12 +130,6 @@
           "name": "BACKUP_RATE_LIMIT",
           "namespace_id": "6313",
           "simple": { "limit": 12, "period": 60 },
-        },
-        // Mail to one receipt address: a person forwards a handful a day, a filter a few at once.
-        {
-          "name": "EMAIL_RATE_LIMIT",
-          "namespace_id": "6314",
-          "simple": { "limit": 20, "period": 60 },
         },
         // A receipt photo the phone could not read goes to the vision model: a person shares a few
         // a day, so one device and one address each get a small allowance (see `limitReceiptReads`).

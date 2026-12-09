@@ -197,8 +197,8 @@ export function shareItem(cardJson: string, editsJson: string, contextJson?: str
 }
 
 /**
- * Logs a spend from the shortcut. `amountText` is Wallet's "Amount" or what was said to Siri;
- * `merchant` is Wallet's merchant, empty or null when Siri was asked. Returns `LogSpendResult`;
+ * Logs a Wallet transaction. `amountText` is Wallet's amount.
+ * `merchant` is required. Returns `LogSpendResult`;
  * the item's id is a fresh lower-case UUID v4 made here.
  */
 export function logSpend(

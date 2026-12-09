@@ -49,45 +49,16 @@ describe('when the editor may choose the icon', () => {
   });
 });
 
-describe('asking the server for an icon', () => {
-  const icons = ['restaurant', 'local_cafe', 'pets'];
-  const answering = (answer: Promise<unknown>) =>
-    jest.fn(() => answer) as unknown as ApiClient['request'];
 
-  it('sends the trimmed name and the usable icons, and takes the answer', async () => {
-    const request = answering(Promise.resolve({ icon: 'pets' }));
-    await expect(askCategoryIcon(request, serverMode, '  Chó mèo ', icons)).resolves.toBe('pets');
-    expect(request).toHaveBeenCalledWith(
-      expect.objectContaining({
-        method: 'POST',
-        path: '/v1/category-icon',
-        body: { name: 'Chó mèo', icons },
-      }),
-    );
-  });
+describe('offline category icon selection', () => {
+  it('does not call the server in legacy server mode', async () => {
+    const request = jest.fn();
+    const api = { request } as unknown as Parameters<typeof askCategoryIcon>[0];
 
-  it('keeps the icon it has when the server is unsure, answers outside the list, or fails', async () => {
     await expect(
-      askCategoryIcon(answering(Promise.resolve({ icon: null })), serverMode, 'x', icons),
+      askCategoryIcon(api, serverMode, 'Food', usableIcons(false)),
     ).resolves.toBeNull();
-    await expect(
-      askCategoryIcon(answering(Promise.resolve({ icon: 'movie' })), serverMode, 'x', icons),
-    ).resolves.toBeNull();
-    await expect(
-      askCategoryIcon(
-        answering(Promise.reject(new ApiRequestError('network', 'offline', true))),
-        serverMode,
-        'x',
-        icons,
-      ),
-    ).resolves.toBeNull();
-  });
 
-  it('sends nothing in on-device mode and keeps the icon it has', async () => {
-    const request = answering(Promise.resolve({ icon: 'pets' }));
-    await expect(
-      askCategoryIcon(request, aiModeSettings('device'), 'Chó mèo', icons),
-    ).resolves.toBeNull();
     expect(request).not.toHaveBeenCalled();
   });
 });

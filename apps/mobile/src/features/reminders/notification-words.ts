@@ -12,9 +12,11 @@ import type { I18n } from '../../i18n/i18n';
 /** The companion's voice for the words: the person's tone, or serious mode's plain one. */
 export type Tone = 'soft' | 'cheeky' | 'roast' | 'plain';
 
-export function toneOf(plan: { readonly persona: Tone; readonly serious: boolean } | null): Tone {
-  if (plan === null) return 'cheeky';
-  return plan.serious ? 'plain' : plan.persona;
+export function toneOf(_plan: {
+  readonly persona: Tone;
+  readonly serious: boolean;
+} | null): Tone {
+  return 'plain';
 }
 
 /** What the words need beyond the plan of what to send. */

@@ -52,8 +52,6 @@ import { STEP_COUNT } from './onboarding-palette';
  * 0 - Welcome
  * 1 - Income
  * 2 - Fixed bills
- * 3 - Theme
- * 4 - Companion
  */
 
 const START = { payday: 25 } as const;
@@ -61,8 +59,6 @@ const START = { payday: 25 } as const;
 export const WELCOME_STEP = 0;
 export const MONEY_IN_STEP = 1;
 export const BILLS_STEP = 2;
-export const LOOK_STEP = 3;
-export const COMPANION_STEP = 4;
 
 export const LAST_STEP = STEP_COUNT - 1;
 export const SHOWN_STEPS = STEP_COUNT;
@@ -336,7 +332,7 @@ export function useOnboarding(startStep = WELCOME_STEP) {
   };
 
   /**
-   * Move between the five main onboarding steps.
+   * Move between the three main onboarding steps.
    */
   const go = (target: number) => {
     if (busy.current) return;

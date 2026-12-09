@@ -1,5 +1,3 @@
-import Anthropic from '@anthropic-ai/sdk';
-import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import type { z } from 'zod';
 
 import { ApiError } from '../errors';
@@ -29,8 +27,6 @@ export type AnthropicModel = keyof typeof anthropicModels;
 /** The models a receipt read may run on: any of them. */
 export type VisionModel = AnthropicModel;
 export const visionModels = anthropicModels;
-
-const fallbackBeta = 'server-side-fallback-2026-07-01';
 
 export type AnthropicConfig = {
   readonly apiKey: string | undefined;
@@ -72,111 +68,22 @@ export type ImageRead<T> = {
   readonly outputTokens: number;
 };
 
-function unavailable(reason: string): ApiError {
-  return new ApiError('model_unavailable', 'The model is not answering', { reason });
+
+function unavailable(): ApiError {
+  return new ApiError(
+    'model_unavailable',
+    'AI is disabled in SpendMate',
+    { reason: 'offline_only' },
+  );
 }
 
-/** Any failure from the SDK as a wire error. The SDK has already retried what can be retried. */
-function toModelError(error: unknown): ApiError {
-  if (error instanceof ApiError) return error;
-  if (error instanceof Anthropic.APIConnectionTimeoutError) {
-    return new ApiError('model_timeout', 'The model took too long');
-  }
-  if (error instanceof Anthropic.APIConnectionError) return unavailable('transport_error');
-  if (error instanceof Anthropic.APIError && error.status !== undefined) {
-    return unavailable(`http_${error.status}`);
-  }
-  return unavailable('transport_error');
-}
-
-/** The SDK client for one call. Creating one is cheap: it holds no connection. */
-export function anthropicClient(
-  config: AnthropicConfig,
-  timeoutMs: number,
-  retries = 1,
-): Anthropic {
-  if (config.apiKey === undefined || config.apiKey === '') throw unavailable('missing_key');
-  return new Anthropic({
-    apiKey: config.apiKey,
-    timeout: timeoutMs,
-    // Another attempt on 429, 5xx and dropped connections, after the SDK's own short backoff.
-    maxRetries: retries,
-    ...(config.fetch === undefined ? {} : { fetch: config.fetch }),
-  });
-}
-
-/**
- * One call with structured output. Fails with `model_unavailable` (or `model_timeout`) when the
- * model cannot be reached or answers outside the schema; a decline is not a failure, it is an
- * answer with no output, so its tokens still reach the ledger.
- */
-async function structured<Schema extends z.ZodType>(
-  config: AnthropicConfig,
-  request: StructuredRequest<Schema>,
-  content: string | Anthropic.Beta.BetaContentBlockParam[],
+export async function readImage<Schema extends z.ZodType>(
+  _config: AnthropicConfig,
+  _request: ImageReadRequest<Schema>,
 ): Promise<ImageRead<z.infer<Schema>>> {
-  const client = anthropicClient(config, request.timeoutMs, request.retries);
-  const { type, schema } = zodOutputFormat(request.schema);
-  const model = request.model ?? anthropicModel;
-  const deadline = request.totalMs === undefined ? undefined : AbortSignal.timeout(request.totalMs);
-  let message: Anthropic.Beta.BetaMessage;
-  try {
-    message = await client.beta.messages.create(
-      {
-        model,
-        max_tokens: request.maxTokens,
-        ...(anthropicModels[model].fallback ? { betas: [fallbackBeta], fallbacks: 'default' } : {}),
-        // Thinking stays at the model's default: Haiku refuses a request that turns it off.
-        output_config: { effort: 'low', format: { type, schema } },
-        system: request.system,
-        messages: [{ role: 'user', content }],
-      },
-      deadline === undefined ? {} : { signal: deadline },
-    );
-  } catch (error) {
-    if (deadline?.aborted === true) throw new ApiError('model_timeout', 'The model took too long');
-    throw toModelError(error);
-  }
-
-  const usage = {
-    model: message.model,
-    inputTokens:
-      message.usage.input_tokens +
-      (message.usage.cache_creation_input_tokens ?? 0) +
-      (message.usage.cache_read_input_tokens ?? 0),
-    outputTokens: message.usage.output_tokens,
-  };
-  // A decline arrives as a normal answer; its content is empty or partial and is never read.
-  if (message.stop_reason === 'refusal') return { ...usage, output: null };
-  if (message.stop_reason !== 'end_turn')
-    throw unavailable(`stop_${message.stop_reason ?? 'none'}`);
-
-  const text = message.content
-    .flatMap((block) => (block.type === 'text' ? [block.text] : []))
-    .join('');
-  let json: unknown;
-  try {
-    json = JSON.parse(text);
-  } catch {
-    throw unavailable('invalid_output');
-  }
-  const output = request.schema.safeParse(json);
-  if (!output.success) throw unavailable('invalid_output');
-  return { ...usage, output: output.data };
+  throw unavailable();
 }
 
-/** Reads one image into structured output (see `structured`). */
-export function readImage<Schema extends z.ZodType>(
-  config: AnthropicConfig,
-  request: ImageReadRequest<Schema>,
-): Promise<ImageRead<z.infer<Schema>>> {
-  return structured(config, request, [
-    { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: request.image } },
-    { type: 'text', text: request.prompt },
-  ]);
-}
-
-/** A text call whose answer the route needs: a decline is the model being unavailable. */
 export type Generated<T> = {
   readonly output: T;
   readonly model: string;
@@ -189,10 +96,8 @@ export type Generated<T> = {
  * `model_unavailable` (reason `refusal`): the phone then answers from its own tiers.
  */
 export async function generate<Schema extends z.ZodType>(
-  config: AnthropicConfig,
-  request: StructuredRequest<Schema>,
+  _config: AnthropicConfig,
+  _request: StructuredRequest<Schema>,
 ): Promise<Generated<z.infer<Schema>>> {
-  const read = await structured(config, request, request.prompt);
-  if (read.output === null) throw unavailable('refusal');
-  return { ...read, output: read.output };
+  throw unavailable();
 }

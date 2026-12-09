@@ -7,61 +7,45 @@ import {
   themeTokens,
 } from './spendmate-theme';
 
-describe('SpendMate themes', () => {
-  it('offers exactly three themes', () => {
-    expect(THEME_IDS).toEqual([
-      'emerald', 'midnight', 'sand',
-    ]);
+describe('SpendMate Clean White', () => {
+  it('has exactly one appearance', () => {
+    expect(THEME_IDS).toEqual(['white']);
+    expect(DEFAULT_THEME).toBe('white');
+    expect(isThemeId('white')).toBe(true);
   });
 
-  it('keeps valid saved themes', () => {
-    for (const id of THEME_IDS) {
-      expect(isThemeId(id)).toBe(true);
-      expect(migrateThemeId(id)).toBe(id);
-    }
-  });
-
-  it('migrates all eleven legacy theme IDs', () => {
-    const legacy = [
+  it('migrates every legacy appearance', () => {
+    for (const id of [
       'basic', 'golden', 'lacquer', 'glaze',
       'riso', 'monsoon', 'cafe', 'neon',
       'expo', 'paper', 'lantern',
-    ];
-
-    for (const id of legacy) {
+      'emerald', 'midnight', 'sand',
+    ]) {
       expect(isThemeId(id)).toBe(false);
-      expect(isThemeId(migrateThemeId(id))).toBe(true);
+      expect(migrateThemeId(id)).toBe('white');
     }
   });
 
-  it('handles invalid settings safely', () => {
+  it('handles missing or invalid settings', () => {
     for (const value of [
       null, undefined, '', 'unknown', 42, {},
     ]) {
-      expect(migrateThemeId(value)).toBe(DEFAULT_THEME);
+      expect(migrateThemeId(value)).toBe('white');
     }
   });
 
-  it('uses complete shared colour tokens', () => {
-    const keys = Object.keys(themeTokens(DEFAULT_THEME));
+  it('always uses a light appearance', () => {
+    const t = themeTokens(DEFAULT_THEME);
+    expect(t.dark).toBe(false);
+    expect(t.background).toBe('#FFFFFF');
+    expect(t.text).toBe('#171717');
+  });
 
-    for (const id of THEME_IDS) {
-      const tokens = themeTokens(id);
-      expect(Object.keys(tokens)).toEqual(keys);
-
-      for (const [key, value] of Object.entries(tokens)) {
-        if (key === 'dark') {
-          expect(typeof value).toBe('boolean');
-        } else {
-          expect(value).toMatch(/^#[0-9A-F]{6}$/i);
-        }
+  it('provides valid colour tokens', () => {
+    for (const [key, value] of Object.entries(themeTokens())) {
+      if (key !== 'dark') {
+        expect(value).toMatch(/^#[0-9A-F]{6}$/i);
       }
     }
-  });
-
-  it('keeps the intended appearance', () => {
-    expect(themeTokens('emerald').dark).toBe(true);
-    expect(themeTokens('midnight').dark).toBe(true);
-    expect(themeTokens('sand').dark).toBe(false);
   });
 });

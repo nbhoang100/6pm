@@ -10,7 +10,6 @@ import { oklchSrgbHex } from '@6pm/theme';
 import { deviceAlertReadsWaiting } from '../data/device-alert-read-waiting';
 import { deviceCaptureLog } from '../data/device-capture-log';
 import { useMoney, useMoneyStore } from '../data/money-provider';
-import { DEFAULT_PLAN } from '../data/plan-settings';
 import { devicePhotoFiles } from '../data/device-photo-files';
 import { settingsActions } from '../data/settings-actions';
 import { cancelCloseReminder } from '../features/onboarding/close-reminder';
@@ -18,15 +17,10 @@ import { reloadNotificationSettings } from '../features/reminders/notification-p
 import { useReminderPermission } from '../features/reminders/reminder-permission';
 import { UpdateSettingsRow, installedVersion } from '../features/updates/update-host';
 import { currencyName } from '../features/currency/currency-choices';
-import { AiSettingsRow } from '../features/privacy/ai-settings-row';
 import { useDeleteBackup } from '../features/backup/use-backup';
 import { deviceMaxChannel } from '../features/purchases/max-codes/device-max-channel';
-import { MaxCodesSection } from '../features/purchases/max-codes/max-codes-section';
 import { useCompanionSettingsStore } from '../features/companion/companion-settings-provider';
 import { useLookSettingsStore } from '../features/looks/look-settings-provider';
-import { CompanionCard } from '../features/settings/companion-card';
-import { SettingsLookCard } from '../features/settings/settings-look-card';
-import { SettingsMaxCard } from '../features/settings/settings-max-card';
 import { SettingRow, SettingsSection } from '../features/settings/setting-rows';
 import { useI18n } from '../i18n/i18n';
 import { homeCurrencyOf } from '../money/use-money-format';
@@ -60,7 +54,6 @@ export function SettingsContent({
   const lookStore = useLookSettingsStore();
   const companionStore = useCompanionSettingsStore();
   const deleteBackup = useDeleteBackup();
-  const plan = snap.plan ?? DEFAULT_PLAN;
   const [armed, setArmed] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const reminders = useReminderPermission();
@@ -102,13 +95,12 @@ export function SettingsContent({
       .catch(() => toast(t('settings.deleteFailed')))
       .finally(() => setDeleting(false));
   };
-  const openMax = () => router.push({ pathname: '/max', params: { from: 'looks' } });
 
   return (
     <View style={{
       flex: 1,
       paddingTop: safe.top,
-      backgroundColor: palette.sheetSolid,
+      backgroundColor: '#FFFFFF',
     }}>
       <View style={{
         height: 56,
@@ -163,7 +155,7 @@ export function SettingsContent({
           gap: 20,
         }}
       >
-      <SettingsMaxCard onPress={openMax} />
+
 
       <SettingsSection title={t('settings.group.money')}>
         <SettingRow
@@ -204,20 +196,7 @@ export function SettingsContent({
         />
       </SettingsSection>
 
-      <Text style={{ ...body(17, 700), color: palette.ink }}>
-        {t('settings.group.personalization')}
-      </Text>
-
-      <SettingsLookCard onPress={() => router.push('/looks')} />
-
-      <CompanionCard
-        persona={plan.persona}
-        serious={plan.serious}
-        onPersona={(persona) => void actions.updatePlan({ persona })}
-        onSerious={(serious) => void actions.updatePlan({ serious })}
-      />
-
-      <SettingsSection title={t('settings.group.appearance')}>
+      <SettingsSection title={language === 'vi' ? 'Cài đặt chung' : 'General'}>
         <SettingRow
           first
           icon="category"
@@ -234,7 +213,6 @@ export function SettingsContent({
       </SettingsSection>
 
       <SettingsSection title={t('settings.group.utilities')}>
-        <AiSettingsRow />
         <SettingRow
           icon={
             reminders === null || reminders === 'granted'
@@ -271,7 +249,6 @@ export function SettingsContent({
         </SettingsSection>
       ) : null}
 
-      <MaxCodesSection />
 
       <View style={{ gap: 8 }}>
         <PressScale

@@ -1,5 +1,4 @@
-import * as Clipboard from 'expo-clipboard';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { Linking, Modal, ScrollView, Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
@@ -10,7 +9,7 @@ import { haptics } from '../../ui/haptics';
 import { Symbol } from '../../ui/icons/symbol';
 import { PressScale } from '../../ui/primitives/press-scale';
 import { useTheme } from '../../ui/theme/theme';
-import { body, display, leading, mono } from '../../ui/type/fonts';
+import { body, display, leading } from '../../ui/type/fonts';
 import { WordFitText } from '../../ui/type/word-fit-text';
 import { useAlertsProven } from '../capture/alerts-proven';
 import { AlertSteps, alertStepsShown } from '../capture-guide/alert-steps';
@@ -20,7 +19,6 @@ import { GuideSection, GuideTip } from '../capture-guide/guide-sections';
 import { useWalkthroughSteps } from '../capture-guide/guide-walkthroughs';
 import { Walkthrough } from '../capture-guide/walkthrough/walkthrough';
 import { WALLET_SHORTCUT_URL } from '../capture-guide/wallet-shortcut';
-import { useReceiptAddress } from '../receipt-email/receipt-address';
 import type { WalkedWay } from './catch-ways';
 
 const WORDS = {
@@ -38,11 +36,6 @@ const WORDS = {
     title: 'onboarding.catch.alerts.title',
     headline: 'capture.alerts.headline',
     time: 'capture.alerts.time',
-  },
-  email: {
-    title: 'onboarding.catch.email.title',
-    headline: 'capture.email.headline',
-    time: 'capture.email.time',
   },
 } as const satisfies Readonly<
   Record<WalkedWay, { title: StringKey; headline: StringKey; time: StringKey }>
@@ -76,12 +69,9 @@ export function CatchSetupSheet({
       allowSwipeDismissal
       onRequestClose={onClose}
     >
-      {current === 'email' ? (
-        <EmailSetup onClose={onClose} />
-      ) : current !== null ? (
+      {current !== null ? (
         <SetupBody
           way={current}
-          emailAddress={null}
           onClose={onClose}
           onWalked={() => onWalked?.(current)}
         />
@@ -91,19 +81,13 @@ export function CatchSetupSheet({
 }
 
 /** Asking for the address only once the user opens this: a phone that never does registers none. */
-function EmailSetup({ onClose }: { readonly onClose: () => void }) {
-  const emailAddress = useReceiptAddress();
-  return <SetupBody way="email" emailAddress={emailAddress} onClose={onClose} />;
-}
 
 function SetupBody({
   way,
-  emailAddress,
   onClose,
   onWalked,
 }: {
   readonly way: WalkedWay;
-  readonly emailAddress: string | null;
   readonly onClose: () => void;
   readonly onWalked?: () => void;
 }) {
@@ -151,7 +135,7 @@ function SetupBody({
           {stepped ? (
             <SteppedAlerts {...(onWalked ? { onLeave: onWalked } : {})} />
           ) : (
-            <Walked way={way} emailAddress={emailAddress} onWalked={onWalked} />
+            <Walked way={way} onWalked={onWalked} />
           )}
           <Text
             style={{
@@ -179,11 +163,9 @@ function SteppedAlerts({ onLeave }: { readonly onLeave?: () => void }) {
 /** Every other way, and bank alerts on an older build: the drawn walkthrough and its buttons. */
 function Walked({
   way,
-  emailAddress,
   onWalked,
 }: {
   readonly way: WalkedWay;
-  readonly emailAddress: string | null;
   readonly onWalked: (() => void) | undefined;
 }) {
   const open = (url: string) => {
@@ -191,7 +173,7 @@ function Walked({
     void Linking.openURL(url).catch(() => undefined);
   };
   const { t } = useI18n();
-  const steps = useWalkthroughSteps(way, emailAddress);
+  const steps = useWalkthroughSteps(way, null);
   const words = WORDS[way];
   return (
     <>
@@ -232,46 +214,11 @@ function Walked({
           />
         </View>
       ) : null}
-      {way === 'email' ? <AddressBlock address={emailAddress} /> : null}
     </>
   );
 }
 
 /** The user's forwarding address and a button to copy it, or a line saying it needs a network. */
-function AddressBlock({ address }: { readonly address: string | null }) {
-  const { palette } = useTheme();
-  const { t } = useI18n();
-  const [copied, setCopied] = useState(false);
-  if (address === null) {
-    return (
-      <Text style={{ ...body(15), color: palette.inkSoft, textAlign: 'center' }}>
-        {t('receiptEmail.offline')}
-      </Text>
-    );
-  }
-  return (
-    <View style={{ gap: 12 }}>
-      <Text
-        selectable
-        style={{ ...mono(14, 400), color: palette.ink, textAlign: 'center' }}
-        numberOfLines={1}
-        adjustsFontSizeToFit
-      >
-        {address}
-      </Text>
-      <SheetButton
-        label={copied ? t('onboarding.catch.setup.copied') : t('receiptEmail.copy')}
-        icon={copied ? 'check' : 'content_copy'}
-        accent={false}
-        onPress={() =>
-          void Clipboard.setStringAsync(address)
-            .then(() => setCopied(true))
-            .catch(() => undefined)
-        }
-      />
-    </View>
-  );
-}
 
 function SheetButton({
   label,

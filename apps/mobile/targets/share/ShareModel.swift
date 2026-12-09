@@ -153,7 +153,7 @@ final class ShareModel: ObservableObject {
   /// mode: the card keeps what the phone read, with no wait for a look that will not come.
   private func look(_ at: Int) {
     guard let receipt = receipts[at], receipt.card?.needsCheck == true, receipt.photo != nil,
-      context != nil, ReceiptLook.allowed, DeviceCredential.token() != nil
+      false
     else { return }
     receipts[at]?.looking = true
     waiting.append(at)

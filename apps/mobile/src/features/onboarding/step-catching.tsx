@@ -17,7 +17,7 @@ import { nativeReach } from '../surfaces/native-reach';
 import { CatchCard, type CatchAction, type CatchStatus } from './catch-card';
 import { useSampleMoney } from './catch-demo-kit';
 import { ScanDemo, ShareDemo } from './catch-demos';
-import { EmailDemo, LockDemo } from './catch-demos-mail-lock';
+import { LockDemo } from './catch-demos-mail-lock';
 import { VoiceDemo, WalletDemo } from './catch-demos-tap-voice';
 import { AlertsDemo } from './catch-demos-alerts';
 import { CatchRail } from './catch-rail';
@@ -44,7 +44,7 @@ const SIDE = 20;
 /**
  * How 6pm catches spending: a tab per way above swipeable cards, each card a small live picture,
  * a line on what it does, and whether it works already. The ways that need a minute outside 6pm
- * (the Wallet and bank alert automations, mail forwarding) and sharing open their drawn
+ * (the Wallet and bank alert automations) and sharing open their drawn
  * walkthrough in a sheet; Android's bank alerts open its Notification access switch. Once a way is
  * set up the step waits, live, for its first catch (`FirstCatchListen`), which takes the whole
  * step over.
@@ -149,7 +149,7 @@ export function StepCatching({
 
   const ready = (label: string): CatchStatus => ({ label, ready: true });
   const nothingToDo = ready(t('onboarding.catch.readyNothing'));
-  const setUp = (way: 'wallet' | 'email' | 'alerts'): CatchAction => ({
+  const setUp = (way: 'wallet' | 'alerts'): CatchAction => ({
     label: t('onboarding.catch.setUp'),
     accent: true,
     onPress: () => open(way),
@@ -202,12 +202,6 @@ export function StepCatching({
                 },
               },
             };
-      case 'email':
-        return {
-          demo: <EmailDemo />,
-          status: { label: t('capture.email.time'), ready: false },
-          action: setUp('email'),
-        };
       case 'add':
         return { demo: <VoiceDemo pal={pal} />, status: nothingToDo };
       case 'lock':

@@ -290,7 +290,7 @@ struct SurfaceTimelineProvider: TimelineProvider {
 enum CompanionImage {
   static func load(mood: String, size: Int) -> UIImage? {
     guard let folder = try? GroupFiles.folder("surfaces") else { return nil }
-    return UIImage(contentsOfFile: folder.appendingPathComponent("companion-\(mood)-\(size).png").path)
+    return nil
   }
 }
 

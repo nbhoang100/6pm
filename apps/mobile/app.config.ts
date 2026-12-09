@@ -22,7 +22,7 @@ const APPLE_TEAM_ID = process.env['APPLE_TEAM_ID'];
 const IOS_DEPLOYMENT_TARGET = '17.0';
 
 const APP_NAME = 'SpendMate';
-const APP_VERSION = '3.1.1';
+const APP_VERSION = '5.0.0';
 const APP_ID = 'com.nbhoang.spendmate';
 const APP_GROUP = 'group.com.nbhoang.spendmate';
 const APP_SCHEME = 'spendmate';
@@ -86,19 +86,9 @@ const PERMISSION = (
   }
 ).ios;
 
-const COMPANION_ICONS = [
-  ['CompanionMax', 'max'],
-  ['CompanionNhang', 'nhang'],
-  ['CompanionBanhBao', 'banhbao'],
-  ['CompanionGiot', 'giot'],
-  ['CompanionHac', 'hac'],
-].map(([name, id]) => ({
-  name: name ?? '',
-  light: `./assets/icon/${id}/icon.png`,
-}));
 
-const LAUNCH_BACKGROUND = '#005548';
-const NOTIFICATION_ACCENT = '#ff8552';
+const LAUNCH_BACKGROUND = '#FFFFFF';
+const NOTIFICATION_ACCENT = '#007AFF';
 
 const FONTS = [
   'BricolageGrotesque-Variable',
@@ -148,7 +138,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
 
   orientation: 'portrait',
   icon: './assets/icon/icon.png',
-  userInterfaceStyle: 'automatic',
+  userInterfaceStyle: 'light',
   backgroundColor: LAUNCH_BACKGROUND,
 
   runtimeVersion: process.env.EXPO_LOCAL_RUNTIME
@@ -389,10 +379,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       },
     ],
 
-    [
-      './plugins/with-alternate-icons',
-      { icons: COMPANION_ICONS },
-    ],
 
     './plugins/with-app-intents',
 

@@ -24,9 +24,9 @@ function settingsDb() {
 }
 
 describe('the AI mode', () => {
-  it('is server until on-device is chosen, and remembers the local model', () => {
+  it('is always offline and preserves legacy model settings', () => {
     const db = settingsDb();
-    expect(readAiMode(db as never)).toBe('server');
+    expect(readAiMode(db as never)).toBe('device');
     expect(readLocalModel(db as never)).toBeNull();
     writeAiMode(db as never, 'device');
     writeLocalModel(db as never, 'gemma-4-e2b');
@@ -38,7 +38,10 @@ describe('the AI mode', () => {
 
   it('stops a server AI call in on-device mode, before anything is sent', () => {
     const db = settingsDb();
-    expect(() => requireServerAi(db as never, 'ask')).not.toThrow();
+    expect(() => requireServerAi(db as never, 'ask')).toThrow(OnDeviceOnly);
+    writeAiMode(db as never, 'server');
+    expect(readAiMode(db as never)).toBe('device');
+    expect(() => requireServerAi(db as never, 'ask')).toThrow(OnDeviceOnly);
     writeAiMode(db as never, 'device');
     expect(() => requireServerAi(db as never, 'ask')).toThrow(OnDeviceOnly);
   });

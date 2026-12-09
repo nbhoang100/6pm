@@ -167,7 +167,13 @@ export function DiaryPage({ scrollRef }: {
     });
 
   const visible = rows.slice(0, limit);
-  const days = [...new Set(visible.map(s => s.day))];
+  const grouped = new Map<string, typeof visible>();
+
+  for (const spend of visible) {
+    const group = grouped.get(spend.day);
+    if (group) group.push(spend);
+    else grouped.set(spend.day, [spend]);
+  }
 
   const totals = new Map<string, { income: number; expense: number }>();
 
@@ -180,9 +186,9 @@ export function DiaryPage({ scrollRef }: {
     };
 
     if (s.direction === 'in') {
-      total.income += s.amount;
+      total.income += Math.abs(s.amount);
     } else {
-      total.expense += s.amount;
+      total.expense += Math.abs(s.amount);
     }
 
     totals.set(s.day, total);
@@ -360,7 +366,11 @@ export function DiaryPage({ scrollRef }: {
             <Text style={{
               color: filter === item
                 ? palette.btnFg
-                : palette.inkSoft,
+                : item === 'in'
+                  ? '#16A34A'
+                  : item === 'out'
+                    ? '#DC2626'
+                    : '#636366',
               ...body(14, filter === item ? 700 : 500),
             }}>
               {[
@@ -392,8 +402,7 @@ export function DiaryPage({ scrollRef }: {
         </Text>
       ) : null}
 
-      {days.map(day => {
-        const dayRows = visible.filter(s => s.day === day);
+      {[...grouped.entries()].map(([day, dayRows]) => {
         const views = toRowViews(dayRows, snap.categories, labels);
         const total = totals.get(day) ?? {
           income: 0,
@@ -411,18 +420,13 @@ export function DiaryPage({ scrollRef }: {
         ).format(new Date(`${day}T12:00:00`));
 
         return (
-          <View key={day} style={{ gap: 8 }}>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.push({
-                pathname: '/day',
-                params: { day },
-              })}
-              style={{
-                gap: 6,
-                paddingHorizontal: 4,
-              }}
-            >
+          <View key={day} style={{
+            gap: 10,
+            backgroundColor: '#F5F5F7',
+            borderRadius: 20,
+            padding: 12,
+          }}>
+            <View style={{ gap: 8 }}>
               <View style={{
                 flexDirection: 'row',
                 alignItems: 'center',
@@ -439,12 +443,7 @@ export function DiaryPage({ scrollRef }: {
                     : dateLabel}
                 </Text>
 
-                <Text style={{
-                  color: palette.inkSoft,
-                  ...body(12),
-                }}>
-                  {t('diary.list.viewDay')} ›
-                </Text>
+
               </View>
 
               <View style={{
@@ -453,24 +452,24 @@ export function DiaryPage({ scrollRef }: {
                 gap: 12,
               }}>
                 <Text style={{
-                  color: palette.dark ? '#70d9a3' : '#269c68',
+                  color: '#16A34A',
                   ...body(12, 600),
                 }}>
                   {t('diary.list.in')} +{money.full(total.income)}
                 </Text>
 
                 <Text style={{
-                  color: palette.dark ? '#ff8585' : '#d74747',
+                  color: '#DC2626',
                   ...body(12, 600),
                 }}>
                   {t('diary.list.out')} −{money.full(total.expense)}
                 </Text>
               </View>
-            </Pressable>
+            </View>
 
             <View style={{
-              backgroundColor: palette.cell,
-              borderRadius: 20,
+              backgroundColor: '#FFFFFF',
+              borderRadius: 14,
               overflow: 'hidden',
             }}>
               {views.map(row => (
@@ -487,6 +486,29 @@ export function DiaryPage({ scrollRef }: {
                 />
               ))}
             </View>
+
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push({
+                pathname: '/day',
+                params: { day },
+              })}
+              style={({ pressed }) => ({
+                borderTopWidth: 1,
+                borderTopColor: '#E5E5EA',
+                paddingTop: 12,
+                paddingBottom: 3,
+                alignItems: 'center',
+                opacity: pressed ? 0.6 : 1,
+              })}
+            >
+              <Text style={{
+                color: '#007AFF',
+                ...body(13, 600),
+              }}>
+                {t('diary.list.viewDay')} ›
+              </Text>
+            </Pressable>
           </View>
         );
       })}

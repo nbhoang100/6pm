@@ -92,7 +92,7 @@ const words =
 const en = words('en');
 const vi = words('vi');
 
-const golden = widgetLook({ max: false, look: 'sand', serious: false });
+const golden = widgetLook({ max: false, look: 'white', serious: false });
 const writtenAt = new Date('2026-10-09T11:07:00.000Z');
 
 function snapshotOf(
@@ -237,14 +237,14 @@ describe('surfaceSnapshot', () => {
     expect(snap.strings['scanQr']).toBe('Quét QR');
   });
 
-  it('uses built-in static themes for free and Max widgets', () => {
+  it('uses Clean White for free and Max widgets', () => {
     const free = snapshotOf(money(today, spends));
     expect(free.maxLook).toBeNull();
     expect(free.palettes).toHaveLength(24);
     expect(free.palettes[18]?.tokens).toMatchObject(
       widgetTokens(spendmatePalette(migrateThemeId('sand'))),
     );
-    const paper = widgetLook({ max: true, look: 'sand', serious: false });
+    const paper = widgetLook({ max: true, look: 'white', serious: false });
     const max = surfaceSnapshot({
       money: money(today, spends),
       look: paper,
@@ -259,12 +259,12 @@ describe('surfaceSnapshot', () => {
     );
     expect(max.strings['font.display']).toBe(SYSTEM_DISPLAY);
     expect(free.strings['font.display']).toBe(SYSTEM_DISPLAY);
-    const face = (look: 'emerald' | 'sand') => displayFamily({ look, serious: false });
-    expect([face('emerald'), face('sand')]).toEqual([SYSTEM_DISPLAY, SYSTEM_DISPLAY]);
+    const face = (look: 'white') => displayFamily({ look, serious: false });
+    expect([face('white')]).toEqual([SYSTEM_DISPLAY]);
   });
 
-  it('uses the serious palette in serious mode', () => {
-    const look = widgetLook({ max: true, look: 'midnight', serious: true });
+  it('keeps Clean White in serious mode', () => {
+    const look = widgetLook({ max: true, look: 'white', serious: true });
     const snap = surfaceSnapshot({
       money: money(today, spends, true),
       look,
@@ -488,7 +488,7 @@ describe('the postcards', () => {
   it('carries the hide-amounts choice and the look’s widget materials', () => {
     const snap = snapshotOf(money(today, spends), 'en', { hideAmounts: true });
     expect(snap.hideAmounts).toBe(true);
-    expect(snap.look?.id).toBe('sand');
+    expect(snap.look?.id).toBe('white');
     expect(snap.look?.jar.icon).toBe(true);
     expect(snap.links?.today).toBe('/app?tab=today');
   });

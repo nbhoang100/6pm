@@ -11,7 +11,6 @@ import { LOOK_IDS } from '@6pm/theme';
 import { keepPhotoAt } from '../../data/device-photo-files';
 import { useMoneyActions, useMoneyStore } from '../../data/money-provider';
 import { useLookSettingsStore } from '../looks/look-settings-provider';
-import { setAiMode } from '../privacy/use-ai-mode';
 import { pinClock, useClock } from '../../ui/theme/clock';
 import { useToast } from '../../ui/toast/toast-host';
 import { COMPANION_FORMS } from '../../ui/companion/companion-mood';
@@ -93,8 +92,6 @@ const commandSchema = z.object({
   companion: z.union([z.enum(COMPANION_FORMS), z.literal('')]).optional(),
   /** Wears this look, whether or not it was bought. */
   look: z.enum(LOOK_IDS).optional(),
-  /** Where the AI runs, as the Settings choice sets it. */
-  aiMode: z.enum(['server', 'device']).optional(),
   /** Holds Max on or off whatever the store says; it takes effect at the next launch. */
   max: z.boolean().optional(),
   /** Binds this year's book and opens the share sheet, as a tap on a bound book does. */
@@ -168,7 +165,6 @@ export function DevCommands() {
         look,
         max,
         yearBook,
-        aiMode,
         firstCatch,
         firstCatchAway,
         captureHealth,
@@ -186,7 +182,6 @@ export function DevCommands() {
       } = parsed.data;
       if (yearCard !== undefined) showYearCardAnyDay(yearCard);
       if (speak !== undefined) setLanguage(speak);
-      if (aiMode !== undefined) setAiMode(db, aiMode);
       if (look !== undefined) lookStore.setLook(migrateThemeId(look), () => true);
       if (notify !== undefined) await applyNotifyCommand(store, notify);
       if (companion !== undefined) pinCompanionForm(companion === '' ? null : companion);

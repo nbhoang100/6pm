@@ -252,32 +252,7 @@ describe('logSpend', () => {
     expect(result.amountText).toBe('$3,50');
   });
 
-  it('logs what was said to Siri as kept voice', () => {
-    expect(logged('trà sữa with pearls, forty-five k', null)).toMatchObject({
-      item: {
-        source: 'voice',
-        status: 'kept',
-        amount: 45_000,
-        merchant: 'Trà sữa',
-        categoryId: 'drinks',
-      },
-      title: 'Trà sữa · Drinks',
-      amountText: '45.000₫',
-    });
-    expect(logged('45k', '').item).toMatchObject({ source: 'voice', merchant: '', amount: 45_000 });
-  });
 
-  it('asks again when Siri heard no amount', () => {
-    for (const said of ['', 'phở', 'zero']) {
-      expect(logged(said, null)).toEqual({
-        item: null,
-        needsAmount: true,
-        amountText: '',
-        title: '',
-        safeAfterText: null,
-      });
-    }
-  });
 
   it('has no safe line for a category that does not count daily', () => {
     const work = JSON.stringify({ ...context, rules: [{ key: 'wework', categoryId: 'work' }] });

@@ -8,12 +8,6 @@ struct LoggedSnippet: View {
 
   var body: some View {
     HStack(spacing: 12) {
-      if let companion = Self.companion {
-        Image(uiImage: companion)
-          .resizable()
-          .frame(width: 44, height: 44)
-          .accessibilityHidden(true)
-      }
       VStack(alignment: .leading, spacing: 2) {
         (Text("logSpend.logged", tableName: "Intents") + Text(verbatim: " \(spend.title)"))
           .font(.system(size: 15, weight: .semibold))

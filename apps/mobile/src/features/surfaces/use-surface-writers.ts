@@ -10,13 +10,11 @@ import { useI18n } from '../../i18n/i18n';
 import { phoneNumberStyle } from '../../money/device-money';
 import { useMoneyFormat } from '../../money/use-money-format';
 import { useLookSettings } from '../looks/look-settings-provider';
-import { useMemberCompanionForm } from '../purchases/member-companion-form';
 import { useEntitlement } from '../purchases/purchases-provider';
 import { useTravel } from '../travel/travel-provider';
 import { useNewYear } from '../pots/use-new-year';
 import { pinnedClock, useClock } from '../../ui/theme/clock';
 import { useFirstCatchNotice } from '../reminders/first-catch-notice';
-import { renderCompanions } from './companion-images';
 import { useClosedHistory } from './use-closed-history';
 import { useHideAmounts } from './use-hide-amounts';
 import { contextStrings, hostOf, surfaceContext } from './surface-context';
@@ -27,8 +25,6 @@ import { useLiveActivity } from './use-live-activity';
 
 /** Writes wait this long after the last change, so a burst of edits is written once. */
 const DEBOUNCE_MS = 1000;
-/** Companion pictures are drawn after launch has settled, never on the first frames. */
-const COMPANION_DELAY_MS = 1500;
 
 const host = hostOf(Constants.expoConfig?.extra?.['apiBase']);
 
@@ -46,11 +42,11 @@ export function useSurfaceWriters() {
   const { t, language } = useI18n();
   const format = useMoneyFormat();
   const home = format.currency.code;
-  const { look, config } = useLookSettings();
-  const { customer, max } = useEntitlement();
+  const { look } = useLookSettings();
+  const { max } = useEntitlement();
   const { trip, rates } = useTravel();
   const tripCurrency = trip?.currency.code ?? null;
-  const serious = money.plan?.serious ?? false;
+  const serious = true;
   const worn = look;
   const ownConfig = undefined;
   const firstCatch = useFirstCatchNotice();
@@ -150,30 +146,5 @@ export function useSurfaceWriters() {
     };
   }, [writeNow]);
 
-  useCompanionImages(serious, writeNow);
   useLiveActivity(widget, format);
-}
-
-/**
- * The companion the surfaces show, in the member's form, drawn off screen at each size they use, then the snapshot is
- * written again so the widgets redraw with it. Serious mode has no companion, so nothing is
- * drawn; the widgets leave it out by the snapshot's `serious`.
- */
-function useCompanionImages(serious: boolean, written: () => void) {
-  const form = useMemberCompanionForm();
-  useEffect(() => {
-    const native = surfaces;
-    // The Home Screen widgets (and the iPhone's Live Activity) draw the companion.
-    if (!native || serious || !nativeReach.homeWidgets) return;
-    const handle = setTimeout(() => {
-      const write = async () => {
-        for (const image of renderCompanions(form)) {
-          await native.writeSurfaceImage(image.name, image.png);
-        }
-        written();
-      };
-      write().catch(report);
-    }, COMPANION_DELAY_MS);
-    return () => clearTimeout(handle);
-  }, [serious, form, written]);
 }

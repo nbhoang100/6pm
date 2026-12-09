@@ -22,7 +22,7 @@ const SKY_RGBA: readonly (readonly number[][])[] = SKY_STOPS.map(([, ...colours]
 
 const SKY_AT: readonly number[] = SKY_STOPS.map(([at]) => at);
 
-export const STEP_COUNT = 5;
+export const STEP_COUNT = 3;
 
 export const SUNRISE_STEP = 1;
 
@@ -34,7 +34,6 @@ const STEP_SKY_PROGRESS: readonly number[] = [
   0,
   2 / 9,
   3 / 9,
-  0.72,
   1,
 ];
 
@@ -87,18 +86,18 @@ function withAlpha(hex: string, alpha: number): string {
 /** Every ink and surface onboarding draws with, for one step. */
 export function onboardingPalette(step: number) {
   const t = stepProgress(step);
-  const sky = skyAt(t);
-  const dark = t > 0.7;
+  const sky: [string, string, string] = ['#FFFFFF', '#FFFFFF', '#FFFFFF'];
+  const dark = false;
 
   return {
     t,
     dark,
     sky,
-    ink: dark ? '#fbf4ec' : '#1b1e2e',
+    ink: dark ? '#fbf4ec' : '#171717',
     inkSoft: dark ? 'rgba(251,244,236,.74)' : 'rgba(27,30,46,.64)',
-    btnBg: dark ? '#fbf4ec' : '#1b1e2e',
+    btnBg: dark ? '#fbf4ec' : '#171717',
     btnFg: dark ? '#26182f' : '#fbf4ec',
-    cell: dark ? mixHex(sky[2], '#2b2138', 0.8) : '#fffdf9',
+    cell: dark ? mixHex(sky[2], '#2b2138', 0.8) : '#F5F5F7',
     chipBg: dark ? 'rgba(255,255,255,.09)' : 'rgba(70,45,30,.06)',
     segOn: dark ? 'rgba(255,255,255,.16)' : '#ffffff',
     segShadow: '0 1px 3px rgba(0,0,0,.12)',
@@ -116,10 +115,10 @@ export function onboardingPalette(step: number) {
     green: GREEN,
     greenSoft: withAlpha(GREEN, 0.18),
     okInk: dark ? oklchSrgbHex(0.86, 0.1, 150) : oklchSrgbHex(0.42, 0.1, 150),
-    accent: '#f6a46a',
-    accentClear: 'rgba(246,164,106,0)',
-    onAccent: '#2a1424',
-    accentShadow: '0 12px 30px rgba(240,130,80,.4), inset 0 1px 0 rgba(255,255,255,.5)',
+    accent: '#007AFF',
+    accentClear: 'rgba(0,122,255,0)',
+    onAccent: '#FFFFFF',
+    accentShadow: 'none',
     bills: dark ? '#b7a5d8' : '#6d5a8f',
     doneBadge: GREEN,
     doneBadgeInk: '#173322',
@@ -179,7 +178,7 @@ export const DEMO = {
   scanPaper: '#f6efe6',
   scanLabelBg: 'rgba(251,244,236,.94)',
   scanLabelInk: '#2a1424',
-  scanLine: '#f6a46a',
+  scanLine: '#007AFF',
   scanGlow: '0 0 12px 2px rgba(246,164,106,.7)',
   shareBg: '#ece7e0',
   paperInk: '#1f1a28',

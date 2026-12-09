@@ -245,7 +245,7 @@ The encrypted backup (Max) is end-to-end encrypted, so Play counts it as not col
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Notification listener (Notification access)        | Bank and wallet alerts, read on the phone first, only from known bank and wallet apps. The guide shows what is read before the switch is turned on. No declaration form exists for it |
 | `SCHEDULE_EXACT_ALARM`                             | The daily close reminder at the time the person chose. Not `USE_EXACT_ALARM`, so no declaration                                                                                 |
-| `CAMERA`, `RECORD_AUDIO`, coarse and fine location | Scan, voice, Travel mode (foreground only)                                                                                                                                      |
+| `CAMERA`, coarse and fine location | Scan, Travel mode (foreground only)                                                                                                                                      |
 | No `READ_MEDIA_*`                                  | Scan uses the system Photo Picker; saving pictures needs no read access                                                                                                         |
 
 ## Billing

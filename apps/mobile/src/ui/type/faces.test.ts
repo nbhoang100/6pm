@@ -39,10 +39,11 @@ describe('look faces', () => {
     }
   });
 
-  it('keeps SF Pro for Basic and Golden Hour text', () => {
+  it('keeps system fonts for Clean White', () => {
     for (const look of THEME_IDS) {
       const p = spendmatePalette(look);
       expect(faceOf(p.uiFont, 'ui').kind).toBe('system');
+      expect(faceOf(p.dispFont, 'display').kind).toBe('system');
     }
   });
 

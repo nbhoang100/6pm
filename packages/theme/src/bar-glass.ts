@@ -1,4 +1,4 @@
-import { mixHex } from './look-engine';
+import { mixHex } from './mix-hex';
 import type { Palette } from './look-types';
 
 /** How much of what is behind the bar still shows through it. */

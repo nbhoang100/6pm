@@ -71,7 +71,7 @@ describe('what the trip’s activity says', () => {
     },
   };
   const place = { country: 'TH', name: 'Bangkok', at: now.toISOString() };
-  const palette = spendmatePalette('sand');
+  const palette = spendmatePalette('white');
   const t: I18n['t'] = (key, ...params) => translate('en', key, ...params);
   const format = moneyFormat(moneyLocale(VND, 'en'));
 

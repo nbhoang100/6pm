@@ -5,10 +5,9 @@ import { currencyOf, VND } from '@6pm/domain';
 import { catchWaysFor, listenWaysOf, readyWays, selfRunningOf, setupCardsOf } from './catch-ways';
 
 describe('the ways onboarding shows', () => {
-  it('never offers removed email and Apple Pay automations', () => {
+  it('never offers removed Apple Pay automations', () => {
     expect(catchWaysFor(VND)).toEqual(['scan', 'share', 'add', 'lock']);
     for (const mode of ['server', 'device'] as const) {
-      expect(catchWaysFor(VND, mode)).not.toContain('email');
       expect(catchWaysFor(VND, mode)).not.toContain('wallet');
     }
   });
@@ -99,7 +98,6 @@ describe('where the ways that run by themselves stand', () => {
   it('is on once bank alerts are set up, ignoring removed ways', () => {
     expect(selfRunningOf(iphone, ['alerts'])).toBe('on');
     expect(selfRunningOf(iphone, ['wallet'])).toBe('toSetUp');
-    expect(selfRunningOf(iphone, ['email'])).toBe('toSetUp');
   });
 
   it('never counts a way the phone does not show', () => {
@@ -110,7 +108,6 @@ describe('where the ways that run by themselves stand', () => {
       widgets: false,
       alertListener: true,
     });
-    expect(selfRunningOf(android, ['wallet', 'email'])).toBe('toSetUp');
     expect(selfRunningOf(android, ['alerts'])).toBe('on');
   });
 
@@ -134,7 +131,6 @@ describe('the ways onboarding waits on', () => {
   it('offers only the ways that were set up, sharing needing none', () => {
     expect(listenWaysOf(all, [])).toEqual(['share']);
     expect(listenWaysOf(all, ['wallet'])).toEqual(['share']);
-    expect(listenWaysOf(all, ['alerts', 'wallet', 'email'])).toEqual(['alerts', 'share']);
   });
 
   it('offers nothing a phone cannot do', () => {

@@ -67,7 +67,7 @@ export const enAndroid = {
   'receiptEmail.deviceMode.body':
     'Receipt email needs our server to read your mail, so it’s off while SpendMate keeps AI on this phone. Scan the receipt instead.',
   'settings.privacyBody':
-    'Your money stays on this phone, encrypted. To read your Ask questions and write your companion’s lines, SpendMate sends Anthropic, an AI service, the question or a few facts about your day: amounts, places and category names, never your list of spends. A receipt photo your phone can’t read goes there too. Anthropic doesn’t train on them and deletes them within 30 days. When you say a spend, your voice goes to Deepgram to become text. Under AI, above, you can keep all of this on this phone. Backup leaves only if you turn it on, end-to-end encrypted. Crash reports go to Sentry without amounts, names or notes, and RevenueCat handles purchases.',
+    'Your money stays on this phone, encrypted. To read your Ask questions and write your companion’s lines, SpendMate sends Anthropic, an AI service, the question or a few facts about your day: amounts, places and category names, never your list of spends. A receipt photo your phone can’t read goes there too. Anthropic doesn’t train on them and deletes them within 30 days. Under AI, above, you can keep all of this on this phone. Backup leaves only if you turn it on, end-to-end encrypted. Crash reports go to Sentry without amounts, names or notes, and RevenueCat handles purchases.',
 
   // Scan's bank hand-off, and pictures saved to the phone.
   'scan.handoff.store': '{wallet} isn’t on this phone',

@@ -1,9 +1,9 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { LOOK_IDS, THEME_IDS, lookById } from '@6pm/theme';
+import { LOOK_IDS, THEME_IDS } from '@6pm/theme';
 
 import { canUseLook, lookAccess, resolveLook, usableLooks, canUseTheme, usableThemes } from './entitlement';
-import { PAID_LOOKS, SCENE_LOOKS, isPaidLook, lookProductId } from './products';
+import { isPaidLook, lookProductId } from './products';
 import { FREE_CUSTOMER, NO_MAX, type CustomerState } from './purchases-port';
 
 const maxCustomer: CustomerState = {
@@ -12,15 +12,7 @@ const maxCustomer: CustomerState = {
 };
 const neonOwner: CustomerState = { ...FREE_CUSTOMER, ownedLooks: ['neon'] };
 
-describe('the sold looks match the catalogue', () => {
-  it('sells exactly the looks with a price, and the scenes are the premium tier', () => {
-    expect([...PAID_LOOKS].sort()).toEqual(LOOK_IDS.filter((id) => lookById(id).price > 0).sort());
-    expect([...SCENE_LOOKS].sort()).toEqual(
-      LOOK_IDS.filter((id) => lookById(id).tier === 'premium').sort(),
-    );
-    expect(lookById('neon').price).toBe(49_000);
-    expect(lookById('expo').price).toBe(99_000);
-  });
+describe('legacy purchase identifiers', () => {
 
   it('names each look’s product after it', () => {
     expect(lookProductId('lantern')).toBe('ai.sixpm.app.look.lantern');
@@ -73,11 +65,11 @@ describe('resolveLook', () => {
 
 
 describe('SpendMate built-in themes', () => {
-  it('offers exactly Emerald, Midnight and Sand', () => {
-    expect(THEME_IDS).toEqual(['emerald', 'midnight', 'sand']);
+  it('offers only Clean White', () => {
+    expect(THEME_IDS).toEqual(['white']);
   });
 
-  it('gives free customers all three themes', () => {
+  it('gives free customers Clean White', () => {
     expect([...usableThemes(FREE_CUSTOMER)]).toEqual(THEME_IDS);
     for (const theme of THEME_IDS) {
       expect(canUseTheme(theme, FREE_CUSTOMER)).toBe(true);

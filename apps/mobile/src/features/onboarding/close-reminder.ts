@@ -1,6 +1,5 @@
 import { reminderPermissionOf } from '../reminders/reminder-permission';
 import {
-  closeRemindersAhead,
   DEFAULT_CLOSE_AT,
   type LocalDate,
   type NotificationKind,
@@ -11,7 +10,6 @@ import { t, type Language } from '@6pm/i18n';
 import {
   cancelNotifications,
   FIRST_CATCH_ID,
-  scheduleNotifications,
 } from '../reminders/notification-schedule';
 
 /**
@@ -70,28 +68,6 @@ export function channelNames(language: Language): Record<NotificationKind, strin
     capture: t(language, 'notify.channel.capture'),
     reminders: t(language, 'notify.channel.reminders'),
   };
-}
-
-const CLOSE_ONLY: ReadonlySet<NotificationKind> = new Set(['close']);
-
-/**
- * Schedules the close reminder once on each of the coming money days, at the close time, leaving
- * out days already closed, in its plain words. Onboarding and a restore set it up this way; the
- * reminder sync then rebuilds every notification with the day's news in it.
- */
-export function scheduleCloseReminder(
-  language: Language,
-  closeAt: string,
-  closedDays: Iterable<LocalDate> = [],
-): Promise<void> {
-  const body = closeReminderText(language, closeAt);
-  const requests = closeRemindersAhead(new Date(), closeAt, new Set(closedDays)).map((slot) => ({
-    id: `${CLOSE_REMINDER_PREFIX}${slot.day}`,
-    kind: 'close' as const,
-    at: slot.at,
-    body,
-  }));
-  return scheduleNotifications(requests, channelNames(language), CLOSE_ONLY);
 }
 
 /** No more reminders: after Delete all data, until onboarding sets one again. */

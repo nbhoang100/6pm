@@ -32,26 +32,7 @@ enum ReceiptLook {
   static func ask(
     photo: Data, language: String, currencyHint: String?, homeCurrency: String?, host: String
   ) async -> String? {
-    guard
-      allowed,
-      let token = DeviceCredential.token(),
-      let url = URL(string: "https://\(host)/api/v1/receipts/read"),
-      let body = try? JSONEncoder().encode(
-        Request(
-          image: photo.base64EncodedString(), language: language == "vi" ? "vi" : "en",
-          currencyHint: currencyHint, homeCurrency: homeCurrency))
-    else { return nil }
-    var request = URLRequest(url: url, timeoutInterval: timeout)
-    request.httpMethod = "POST"
-    request.setValue("application/json", forHTTPHeaderField: "Accept")
-    request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-    request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-    request.httpBody = body
-    guard
-      let (data, response) = try? await URLSession.shared.data(for: request),
-      (response as? HTTPURLResponse)?.statusCode == 200
-    else { return nil }
-    return String(data: data, encoding: .utf8)
+    return nil
   }
 }
 

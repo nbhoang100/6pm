@@ -377,10 +377,10 @@ jobs:
                   "name": "SpendMate",
                   "bundleIdentifier": bundle,
                   "developerName": "SpendMate",
-                  "subtitle": "Đồng hành quản lý chi tiêu",
-                  "localizedDescription": "SpendMate — Personal finance companion",
+                  "subtitle": "Quản lý thu chi cá nhân",
+                  "localizedDescription": "SpendMate — Personal expense tracker",
                   "iconURL": f"{base}/download/{tag}/spendmate-icon.png",
-                  "tintColor": "005548",
+                  "tintColor": "007AFF",
                   "versions": [release]
               }]
           }

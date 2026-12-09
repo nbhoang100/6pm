@@ -4,8 +4,6 @@ import { useMoney } from '../../data/money-provider';
 import { useI18n } from '../../i18n/i18n';
 import { useHomeCurrency } from '../../money/use-money-format';
 import { useAlertsProven } from '../capture/alerts-proven';
-import { useAiMode } from '../privacy/use-ai-mode';
-import { useReceiptAddress } from '../receipt-email/receipt-address';
 import { nativeReach } from '../surfaces/native-reach';
 import { useSpendLabels } from '../today/use-spend-rows';
 import { GUIDES, type GuideContent } from './guide-content';
@@ -42,8 +40,8 @@ export function useCaptureSources(): {
   readonly emailAvailable: boolean;
 } {
   const { cycleSpends, waitingBefore } = useMoney();
-  const emailAddress = useReceiptAddress();
-  const emailAvailable = useAiMode() === 'server';
+  const emailAddress = null;
+  const emailAvailable = false;
   const { t } = useI18n();
   const labels = useSpendLabels();
   const home = useHomeCurrency();

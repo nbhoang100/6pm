@@ -10,15 +10,12 @@ import { DatabaseGate } from '../db/database-gate';
 import { UpdateHost } from '../features/updates/update-host';
 import { BackupHost } from '../features/backup/backup-host';
 import { DevCommands } from '../features/dev/dev-commands';
-import { CloseReminderSync } from '../features/reminders/close-reminder-sync';
 import { ReminderTap } from '../features/reminders/reminder-tap';
 import { SurfacesSync } from '../features/surfaces/surfaces-sync';
 import { LookSettingsProvider, useThemeLook } from '../features/looks/look-settings-provider';
 import { MemberCompanionForm } from '../features/purchases/member-companion-form';
-import { AppIconSync } from '../features/app-icon/app-icon-sync';
 import { ImportRepairSync } from '../features/import/import-repair-sync';
 import { FunnelSync } from '../features/funnel/funnel-sync';
-import { readSharedAiMode } from '../features/privacy/ai-mode-share';
 import { applyAiModeToCrashReports } from '../features/privacy/crash-reports';
 import { AiModeSync } from '../features/privacy/use-ai-mode';
 import { PurchasesProvider } from '../features/purchases/purchases-provider';
@@ -41,7 +38,7 @@ void SplashScreen.preventAutoHideAsync();
 
 // Crash reports follow the AI mode, read from the App Group before the database has opened: never
 // started in on-device mode. `AiModeSync` applies the database's own mode once it is open.
-applyAiModeToCrashReports(readSharedAiMode() ?? 'server');
+applyAiModeToCrashReports('device');
 SplashScreen.setOptions({ duration: 280, fade: true });
 
 // Home sits under every route, so a screen opened cold by a link (a widget's Scan or Quick add, a
@@ -93,7 +90,6 @@ function Screens() {
         <Stack.Screen name="scan" options={hinged ? takeover : pageSheet} />
         <Stack.Screen name="ask" options={pageSheet} />
         <Stack.Screen name="inbox" options={edgeSheet} />
-        <Stack.Screen name="close" options={takeover} />
         <Stack.Screen name="first-catch" options={takeover} />
         <Stack.Screen name="spend/[id]" options={edgeSheet} />
         <Stack.Screen name="split" options={edgeSheet} />
@@ -107,7 +103,6 @@ function Screens() {
         <Stack.Screen name="held-year" options={edgeSheet} />
         <Stack.Screen name="year-files" options={edgeSheet} />
         <Stack.Screen name="receiving-account" options={edgeSheet} />
-        <Stack.Screen name="missed-day" options={drawnSheet} />
         <Stack.Screen name="money-diary" options={sheet} />
         <Stack.Screen name="day" options={takeover} />
         <Stack.Screen name="share-card" options={sheet} />
@@ -159,7 +154,7 @@ function PlanTheme({ children }: { readonly children: ReactNode }) {
   const { plan } = useMoney();
   const themeLook = useThemeLook();
   return (
-    <ThemeProvider {...themeLook} serious={plan?.serious ?? false}>
+    <ThemeProvider {...themeLook}>
       {children}
     </ThemeProvider>
   );
@@ -188,11 +183,9 @@ function RootLayout() {
                                   <Screens />
                                 </UndoHost>
                               </TogetherProvider>
-                              <CloseReminderSync />
                               <ReminderTap />
                               <BackupHost />
                               <SurfacesSync />
-                              <AppIconSync />
                               <ImportRepairSync />
                               <FunnelSync />
                               {__DEV__ ? <DevCommands /> : null}

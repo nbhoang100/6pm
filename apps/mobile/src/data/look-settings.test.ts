@@ -40,20 +40,20 @@ describe('theme settings', () => {
   );
 
   it.each([
-    ['basic', 'sand'],
-    ['golden', 'sand'],
-    ['glaze', 'sand'],
-    ['riso', 'sand'],
-    ['cafe', 'sand'],
-    ['paper', 'sand'],
-    ['neon', 'midnight'],
-    ['expo', 'midnight'],
-    ['lantern', 'midnight'],
-    ['lacquer', 'emerald'],
-    ['monsoon', 'emerald'],
-    ['emerald', 'emerald'],
-    ['midnight', 'midnight'],
-    ['sand', 'sand'],
+    ['basic', 'white'],
+    ['golden', 'white'],
+    ['glaze', 'white'],
+    ['riso', 'white'],
+    ['cafe', 'white'],
+    ['paper', 'white'],
+    ['neon', 'white'],
+    ['expo', 'white'],
+    ['lantern', 'white'],
+    ['lacquer', 'white'],
+    ['monsoon', 'white'],
+    ['emerald', 'white'],
+    ['midnight', 'white'],
+    ['sand', 'white'],
   ])('migrates %s to %s', (old, expected) => {
     expect(parseLookSettings(JSON.stringify({
       look: old,
@@ -69,15 +69,15 @@ describe('theme settings', () => {
     expect(parseLookSettings(JSON.stringify({
       look: 'midnight',
       config: 'obsolete',
-    })).look).toBe('midnight');
+    })).look).toBe('white');
   });
 
-  it('defaults unknown themes to Emerald', () => {
+  it('defaults unknown themes to Clean White', () => {
     expect(parseLookSettings('{"look":"unknown"}').look)
-      .toBe('emerald');
+      .toBe('white');
   });
 
-  it.each(['emerald', 'midnight', 'sand'] as const)(
+  it.each(['white'] as const)(
     'persists only the selected theme: %s',
     async (look) => {
       const { db, raw } = database();
@@ -92,17 +92,17 @@ describe('theme settings', () => {
     },
   );
 
-  it('allows all three themes without purchase ownership', async () => {
+  it('allows Clean White without purchase ownership', async () => {
     const { db } = database();
     const store = createLookSettingsStore(db, DEFAULT_LOOK_SETTINGS);
 
-    for (const look of ['emerald', 'midnight', 'sand'] as const) {
+    for (const look of ['white'] as const) {
       expect(store.setLook(look, () => false)).toBe(true);
       expect(store.getSnapshot().look).toBe(look);
     }
 
     await store.reload();
-    expect(store.getSnapshot().look).toBe('sand');
+    expect(store.getSnapshot().look).toBe('white');
   });
 
   it('notifies subscribers and supports unsubscribe', () => {
@@ -111,11 +111,11 @@ describe('theme settings', () => {
     const listener = jest.fn();
     const unsubscribe = store.subscribe(listener);
 
-    store.setLook('midnight', () => true);
+    store.setLook('white', () => true);
     expect(listener).toHaveBeenCalledTimes(1);
 
     unsubscribe();
-    store.setLook('sand', () => true);
+    store.setLook('white', () => true);
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
@@ -123,14 +123,14 @@ describe('theme settings', () => {
     const { db, raw } = database();
     const store = createLookSettingsStore(db, DEFAULT_LOOK_SETTINGS);
 
-    store.setLook('midnight', () => true);
-    store.setLook('sand', () => true);
-    store.setLook('emerald', () => true);
+    store.setLook('white', () => true);
+    store.setLook('white', () => true);
+    store.setLook('white', () => true);
 
     await store.reload();
 
-    expect(JSON.parse(raw()!)).toEqual({ look: 'emerald' });
-    expect(store.getSnapshot().look).toBe('emerald');
+    expect(JSON.parse(raw()!)).toEqual({ look: 'white' });
+    expect(store.getSnapshot().look).toBe('white');
   });
 
   it('recovers after a failed write', async () => {
@@ -143,20 +143,20 @@ describe('theme settings', () => {
       db, DEFAULT_LOOK_SETTINGS, onError,
     );
 
-    store.setLook('midnight', () => true);
-    store.setLook('sand', () => true);
+    store.setLook('white', () => true);
+    store.setLook('white', () => true);
 
     await store.reload();
 
     expect(onError).toHaveBeenCalledTimes(1);
-    expect(store.getSnapshot().look).toBe('sand');
+    expect(store.getSnapshot().look).toBe('white');
   });
 
   it('reloads defaults after settings are deleted', async () => {
     const { db, seed } = database();
     const store = createLookSettingsStore(db, DEFAULT_LOOK_SETTINGS);
 
-    store.setLook('midnight', () => true);
+    store.setLook('white', () => true);
     await store.reload();
 
     seed(null);

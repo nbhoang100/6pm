@@ -58,10 +58,6 @@ struct ShareCardView: View {
 
   private var header: some View {
     HStack(spacing: 10) {
-      if model.showsCompanion, let companion = CompanionPicture.calm40() {
-        Image(uiImage: companion).resizable().frame(width: 40, height: 40)
-          .accessibilityHidden(true)
-      }
       VStack(alignment: .leading, spacing: 1) {
         Text(model.text("title")).font(ShareFont.body(17, weight: 650))
         Text(model.readLine).font(ShareFont.body(13)).foregroundStyle(Ink.soft)

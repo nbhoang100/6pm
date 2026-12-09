@@ -1,60 +1,41 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
-import { generate } from '../src/ai/anthropic';
-import { ApiError } from '../src/errors';
-
-import { anthropicAnswer } from './anthropic-stand-in';
+import { generate, readImage } from '../src/ai/anthropic';
 
 const request = {
-  system: 'Say hello.',
-  prompt: 'Hello',
+  system: 'Offline test',
+  prompt: 'Offline test',
   schema: z.object({ greeting: z.string() }),
   maxTokens: 64,
+  timeoutMs: 300,
 };
 
-/** A model that never answers: the call hangs until it is aborted. */
-function hanging(_url: unknown, init?: RequestInit): Promise<Response> {
-  return new Promise((_resolve, reject) => {
-    init?.signal?.addEventListener('abort', () =>
-      reject(new DOMException('aborted', 'AbortError')),
-    );
-  });
-}
+describe('SpendMate offline model boundary', () => {
+  it('rejects text generation without a network request', async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>();
 
-describe('generate', () => {
-  it('tries again after a busy provider, within the time it was given', async () => {
-    let calls = 0;
-    const answer = await generate(
-      {
-        apiKey: 'test',
-        fetch: () => {
-          calls += 1;
-          return Promise.resolve(
-            calls === 1
-              ? Response.json(
-                  { type: 'error', error: { type: 'overloaded_error' } },
-                  { status: 529 },
-                )
-              : anthropicAnswer({ greeting: 'hi' }),
-          );
-        },
-      },
-      { ...request, timeoutMs: 3_000, totalMs: 3_000 },
-    );
-    expect(calls).toBe(2);
-    expect(answer.output).toEqual({ greeting: 'hi' });
+    await expect(
+      generate({ apiKey: 'test', fetch }, request),
+    ).rejects.toMatchObject({
+      code: 'model_unavailable',
+    });
+
+    expect(fetch).not.toHaveBeenCalled();
   });
 
-  it('ends a slow call, second attempt included, by its total time', async () => {
-    const started = Date.now();
-    const failure = await generate(
-      { apiKey: 'test', fetch: hanging },
-      { ...request, timeoutMs: 300, totalMs: 300 },
-    ).catch((error: unknown) => error);
-    expect(failure).toBeInstanceOf(ApiError);
-    expect((failure as ApiError).code).toBe('model_timeout');
-    // A second 300 ms attempt after the SDK's backoff would end past 700 ms.
-    expect(Date.now() - started).toBeLessThan(650);
+  it('rejects image generation without uploading a receipt', async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>();
+
+    await expect(
+      readImage(
+        { apiKey: 'test', fetch },
+        { ...request, image: 'test-image' },
+      ),
+    ).rejects.toMatchObject({
+      code: 'model_unavailable',
+    });
+
+    expect(fetch).not.toHaveBeenCalled();
   });
 });

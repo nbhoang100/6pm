@@ -21,7 +21,6 @@ const TAB = {
   share: 'onboarding.catch.share.tab',
   wallet: 'onboarding.catch.wallet.tab',
   alerts: 'onboarding.catch.alerts.tab',
-  email: 'onboarding.catch.email.tab',
   add: 'onboarding.catch.add.tab',
   lock: 'onboarding.catch.lock.tab',
 } as const satisfies Readonly<Record<CatchWay, StringKey>>;

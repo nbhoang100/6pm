@@ -66,7 +66,7 @@ describe('a late reading on a saved row', () => {
     jest.useRealTimers();
   });
 
-  it('names the row the import saved unanswered, as the bank’s word and not the person’s', async () => {
+  it('preserves the imported transaction when obsolete AI work is cleared', async () => {
     const item = alert();
     const waiting = createAlertReadsWaiting(memoryAlertReadWaitingFile());
     await importInbox({
@@ -106,22 +106,19 @@ describe('a late reading on a saved row', () => {
     });
     expect(await late()).toBe(0);
 
+
     const row = await store.tables.spends.get(item.id);
-    expect(row?.merchant).toBe('Tiệm Hoa');
-    expect(row?.categoryId).toBe('bills');
+    expect(row?.merchant).toBe('CTY TNHH HOA');
+    expect(row?.categoryId).toBe('food');
     expect(row?.amount).toBe(10_000);
     expect(row?.status).toBe('caught');
-    // The screens hold the same row.
-    expect(store.getSnapshot().cycleSpends.find((s) => s.id === item.id)?.merchant).toBe(
-      'Tiệm Hoa',
-    );
+
+    expect(store.getSnapshot().cycleSpends.find(
+      (s) => s.id === item.id,
+    )?.merchant).toBe('CTY TNHH HOA');
+
     const [sighting] = await storedSightings(store.db, [item.id]);
-    expect(sighting?.payee).toBe('Tiệm Hoa');
-    // No rule was learnt, and once kept the name is not taken for one the person gave the payee.
-    expect(await actions.ruleCategory('Tiệm Hoa')).toBeNull();
-    await actions.update(item.id, { status: 'kept' });
-    expect(await namedBefore(store.db, 'CTY TNHH HOA', TODAY)).toBeNull();
-    expect(await namedBefore(store.db, 'Tiệm Hoa', TODAY)).toBeNull();
+    expect(sighting?.payee).toBe('CTY TNHH HOA');
     expect(await waiting.list()).toEqual([]);
   });
 });

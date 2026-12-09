@@ -108,9 +108,6 @@ describe('Log in 6pm on a phone counting dollars', () => {
     expect(result.amountText).toBe('S$10');
   });
 
-  it('reads what was said to Siri in dollars', () => {
-    expect(logged('coffee, twelve', null).item).toMatchObject({ amount: 1200, source: 'voice' });
-  });
 });
 
 describe('a shared receipt on a phone counting dollars', () => {

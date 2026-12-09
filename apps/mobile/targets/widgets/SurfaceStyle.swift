@@ -90,9 +90,7 @@ enum SurfaceFont {
   /// The look's display face at a size, set as the app sets it: weight 500, optical size following
   /// the size where the face has that axis; SF Pro at that weight for the looks that keep it.
   static func display(_ name: String?, size: CGFloat, weight: CGFloat = 500) -> Font {
-    if name == systemDisplay { return body(size: size, weight: weight) }
-    return font(
-      name ?? defaultDisplay, size: size, axes: [wght: weight, opsz: min(96, max(12, size))])
+    body(size: size, weight: weight)
   }
 
   /// The postcards' kickers: IBM Plex Mono, as the prototype's mono face.

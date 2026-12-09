@@ -110,7 +110,7 @@ export function pendingPayState(
     paid: t('surfaces.activity.paid'),
     paidIcon: glyphOf('check'),
     path: `/app/spend/${encodeURIComponent(spend.id)}`,
-    companion: serious ? null : 'think',
+    companion: null,
     accent: palette.accent,
     onAccent: planInk.onAccent,
   };

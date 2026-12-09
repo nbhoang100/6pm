@@ -34,13 +34,12 @@ export function SettingsPage({
   readonly children: ReactNode;
 }) {
   const safe = useSafeAreaInsets();
-  const { palette } = useTheme();
 
   return (
     <View style={{
       flex: 1,
       paddingTop: safe.top,
-      backgroundColor: palette.sheetSolid,
+      backgroundColor: '#FFFFFF',
     }}>
       <SettingsPageTop title={title} />
       <ScrollView

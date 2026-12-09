@@ -149,7 +149,7 @@ describe('pendingPayState', () => {
     const state = pendingPayState(newer, {
       t: (key, ...params) => translate('en', key, ...params),
       format: moneyFormat(moneyLocale(VND, 'en')),
-      palette: spendmatePalette('sand'),
+      palette: spendmatePalette('white'),
       serious: false,
     });
     expect(state).toMatchObject({
@@ -159,7 +159,7 @@ describe('pendingPayState', () => {
       short: '45k',
       paid: 'Paid',
       path: '/app/spend/b',
-      companion: 'think',
+      companion: null,
       amount: { prefix: '', number: '45.000', suffix: '₫' },
       detail: 'to Phở Hòa',
       bankCaption: 'Waiting · tap when paid',
@@ -168,7 +168,7 @@ describe('pendingPayState', () => {
     const serious = pendingPayState(newer, {
       t: (key, ...params) => translate('vi', key, ...params),
       format: moneyFormat(moneyLocale(VND, 'vi')),
-      palette: spendmatePalette('sand'),
+      palette: spendmatePalette('white'),
       serious: true,
     });
     expect(serious.companion).toBeNull();
@@ -181,7 +181,7 @@ describe('pendingPayState', () => {
       {
         t: (key, ...params) => translate('en', key, ...params),
         format: moneyFormat(moneyLocale(VND, 'en')),
-        palette: spendmatePalette('sand'),
+        palette: spendmatePalette('white'),
         serious: false,
       },
     );
@@ -191,7 +191,7 @@ describe('pendingPayState', () => {
 
   it('writes a large waiting payment the short way of the app’s language', () => {
     const big = { ...newer, amount: 1_250_000 };
-    const palette = spendmatePalette('sand');
+    const palette = spendmatePalette('white');
     const inEnglish = pendingPayState(big, {
       t: (key, ...params) => translate('en', key, ...params),
       format: moneyFormat(moneyLocale(VND, 'en')),

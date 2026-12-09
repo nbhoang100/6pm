@@ -1,5 +1,4 @@
 
-import { useState } from 'react';
 import {
   Text,
   View,
@@ -9,45 +8,23 @@ import Animated, {
   useReducedMotion,
 } from 'react-native-reanimated';
 
-import {
-  type ThemeId,
-} from '@6pm/theme';
 
 import {
   useI18n,
   type I18n,
 } from '../../i18n/i18n';
 
-import type {
-  CompanionForm,
-  CompanionMood,
-} from '../../ui/companion/companion-mood';
 
 import { useDesignInsets } from '../../ui/layout/design-insets';
 import { usePhoneColumn } from '../../ui/layout/phone-column';
 import { SystemBars } from '../../ui/layout/system-bars';
 import { body as textBody } from '../../ui/type/fonts';
-import { haptics } from '../../ui/haptics';
+
+
+
+
 
 import {
-  useLookSettings,
-  useLookSettingsStore,
-} from '../looks/look-settings-provider';
-
-import {
-  useCompanionSettings,
-  useCompanionSettingsStore,
-} from '../companion/companion-settings-provider';
-
-import {
-  canUseCompanion,
-  resolveCompanion,
-} from '../purchases/entitlement';
-
-import { useEntitlement } from '../purchases/purchases-provider';
-
-import {
-  CompanionLine,
   OnboardingCta,
   OnboardingHeader,
 } from './onboarding-chrome';
@@ -58,7 +35,6 @@ import {
 } from './onboarding-motion';
 
 import { onboardingPalette } from './onboarding-palette';
-import { OnboardingSky } from './onboarding-sky';
 
 import { StepWelcome } from './step-welcome';
 import { StepMoneyWays } from './step-money-ways';
@@ -66,100 +42,16 @@ import { StepEachPay } from './step-each-pay';
 import { StepAsItComes } from './step-as-it-comes';
 import { StepMoneyIn } from './step-money-in';
 import { StepBills } from './step-bills';
-import { StepLook } from './step-look';
-import { StepCompanion } from './step-companion';
 
-import { ordinalDay } from './step-parts';
 
 import {
   WELCOME_STEP,
   MONEY_IN_STEP,
   BILLS_STEP,
-  LOOK_STEP,
-  COMPANION_STEP,
   LAST_STEP,
   useOnboarding,
   type Onboarding,
 } from './use-onboarding';
-
-/**
- * Preserve the original companion dialogue for
- * income and fixed bills.
- */
-function stepLine(
-  o: Onboarding,
-  i18n: I18n,
-): string | null {
-  const { t } = i18n;
-
-  switch (o.step) {
-    case MONEY_IN_STEP:
-      return moneyLine(o, i18n);
-
-    case BILLS_STEP:
-      return o.nav.index >= o.deck.length
-        ? t('onboarding.line.billsDone')
-        : o.bills.length
-          ? t('onboarding.line.billsSoFar', {
-              count: o.bills.length,
-            })
-          : t('onboarding.line.billsStart');
-
-    default:
-      return null;
-  }
-}
-
-/**
- * Keep the original income dialogue and
- * follow-up pages.
- */
-function moneyLine(
-  o: Onboarding,
-  i18n: I18n,
-): string {
-  const { t } = i18n;
-
-  switch (o.page) {
-    case 'ways':
-      return t(
-        `onboarding.line.reach${Math.min(
-          4,
-          o.reach.ways.length,
-        ) as 0 | 1 | 2 | 3 | 4}`,
-      );
-
-    case 'pay':
-      return o.reach.every === 'twiceMonthly'
-        ? t('onboarding.line.payTwice')
-        : t(`onboarding.line.payDay${o.reach.weekday}`);
-
-    case 'asItComes':
-      return t('onboarding.line.landed');
-
-    case 'salary':
-      return o.payday.kind === 'varies'
-        ? t('onboarding.line.paydayVaries')
-        : o.payday.kind === 'lastDay'
-          ? t('onboarding.line.paydayLast')
-          : t('onboarding.line.paydayDay', {
-              day: ordinalDay(i18n, o.payday.day),
-            });
-  }
-}
-
-function stepMood(o: Onboarding): CompanionMood {
-  if (o.step === MONEY_IN_STEP) return 'think';
-
-  if (
-    o.step === BILLS_STEP &&
-    o.nav.index >= o.deck.length
-  ) {
-    return 'happy';
-  }
-
-  return 'calm';
-}
 
 /**
  * The primary button for each step.
@@ -167,7 +59,10 @@ function stepMood(o: Onboarding): CompanionMood {
 function ctaFor(o: Onboarding, i18n: I18n) {
   const { t, language } = i18n;
 
-  if (o.step === LAST_STEP) {
+  if (
+    o.step === LAST_STEP &&
+    o.nav.index >= o.deck.length
+  ) {
     return {
       label:
         language === 'vi'
@@ -201,8 +96,6 @@ function ctaFor(o: Onboarding, i18n: I18n) {
  * 1. Welcome
  * 2. Income
  * 3. Fixed bills
- * 4. Theme
- * 5. Companion
  */
 export function OnboardingFlow({
   startStep = WELCOME_STEP,
@@ -221,120 +114,23 @@ export function OnboardingFlow({
   const i18n = useI18n();
   const reduceMotion = useReducedMotion();
 
-  const { top, bottom, insets } = useDesignInsets();
+  const { top, bottom } = useDesignInsets();
   const column = usePhoneColumn();
 
   const pal = onboardingPalette(o.step);
   const cta = ctaFor(o, i18n);
 
-  // The entitlement hook returns an object
-  // containing the actual customer state.
-  const { customer } = useEntitlement();
-
-  const lookSettings = useLookSettings();
-  const lookStore = useLookSettingsStore();
-
-  const companionSettings = useCompanionSettings();
-  const companionStore = useCompanionSettingsStore();
-
-  const [selectedLook, setSelectedLook] =
-    useState<ThemeId>(lookSettings.look);
-
-  const [selectedCompanion, setSelectedCompanion] =
-    useState<CompanionForm>(() =>
-      resolveCompanion(
-        companionSettings,
-        customer,
-      ),
-    );
-
-  const [selectionError, setSelectionError] =
-    useState(false);
-
-  const allowedLook = (_look: ThemeId) => true;
-
-  const allowedCompanion = (form: CompanionForm) =>
-    canUseCompanion(form, customer);
-
-  const pickLook = (look: ThemeId) => {
-    if (!allowedLook(look)) return;
-
-    setSelectionError(false);
-
-    if (selectedLook !== look) {
-      haptics.tap();
-      setSelectedLook(look);
-    }
-  };
-
-  const pickCompanion = (form: CompanionForm) => {
-    if (!allowedCompanion(form)) return;
-
-    setSelectionError(false);
-
-    if (selectedCompanion !== form) {
-      haptics.tap();
-      setSelectedCompanion(form);
-    }
-  };
-
-  /**
-   * Confirm the selected appearance using the
-   * existing settings stores.
-   */
   const next = () => {
-    if (o.leaving) return;
-
-    setSelectionError(false);
-
-    if (o.step === LOOK_STEP) {
-      const saved = lookStore.setLook(
-        selectedLook,
-        allowedLook,
-      );
-
-      if (!saved) {
-        setSelectionError(true);
-        return;
-      }
-    }
-
-    if (o.step === COMPANION_STEP) {
-      if (!allowedCompanion(selectedCompanion)) {
-        setSelectionError(true);
-        return;
-      }
-
-      companionStore.choose(
-        selectedCompanion,
-        allowedCompanion,
-      );
-
-      // Preserve the existing app icon settings.
-    }
-
-    o.next();
+    if (!o.leaving) o.next();
   };
 
-  /**
-   * Skip without saving an unconfirmed
-   * appearance selection.
-   */
   const skip = () => {
-    if (o.leaving) return;
-
-    setSelectionError(false);
-    o.skip();
+    if (!o.leaving) o.skip();
   };
 
   const back = () => {
-    if (o.leaving) return;
-
-    setSelectionError(false);
-    o.back();
+    if (!o.leaving) o.back();
   };
-
-  const line = stepLine(o, i18n);
 
   const content = (() => {
     switch (o.step) {
@@ -412,24 +208,6 @@ export function OnboardingFlow({
           />
         );
 
-      case LOOK_STEP:
-        return (
-          <StepLook
-            pal={pal}
-            selected={selectedLook}
-            onPick={pickLook}
-          />
-        );
-
-      case COMPANION_STEP:
-        return (
-          <StepCompanion
-            pal={pal}
-            selected={selectedCompanion}
-            canUse={allowedCompanion}
-            onPick={pickCompanion}
-          />
-        );
 
       default:
         return null;
@@ -438,26 +216,17 @@ export function OnboardingFlow({
 
   const paged = o.step === MONEY_IN_STEP;
 
-  const ownEntrance =
-    o.step === WELCOME_STEP ||
-    o.step === LOOK_STEP ||
-    o.step === COMPANION_STEP;
+  const ownEntrance = o.step === WELCOME_STEP;
 
   const ownButton = o.step === WELCOME_STEP;
 
-  const showSkip =
-    o.step === BILLS_STEP ||
-    o.step === LOOK_STEP ||
-    o.step === COMPANION_STEP;
+  const showSkip = false;
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1, backgroundColor: "#FFFFFF" }}>
       <SystemBars dark={pal.dark} />
 
-      <OnboardingSky
-        step={o.step}
-        safeTop={insets.top}
-      />
+
 
       <View
         style={{
@@ -477,18 +246,6 @@ export function OnboardingFlow({
           onSkip={skip}
         />
 
-        {line !== null ? (
-          <CompanionLine
-            step={o.step}
-            line={line}
-            mood={stepMood(o)}
-            pal={pal}
-            top={top(112)}
-            {...(o.step === MONEY_IN_STEP
-              ? { page: o.page }
-              : {})}
-          />
-        ) : null}
 
         <Animated.View
           key={
@@ -520,21 +277,6 @@ export function OnboardingFlow({
           {content}
         </Animated.View>
 
-        {selectionError ? (
-          <Text
-            accessibilityRole="alert"
-            style={{
-              ...textBody(13, 500),
-              color: pal.ink,
-              textAlign: 'center',
-              marginBottom: 12,
-            }}
-          >
-            {i18n.language === 'vi'
-              ? 'Không thể lưu lựa chọn này. Vui lòng chọn lại.'
-              : 'Unable to save this selection. Please try again.'}
-          </Text>
-        ) : null}
 
         {ownButton ? null : (
           <OnboardingCta

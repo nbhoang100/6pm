@@ -1,8 +1,9 @@
+import type { WordResponse } from '@6pm/domain';
 import { z } from 'zod';
 
 import { remember, type Fact, type LocalDate, type Moment, type SaidFact } from '@6pm/domain';
 
-import type { ModelLine } from './word-chain';
+export type ModelLine = WordResponse;
 
 /**
  * What the companion remembers between launches, in one settings row: the facts it has said (so

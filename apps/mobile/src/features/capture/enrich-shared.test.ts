@@ -3,10 +3,9 @@ import { describe, expect, it, jest } from '@jest/globals';
 import type { InboxSpend } from '@6pm/domain';
 
 import type { ApiRequest } from '../api/api-client';
-import { ApiRequestError } from '../api/api-error';
 import type { AiMode } from '../privacy/ai-mode';
 import { aiModeSettings } from '../privacy/ai-mode-stand-in';
-import { createEnrichShared, NAME_MERCHANT_TIMEOUT_MS } from './enrich-shared';
+import { createEnrichShared } from './enrich-shared';
 
 const shared = (receipt: Partial<NonNullable<InboxSpend['receipt']>> = {}): InboxSpend => ({
   v: 1,
@@ -51,73 +50,38 @@ function setup(
   return { enrich, request };
 }
 
-describe('naming a shared receipt', () => {
-  it('asks the server once, briefly, with no digit, and takes the name it gives', async () => {
-    const { enrich, request } = setup(() =>
-      Promise.resolve({ merchant: 'Circle K', category: 'Shopping' }),
-    );
-    const named = await enrich(shared());
-    expect(named).toMatchObject({ merchant: 'Circle K', categoryId: 'shopping' });
-    expect(request).toHaveBeenCalledTimes(1);
-    const call = request.mock.calls[0]?.[0];
-    expect(call).toMatchObject({
-      method: 'POST',
-      path: '/v1/name-merchant',
-      timeoutMs: NAME_MERCHANT_TIMEOUT_MS,
-      body: { categories: ['Food', 'Shopping'] },
-    });
-    expect(JSON.stringify(call?.body)).not.toMatch(/\d/);
-  });
 
-  it('keeps the category the extension filed', async () => {
-    const { enrich } = setup(() => Promise.resolve({ merchant: 'Circle K', category: 'Food' }));
+describe('offline shared receipts', () => {
+  for (const mode of ['server', 'device'] as const) {
+    it(`keeps the complete receipt in ${mode} mode`, async () => {
+      const { enrich, request } = setup(
+        () => Promise.resolve({ merchant: 'Other', category: 'Food' }),
+        null,
+        mode,
+      );
+
+      const item = shared();
+      const before = JSON.stringify(item);
+
+      expect(await enrich(item)).toEqual(item);
+      expect(JSON.stringify(item)).toBe(before);
+      expect(request).not.toHaveBeenCalled();
+    });
+  }
+
+  it('preserves a manually chosen category', async () => {
+    const { enrich, request } = setup(() => Promise.resolve({}));
     const item = { ...shared(), categoryId: 'shopping' };
-    expect(await enrich(item)).toMatchObject({ merchant: 'Circle K', categoryId: 'shopping' });
-  });
 
-  it('leaves a sure name, a name a rule knows, and an older file alone', async () => {
-    const answer = () => Promise.resolve({ merchant: 'Circle K', category: 'Food' });
-    const sure = setup(answer);
-    expect(await sure.enrich(shared({ payeeSure: true }))).toEqual(shared({ payeeSure: true }));
-    const older = shared();
-    delete older.receipt?.payeeSure;
-    expect(await sure.enrich(older)).toEqual(older);
-    expect(sure.request).not.toHaveBeenCalled();
-
-    const ruled = setup(answer, 'shopping');
-    expect(await ruled.enrich(shared())).toEqual(shared());
-    expect(ruled.request).not.toHaveBeenCalled();
-  });
-
-  it('keeps the read name offline, on a timeout, or when the receipt does not say', async () => {
-    const offline = setup(() =>
-      Promise.reject(new ApiRequestError('network', 'POST /v1/name-merchant', true)),
-    );
-    expect(await offline.enrich(shared())).toEqual(shared());
-    const silent = setup(() => Promise.resolve({ merchant: ' ', category: 'Food' }));
-    expect(await silent.enrich(shared())).toMatchObject({
-      merchant: 'CONG TY TNHH VONG TRON DO',
-      categoryId: 'food',
-    });
-  });
-
-  it('sends nothing when no line is free of numbers', async () => {
-    const { enrich, request } = setup(() =>
-      Promise.resolve({ merchant: 'Circle K', category: 'Food' }),
-    );
-    expect(await enrich(shared({ namingLines: ['STK 0071'] }))).toEqual(
-      shared({ namingLines: ['STK 0071'] }),
-    );
+    expect(await enrich(item)).toEqual(item);
     expect(request).not.toHaveBeenCalled();
   });
 
-  it('sends nothing in on-device mode: the receipt keeps the name the phone read', async () => {
-    const { enrich, request } = setup(
-      () => Promise.resolve({ merchant: 'Circle K', category: 'Shopping' }),
-      null,
-      'device',
-    );
+  it('preserves legacy receipt formats', async () => {
+    const { enrich, request } = setup(() => Promise.resolve({}));
     const item = shared();
+    delete item.receipt?.payeeSure;
+
     expect(await enrich(item)).toEqual(item);
     expect(request).not.toHaveBeenCalled();
   });

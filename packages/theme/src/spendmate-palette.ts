@@ -1,7 +1,7 @@
 import type { Palette } from './look-types';
 import { themeTokens, type ThemeId } from './spendmate-theme';
 
-/** Shared static palette for SpendMate's three built-in themes. */
+/** Shared static palette for SpendMate's fixed Clean White appearance. */
 export function spendmatePalette(id: ThemeId): Palette {
   const t = themeTokens(id);
 

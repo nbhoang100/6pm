@@ -30,7 +30,6 @@ export interface ThemeProviderProps {
  */
 export function ThemeProvider({
   look = DEFAULT_THEME,
-  serious = false,
   children,
 }: ThemeProviderProps) {
   const kept = useRef<Theme | null>(null);
@@ -40,7 +39,6 @@ export function ThemeProvider({
     if (
       previous &&
       previous.look === look &&
-      previous.serious === serious &&
       samePalette(previous.palette, palette)
     ) {
       return previous;
@@ -48,8 +46,8 @@ export function ThemeProvider({
     // Before any child renders, so the text below is drawn in this look's faces.
     setDisplayFont(palette.dispFont);
     setUiFont(palette.uiFont);
-    return { look, serious, palette };
-  }, [look, serious]);
+    return { look, serious: false, palette };
+  }, [look]);
   kept.current = theme;
   return <ThemeContext value={theme}>{children}</ThemeContext>;
 }

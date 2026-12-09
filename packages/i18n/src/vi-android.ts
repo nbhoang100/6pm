@@ -58,7 +58,7 @@ export const viAndroid: { readonly [Key in keyof typeof enAndroid]: Entry } = {
   'receiptEmail.deviceMode.body':
     'Biên lai qua email cần máy chủ của chúng tôi đọc thư, nên tính năng này tắt khi SpendMate giữ AI ngay trên điện thoại. Bạn có thể quét biên lai thay thế.',
   'settings.privacyBody':
-    'Tiền của bạn nằm trên điện thoại này, được mã hoá. Để đọc câu hỏi Ask và viết lời của bạn đồng hành, SpendMate gửi tới Anthropic, một dịch vụ AI, câu hỏi hoặc vài thông tin về ngày của bạn: số tiền, tên nơi chi và danh mục, không bao giờ cả danh sách khoản chi. Ảnh biên lai mà điện thoại không đọc được cũng gửi tới đó. Anthropic không dùng chúng để huấn luyện và xoá trong vòng 30 ngày. Khi bạn đọc một khoản chi, giọng nói được gửi tới Deepgram để chuyển thành chữ. Ở mục AI phía trên, bạn có thể giữ tất cả những điều này trên điện thoại. Bản sao lưu chỉ rời máy khi bạn bật, và được mã hoá đầu cuối. Báo cáo sự cố gửi đến Sentry, không kèm số tiền, tên hay ghi chú; RevenueCat xử lý việc mua.',
+    'Tiền của bạn nằm trên điện thoại này, được mã hoá. Để đọc câu hỏi Ask và viết lời của bạn đồng hành, SpendMate gửi tới Anthropic, một dịch vụ AI, câu hỏi hoặc vài thông tin về ngày của bạn: số tiền, tên nơi chi và danh mục, không bao giờ cả danh sách khoản chi. Ảnh biên lai mà điện thoại không đọc được cũng gửi tới đó. Anthropic không dùng chúng để huấn luyện và xoá trong vòng 30 ngày. Ở mục AI phía trên, bạn có thể giữ tất cả những điều này trên điện thoại. Bản sao lưu chỉ rời máy khi bạn bật, và được mã hoá đầu cuối. Báo cáo sự cố gửi đến Sentry, không kèm số tiền, tên hay ghi chú; RevenueCat xử lý việc mua.',
 
   'scan.handoff.store': 'Điện thoại này chưa có {wallet}',
   'scan.handoff.savedQr':

@@ -11,13 +11,6 @@ import {
   ChooseAppsFrame,
   SendTestFrame,
 } from './walkthrough/alert-frames';
-import {
-  GmailAddAddressFrame,
-  GmailForwardingTabFrame,
-  GmailSettingsFrame,
-} from './walkthrough/gmail-frames-forward';
-import { GmailVerifyFrame } from './walkthrough/gmail-frames-verify';
-import { GmailFilterFrame, GmailForwardItFrame } from './walkthrough/gmail-frames-filter';
 import { ReceiptShareFrame, ShareCardFrame, ShareSheetFrame } from './walkthrough/share-frames';
 import { RunShortcutFrame } from './walkthrough/wallet-frames-action';
 import { AddShortcutFrame } from './walkthrough/wallet-frames-add';
@@ -38,12 +31,12 @@ interface StepPlan {
 }
 
 /** The ways that are set up step by step, each with its pictured screens. */
-export type WalkedSource = Extract<CaptureSource, 'wallet' | 'email' | 'share' | 'alerts'>;
+export type WalkedSource = Extract<CaptureSource, 'wallet' | 'share' | 'alerts'>;
 
 export function isWalked(source: CaptureSource): source is WalkedSource {
   // Android's listener is one switch in its settings: three short steps say it.
   if (source === 'alerts') return !nativeReach.alertListener;
-  return source === 'wallet' || source === 'email' || source === 'share';
+  return source === 'wallet' || source === 'share';
 }
 
 /**
@@ -228,57 +221,11 @@ const SHARE: readonly StepPlan[] = [
   },
 ];
 
-function emailPlan(address: string): readonly StepPlan[] {
-  return [
-    {
-      title: 'capture.walk.email.s1Title',
-      detail: 'capture.walk.email.s1Body',
-      loop: 4400,
-      still: 0.585,
-      frame: (t, s) => <GmailSettingsFrame t={t} scale={s.browserScale} address={address} />,
-    },
-    {
-      title: 'capture.walk.email.s2Title',
-      detail: 'capture.walk.email.s2Body',
-      loop: 4400,
-      still: 0.585,
-      frame: (t, s) => <GmailForwardingTabFrame t={t} scale={s.browserScale} address={address} />,
-    },
-    {
-      title: 'capture.walk.email.s3Title',
-      detail: 'capture.walk.email.s3Body',
-      loop: 5600,
-      still: 0.385,
-      frame: (t, s) => <GmailAddAddressFrame t={t} scale={s.browserScale} address={address} />,
-    },
-    {
-      title: 'capture.walk.email.s4Title',
-      detail: 'capture.walk.email.s4Body',
-      loop: 5000,
-      still: 0.525,
-      frame: (t, s) => <GmailVerifyFrame t={t} scale={s.browserScale} address={address} />,
-    },
-    {
-      title: 'capture.walk.email.s5Title',
-      detail: 'capture.walk.email.s5Body',
-      loop: 5600,
-      still: 0.645,
-      frame: (t, s) => <GmailFilterFrame t={t} scale={s.browserScale} address={address} />,
-    },
-    {
-      title: 'capture.walk.email.s6Title',
-      detail: 'capture.walk.email.s6Body',
-      loop: 5200,
-      still: 0.625,
-      frame: (t, s) => <GmailForwardItFrame t={t} scale={s.browserScale} address={address} />,
-    },
-  ];
-}
 
 /** A way's steps in the app's language; the email frames show the user's own address. */
 export function useWalkthroughSteps(
   source: WalkedSource,
-  emailAddress: string | null,
+  _emailAddress: string | null,
 ): readonly WalkthroughStep[] {
   const { t } = useI18n();
   const plan =
@@ -292,7 +239,7 @@ export function useWalkthroughSteps(
             : BANK_ALERT_SHORTCUT_READY
               ? ALERTS_LINKED
               : ALERTS_LINKED_EARLIER
-          : emailPlan(emailAddress ?? t('capture.email.step1Chip'));
+          : [];
   return plan.map((step, k) => ({
     id: `${source}-${k}`,
     title: t(step.title),

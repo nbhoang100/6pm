@@ -1,16 +1,10 @@
 import { Text, View } from 'react-native';
 import Animated, {
-  FadeIn,
-  Keyframe,
-  ReduceMotion,
   useAnimatedStyle,
-  useReducedMotion,
   withTiming,
 } from 'react-native-reanimated';
 
 import { useI18n } from '../../i18n/i18n';
-import { Companion } from '../../ui/companion/companion';
-import type { CompanionMood } from '../../ui/companion/companion-mood';
 import { Symbol } from '../../ui/icons/symbol';
 import type { SymbolName } from '../../ui/icons/symbols.generated';
 import { PressScale } from '../../ui/primitives/press-scale';
@@ -110,72 +104,6 @@ export function OnboardingHeader({
           <Text style={{ ...body(15, 600), color: pal.inkSoft }}>{t('onboarding.skip')}</Text>
         </PressScale>
       </Animated.View>
-    </View>
-  );
-}
-
-/** `bubbleIn`: scale .7 and 6 pt low to its place, from its tail at the bottom right. */
-function bubbleEntering(reduceMotion: boolean) {
-  return new Keyframe({
-    0: {
-      opacity: 0,
-      transform: [{ translateY: reduceMotion ? 0 : 6 }, { scale: reduceMotion ? 1 : 0.7 }],
-    },
-    100: { opacity: 1, transform: [{ translateY: 0 }, { scale: 1 }], easing: ease.bubble },
-  })
-    .duration(reduceMotion ? 200 : 350)
-    .reduceMotion(ReduceMotion.Never);
-}
-
-/** The companion at the top right with its line for the step; the bubble pops in on each step. */
-export function CompanionLine({
-  step,
-  line,
-  mood,
-  pal,
-  top,
-  page,
-}: {
-  readonly step: number;
-  readonly line: string;
-  readonly mood: CompanionMood;
-  readonly pal: OnboardingPalette;
-  readonly top: number;
-  /** A page within the step: the bubble pops in again on each one. */
-  readonly page?: string;
-}) {
-  const reduceMotion = useReducedMotion();
-  return (
-    <View
-      pointerEvents="none"
-      style={{ position: 'absolute', right: 18, top, alignItems: 'flex-end', gap: 4, zIndex: 2 }}
-    >
-      <Animated.View
-        key={page === undefined ? step : `${step}:${page}`}
-        entering={bubbleEntering(reduceMotion)}
-        style={{
-          paddingVertical: 7,
-          paddingHorizontal: 12,
-          borderTopLeftRadius: 14,
-          borderTopRightRadius: 14,
-          borderBottomRightRadius: 4,
-          borderBottomLeftRadius: 14,
-          backgroundColor: pal.btnBg,
-          maxWidth: 140,
-          transformOrigin: 'right bottom',
-        }}
-      >
-        {/* A new line on the same page crossfades in (the picks counted, 200 ms). */}
-        <Animated.Text
-          key={line}
-          entering={FadeIn.duration(200)}
-          accessibilityLiveRegion="polite"
-          style={{ ...body(13, 600), lineHeight: 16.25, color: pal.btnFg }}
-        >
-          {line}
-        </Animated.Text>
-      </Animated.View>
-      <Companion size={52} mood={mood} />
     </View>
   );
 }

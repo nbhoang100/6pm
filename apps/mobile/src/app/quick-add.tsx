@@ -1,6 +1,7 @@
+import { showSavedActivity } from '../features/surfaces/show-saved-activity';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Platform, Text, type TextInput, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Platform, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
@@ -13,7 +14,6 @@ import {
   toMinor,
   type MerchantRuleRow,
 } from '@6pm/domain';
-import { moneyInInk } from '@6pm/theme';
 
 import { useMoney, useMoneyActions, useMoneyStore } from '../data/money-provider';
 import { useCompanionToast } from '../features/companion/use-companion-toast';
@@ -21,9 +21,7 @@ import { useRunAction } from '../features/companion/use-run-action';
 import { jarChoiceOf } from '../features/close/jar-choice-of';
 import { WhenPicker } from '../features/details/when-picker';
 import { jarsToSpendFrom } from '../features/details/from-jar-row';
-import { Avatar } from '../features/owed/owed-parts';
-import { CategoryRow, TicketWorkStamp, WorkStamp } from '../features/quick-add/category-row';
-import { FaceSwap } from '../features/quick-add/face-swap';
+import { CategoryRow } from '../features/quick-add/category-row';
 import { FaceSwitch, type QuickFace } from '../features/quick-add/face-switch';
 import { LixiMode, QuickModeSwitch, type QuickMode } from '../features/quick-add/lixi-mode';
 import {
@@ -44,7 +42,6 @@ import { useMoneyInFace } from '../features/quick-add/use-money-in-face';
 import { CASH_WALLET } from '../features/quick-add/wallet-options';
 import { useWalletOptions } from '../features/quick-add/use-wallet-options';
 import { ChoiceMenu } from '../ui/primitives/choice-menu';
-import { WhoFrom } from '../features/quick-add/who-from';
 import { useTravel } from '../features/travel/travel-provider';
 import { initialKeypad, useTravelEntry } from '../features/travel/use-travel-entry';
 import { useI18n } from '../i18n/i18n';
@@ -151,8 +148,6 @@ export default function QuickAdd() {
   };
 
   const [note, setNote] = useState('');
-  const [sender, setSender] = useState('');
-  const senderField = useRef<ComponentRef<typeof TextInput>>(null);
   const [wallet, setWallet] = useState(CASH_WALLET);
   const wallets = useWalletOptions(wallet);
   const selectedWallet = wallets.find(w => w.value === wallet);
@@ -215,7 +210,7 @@ export default function QuickAdd() {
   const selectedDay = localDateOf(selectedAt);
 
   const stamp = ticketStamp(selectedAt, language);
-  const moneyIn = useMoneyInFace({ rules, sender, amount, wallet, pay: params.pay ?? null, day: selectedDay, at: selectedAt });
+  const moneyIn = useMoneyInFace({ rules: [], sender: '', amount, wallet: CASH_WALLET, pay: params.pay ?? null, day: selectedDay, at: selectedAt });
   const fromJar = fromPot ? snap.pots.find((p) => p.id === fromPot) : undefined;
   const fromChoice = fromJar
     ? jarChoiceOf(
@@ -259,7 +254,7 @@ export default function QuickAdd() {
     if (amount <= 0 || saving.current) return;
     saving.current = true;
     const saved = await run(() =>
-      moneyIn.keep({ categoryId: likelyId, wallet, foreignAmount: entry.foreignAmount }),
+      moneyIn.keep({ categoryId: likelyId, wallet: CASH_WALLET, foreignAmount: entry.foreignAmount }),
     );
     if (!saved) {
       saving.current = false;
@@ -268,6 +263,7 @@ export default function QuickAdd() {
     // No photo goes with money in: one clipped on the other face is let go.
     waitingPhoto.drop();
     haptics.success();
+    void showSavedActivity(language);
     say('capture');
     edge.dismiss();
   };
@@ -282,6 +278,7 @@ export default function QuickAdd() {
 
     setRetryPhotos(false);
     haptics.success();
+    void showSavedActivity(language);
     if (splitting) {
       router.replace({ pathname: '/split', params: { spend: id } });
       return;
@@ -443,35 +440,61 @@ export default function QuickAdd() {
     />
   );
   const inTicket = (
-    <QuickTicket
-      heading={t('quick.in.ticket')}
-      stamp={stamp}
-      onStamp={() => setPickingDate(v => !v)}
-      amount={amount}
-      typed={{ ...entry.typed, sign: '+' }}
-      incoming
-      hint={t('quick.hintKeys', { amount: money.full(toMinor(45_000, money.currency)) })}
-      line={moneyIn.landingLine ?? entry.underneath ?? ''}
-      note={sender}
-      placeholder={t('quick.in.who')}
-      onNote={setSender}
-      inputRef={senderField}
-      tile={
-        sender.trim() !== '' ? (
-          <Avatar name={sender} size={42} />
-        ) : (
-          <CategoryTile icon="payments" hue={moneyInInk.hue} size={42} radius={14} glyph={23} />
-        )
-      }
-      categoryLine={`${moneyIn.placeLine}`}
-      badge={
-        moneyIn.stamped !== null ? (
-          <TicketWorkStamp inked={moneyIn.stamped} onToggle={moneyIn.toggleStamp} />
-        ) : moneyIn.known?.work ? (
-          <WorkStamp label={t('quick.in.work')} />
-        ) : null
-      }
-    />
+    <View style={{
+      backgroundColor: '#F5F5F7',
+      borderRadius: 20,
+      padding: 18,
+      gap: 14,
+    }}>
+      <View style={{
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+      }}>
+        <Text style={{
+          color: '#636366',
+          fontSize: 13,
+          fontWeight: '600',
+        }}>
+          {language === 'vi' ? 'Nhận tiền' : 'Income'}
+        </Text>
+        <PressScale
+          accessibilityRole="button"
+          onPress={() => setPickingDate(v => !v)}
+        >
+          <Text style={{
+            color: '#007AFF',
+            fontSize: 13,
+            fontWeight: '600',
+          }}>
+            {stamp} ▾
+          </Text>
+        </PressScale>
+      </View>
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        style={{
+          color: '#16A34A',
+          fontSize: 48,
+          fontWeight: '700',
+          fontVariant: ['tabular-nums'],
+          textAlign: 'center',
+          paddingVertical: 14,
+        }}
+      >
+        +{money.full(amount)}
+      </Text>
+      {entry.underneath ? (
+        <Text style={{
+          color: '#8E8E93',
+          textAlign: 'center',
+          fontSize: 12,
+        }}>
+          {entry.underneath}
+        </Text>
+      ) : null}
+    </View>
   );
 
   const walletPicker = (
@@ -641,7 +664,7 @@ export default function QuickAdd() {
                 <TicketFlip face={face} out={spendTicket} into={inTicket} />
               </Animated.View>
             </TicketWithPrint>
-            {walletPicker}
+            {face === 'out' ? walletPicker : null}
             {pickingDate ? (
               <View style={{
                 backgroundColor: palette.chipBg,
@@ -678,11 +701,8 @@ export default function QuickAdd() {
                 </PressScale>
               </View>
             ) : null}
-            <FaceSwap
-              face={face}
-              style={{ marginHorizontal: -16, flexShrink: 0 }}
-              out={
-                <View style={{ paddingHorizontal: 16, gap: 10 }}>
+            {face === 'out' ? (
+              <View style={{ paddingHorizontal: 16, gap: 10 }}>
                   <CategoryRow
                     categories={ordered}
                     chosen={categoryId}
@@ -698,21 +718,7 @@ export default function QuickAdd() {
                       amount={amount}
                     />
                 </View>
-              }
-              into={
-                <View style={{ paddingHorizontal: 16, paddingTop: 6 }}>
-                  <WhoFrom
-                    senders={moneyIn.senders}
-                    picked={moneyIn.known?.merchantKey ?? ''}
-                    onPick={(s) => setSender(s.merchant)}
-                    onName={() => {
-                      setSender('');
-                      senderField.current?.focus();
-                    }}
-                  />
-                </View>
-              }
-            />
+            ) : null}
 
           </>
         )}

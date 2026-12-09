@@ -1,18 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseReceiptEmail, type ReceiptEmail } from './receipt-email';
 import { printedUtcOffset, readReceiptTime, withFullYears } from './receipt-time';
-
-// Synthetic emails in the shape each shop sends; every name, order and amount is made up.
-
-const email = (over: Partial<ReceiptEmail>): ReceiptEmail => ({
-  from: null,
-  subject: '',
-  date: null,
-  text: null,
-  html: null,
-  ...over,
-});
 
 describe('withFullYears', () => {
   it('fills in a two-digit year after a named month, before a clock', () => {
@@ -50,80 +38,5 @@ describe('printedUtcOffset', () => {
     expect(printedUtcOffset('10/10/2026 12:30 -1200 VND')).toBeNull();
     expect(printedUtcOffset('Picked up 12:30 the same day')).toBeNull();
     expect(printedUtcOffset('Delivered 12:30 Estimated 12:45')).toBeNull();
-  });
-});
-
-describe('the time a receipt email was paid', () => {
-  it('reads Grab’s two-digit year, not the later time the email was sent', () => {
-    const grab = email({
-      from: { name: 'Grab', address: 'no-reply@grab.com' },
-      subject: 'Your Grab E-Receipt',
-      date: '2026-09-14T01:40:12.000Z',
-      text: [
-        'Tổng cộng',
-        '84000₫',
-        'Ngày | Giờ',
-        '14 Sep 26 08:21 +0700',
-        'Mã đơn hàng',
-        'A-0000TESTORDER',
-        'BẠN TRẢ',
-        '84000₫',
-      ].join('\n'),
-    });
-    expect(parseReceiptEmail(grab, { receivedAt: '2026-09-14T01:40:20.000Z' })).toMatchObject({
-      amount: 84_000,
-      at: '2026-09-14T01:21:00.000Z',
-    });
-  });
-
-  it('reads a time in the zone it names, not as Vietnam’s', () => {
-    const stripe = email({
-      from: { name: 'Sample AI', address: 'receipts+acct_0000@stripe.com' },
-      subject: 'Your Sample AI receipt [#1000-2000]',
-      date: '2026-10-18T13:11:40.000Z',
-      text: [
-        'Receipt from Sample AI',
-        'Amount paid',
-        '₫312,000',
-        'Date paid',
-        'October 18, 2026 at 6:10:20 AM PDT',
-      ].join('\n'),
-    });
-    expect(parseReceiptEmail(stripe, { receivedAt: '2026-10-18T13:11:45.000Z' })).toMatchObject({
-      amount: 312_000,
-      at: '2026-10-18T13:10:20.000Z',
-    });
-  });
-
-  it('dates a refund by its email, never by the day of the order it gives back', () => {
-    const refund = email({
-      from: { name: 'Sample Shop', address: 'info@sampleshop.example' },
-      subject: 'Đơn #10203 đã được hoàn tiền',
-      date: '2026-10-27T03:15:20.000Z',
-      text: [
-        'Shop đã hoàn tiền cho đơn #10203.',
-        'Số tiền hoàn',
-        '450.000₫',
-        'ĐƠN HÀNG #10203 · 19/10/2026',
-        'Tổng cộng: 450.000₫',
-      ].join('\n'),
-    });
-    expect(parseReceiptEmail(refund, { receivedAt: '2026-10-27T03:15:25.000Z' })).toMatchObject({
-      kind: 'refund',
-      amount: 450_000,
-      at: '2026-10-27T03:15:20.000Z',
-    });
-  });
-
-  it('dates a refund by a time labelled as the transaction’s own', () => {
-    const refund = email({
-      from: { name: 'Techcombank', address: 'alert@techcombank.com.vn' },
-      subject: 'Hoàn tiền giao dịch thẻ',
-      date: '2026-10-27T03:15:20.000Z',
-      text: 'Số tiền: 450,000 VND\nNgày giao dịch: 27/10/2026 10:11:05\nĐơn hàng ngày 19/10/2026',
-    });
-    expect(parseReceiptEmail(refund, { receivedAt: '2026-10-27T03:15:25.000Z' })?.at).toBe(
-      '2026-10-27T03:11:05.000Z',
-    );
   });
 });

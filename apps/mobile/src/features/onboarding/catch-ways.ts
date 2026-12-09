@@ -8,18 +8,17 @@ import type { NativeReach } from '../surfaces/native-reach';
  * The ways onboarding shows spending being caught, in the order of its cards: bank alerts first,
  * since a phone that can read them catches the most with them and they take a set-up.
  */
-export const CATCH_WAYS = ['alerts', 'scan', 'share', 'wallet', 'email', 'add', 'lock'] as const;
+export const CATCH_WAYS = ['alerts', 'scan', 'share', 'wallet', 'add', 'lock'] as const;
 export type CatchWay = (typeof CATCH_WAYS)[number];
 
 /**
  * The ways set up once outside 6pm, which then run by themselves: the Wallet automation in
- * Shortcuts, bank alerts (a Shortcuts automation, or Android's Notification access) and mail
- * forwarding.
+ * Shortcuts and bank alerts (a Shortcuts automation, or Android's Notification access).
  */
-export type SetupWay = Extract<CatchWay, 'wallet' | 'alerts' | 'email'>;
+export type SetupWay = Extract<CatchWay, 'wallet' | 'alerts'>;
 
 export function needsSetup(way: CatchWay): way is SetupWay {
-  return way === 'wallet' || way === 'alerts' || way === 'email';
+  return way === 'wallet' || way === 'alerts';
 }
 
 /**
@@ -27,7 +26,7 @@ export function needsSetup(way: CatchWay): way is SetupWay {
  * automation) and mail set-ups, and sharing a receipt. Android's bank alerts open its own
  * settings instead.
  */
-export type WalkedWay = Extract<CatchWay, 'wallet' | 'email' | 'share' | 'alerts'>;
+export type WalkedWay = Extract<CatchWay, 'wallet' | 'share' | 'alerts'>;
 
 /** The native pieces the ways lean on; a phone without one is not shown that way. */
 export type CatchReach = Pick<
@@ -56,8 +55,7 @@ const NEEDS: Readonly<Partial<Record<CatchWay, keyof CatchReach>>> = {
 
 /**
  * The ways shown for a home currency, an AI mode and what the phone can do. Scan to pay reads
- * VietQR, which only Vietnamese banks print, so it is left out when home is not đồng. Receipt
- * email exists only in server mode, so it is left out in on-device mode. A way whose native piece
+ * VietQR, which only Vietnamese banks print, so it is left out when home is not đồng. A way whose native piece
  * the phone lacks (Android has no share extension, Wallet or widgets) is left out, and bank alerts
  * are shown only where Android's notification listener reads them.
  */
@@ -67,7 +65,7 @@ export function catchWaysFor(
   reach: CatchReach = FULL_REACH,
 ): readonly CatchWay[] {
   return CATCH_WAYS.filter((way) => {
-    if (way === 'wallet' || way === 'email') return false;
+    if (way === 'wallet') return false;
     const needs = NEEDS[way];
     // Android's listener is bank alerts there, whatever else the phone says.
     if (way === 'alerts') return reach.alertListener || reach.bankAlerts === true;
@@ -101,7 +99,6 @@ export const WAY_ICON: Readonly<Record<CatchWay, SymbolName>> = {
   share: 'ios_share',
   wallet: 'contactless',
   alerts: 'notifications',
-  email: 'alternate_email',
   add: 'mic',
   lock: 'widgets',
 };

@@ -99,9 +99,6 @@ export function HeldBackSheet({ spend }: { readonly spend: SpendRow }) {
           <Text style={{ ...mono(10, 400, 0.14), color: requestInk.paperSoft }}>
             {kicker.toLocaleUpperCase(locale)}
           </Text>
-          <Text numberOfLines={1} style={{ ...mono(10, 400, 0.14), color: requestInk.paperSoft }}>
-            {(spend.wallet ?? '').toLocaleUpperCase(locale)}
-          </Text>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <Avatar name={spend.merchant || null} size={34} square />

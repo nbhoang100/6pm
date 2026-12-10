@@ -382,8 +382,8 @@ export function useClose(
     )
     .reduce((sum, s) => sum + (findSpend(snap, s.id)?.amount ?? s.amount), 0);
   // Every card ends on where it came from: a shared receipt names its bank, a shared photo
-  // when it came, an emailed one the address, a QR that it was never confirmed, an alert its
-  // bank; a spend typed or said says so. Anything else shows its own detail.
+  // when it came, an emailed one the address, a QR that it was never confirmed; a spend
+  // typed or said says so. Anything else shows its own detail.
   const cardDetail = (spend: SpendRow, time: string): string => {
     if (spend.source === 'email' && spend.detail) {
       return t('receiptEmail.from', { address: spend.detail });
@@ -393,9 +393,6 @@ export function useClose(
       return bank ? t('close.card.readFrom', { bank }) : t('close.card.fromPhoto', { time });
     }
     if (spend.source === 'qr' && spend.status === 'pending') return t('close.card.fromQr');
-    if (spend.source === 'alert' && spend.wallet) {
-      return t('close.card.fromAlert', { bank: spend.wallet });
-    }
     if (spend.source === 'voice' && spend.merchant) {
       return t('close.card.said', { words: spend.merchant });
     }

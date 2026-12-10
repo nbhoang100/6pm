@@ -5,8 +5,6 @@ import { currencyOf, encodeVietQR, parseVietQR, VND, type VietQR } from '@6pm/do
 import {
   foreignAmountLabel,
   payeeName,
-  payOptions,
-  payWallets,
   receiverDetail,
 } from './pay-options';
 
@@ -24,46 +22,6 @@ const vcb = scan(
     merchantName: 'BUN CHA CO LAN',
   }),
 );
-
-describe('payWallets', () => {
-  it('offers the banks and wallets the user picked, leaving cash out', () => {
-    expect(payWallets(['MB', 'CASH', 'MOMO']).map((b) => b.id)).toEqual(['MB', 'MOMO']);
-  });
-
-  it('offers no bank the user did not pick, and none they named by hand', () => {
-    expect(payWallets([])).toEqual([]);
-    expect(payWallets(['CASH', 'name:MB'])).toEqual([]);
-  });
-});
-
-describe('payOptions', () => {
-  it('lets a transfer to an account be paid from any of the user’s wallets', () => {
-    expect(payOptions(vcb, ['TCB', 'MOMO'])).toEqual({
-      mode: 'wallets',
-      wallets: payWallets(['TCB', 'MOMO']),
-    });
-  });
-
-  it('offers a shop QR the same banks as a transfer, since their links carry it as scanned', () => {
-    const merchant: VietQR = { ...vcb, service: 'merchant' };
-    const options = payOptions(merchant, ['VTLMONEY', 'TCB']);
-    expect(options.mode).toBe('wallets');
-    expect(options.mode === 'wallets' && options.wallets.map((w) => w.id)).toEqual([
-      'VTLMONEY',
-      'TCB',
-    ]);
-  });
-
-  it('sends a transfer to a bank app when the user picked no bank 6pm knows', () => {
-    expect(payOptions(vcb, [])).toEqual({ mode: 'bankApp', bank: null });
-    expect(payOptions(vcb, ['CASH', 'name:Chase'])).toEqual({ mode: 'bankApp', bank: null });
-  });
-
-  it('sends a shop QR to a bank app when the user picked no bank 6pm knows', () => {
-    const merchant: VietQR = { ...vcb, service: 'merchant' };
-    expect(payOptions(merchant, ['CASH'])).toEqual({ mode: 'bankApp', bank: null });
-  });
-});
 
 describe('payeeName', () => {
   it('turns a name in capitals into a name', () => {
@@ -120,9 +78,5 @@ describe('a VNPay shop code', () => {
 
   it('is named by its scheme when the code carries no shop', () => {
     expect(payeeName({ ...kiosk, merchantName: null })).toBe('VNPay •••• 1775');
-  });
-
-  it('is offered the user’s banks like any other code', () => {
-    expect(payOptions(kiosk, ['MB', 'TCB'])).toMatchObject({ mode: 'wallets' });
   });
 });

@@ -119,9 +119,6 @@ export const esOnboarding: { readonly [Key in keyof typeof enOnboarding]: Entry 
   'onboarding.future.noteNone':
     'Así no te queda nada para gastar. Prueba con un trozo más pequeño.',
 
-  'onboarding.wallets.title': '¿Con qué pagas?',
-  'onboarding.wallets.sub':
-    'Así SpendMate reconoce sus tickets y sus códigos QR. Elige todos los que uses.',
   'onboarding.wallets.cash': 'Efectivo',
 
   'onboarding.catch.title': 'Cómo pilla SpendMate tus gastos',
@@ -217,11 +214,6 @@ export const esOnboarding: { readonly [Key in keyof typeof enOnboarding]: Entry 
   'onboarding.line.futureNone': 'Sin problema. Empieza cuando quieras.',
   'onboarding.line.futureBig': 'Tu yo del futuro está bailando.',
   'onboarding.line.future': 'Tu yo del futuro te da las gracias.',
-  'onboarding.line.wallets': {
-    one: 'Aprenderé a leer sus tickets.',
-    other: 'Aprenderé a leer sus tickets.',
-  },
-  'onboarding.line.walletsNone': 'Toca los que uses.',
   'onboarding.line.aiServer': 'Respuestas listas, de Claude.',
   'onboarding.line.aiDevice': 'Todo tuyo. No sale nada.',
   'onboarding.line.catch': '{count} de {total} ya funcionan.',

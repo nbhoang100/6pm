@@ -111,9 +111,6 @@ export const idOnboarding: { readonly [Key in keyof typeof enOnboarding]: Entry 
     'Setelah tagihan dan ini, {amount} bebas kamu pakai tiap bulan. Tanpa rasa bersalah.',
   'onboarding.future.noteNone': 'Jadi tidak ada sisa untuk dipakai. Coba porsi yang lebih kecil.',
 
-  'onboarding.wallets.title': 'Kamu biasa bayar pakai apa?',
-  'onboarding.wallets.sub':
-    'Supaya SpendMate mengenali struk dan kode QR-nya. Pilih semua yang kamu pakai.',
   'onboarding.wallets.cash': 'Tunai',
 
   'onboarding.catch.title': 'Cara SpendMate menangkap pengeluaran',
@@ -209,8 +206,6 @@ export const idOnboarding: { readonly [Key in keyof typeof enOnboarding]: Entry 
   'onboarding.line.futureNone': 'Santai saja. Mulai kapan pun.',
   'onboarding.line.futureBig': 'Kamu di masa depan lagi joget.',
   'onboarding.line.future': 'Kamu di masa depan bilang makasih.',
-  'onboarding.line.wallets': { other: 'Aku pelajari struk-struknya.' },
-  'onboarding.line.walletsNone': 'Ketuk yang kamu pakai.',
   'onboarding.line.aiServer': 'Jawaban cerdas, dari Claude.',
   'onboarding.line.aiDevice': 'Semua milikmu. Tak ada yang keluar.',
   'onboarding.line.catch': '{count} dari {total} sudah jalan.',

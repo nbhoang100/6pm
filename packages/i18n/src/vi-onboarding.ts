@@ -110,8 +110,6 @@ export const viOnboarding: { readonly [Key in keyof typeof enOnboarding]: Entry 
     'Trừ hoá đơn và khoản này, {amount} mỗi tháng là của bạn, cứ tiêu. Không áy náy.',
   'onboarding.future.noteNone': 'Vậy là hết sạch tiền tiêu. Thử để riêng ít lại chút.',
 
-  'onboarding.wallets.title': 'Bạn hay trả bằng gì?',
-  'onboarding.wallets.sub': 'Để SpendMate đọc được biên lai và mã QR của tụi nó. Chọn hết cái bạn dùng.',
   'onboarding.wallets.cash': 'Tiền mặt',
 
   'onboarding.catch.title': 'SpendMate bắt khoản chi thế nào',
@@ -206,8 +204,6 @@ export const viOnboarding: { readonly [Key in keyof typeof enOnboarding]: Entry 
   'onboarding.line.futureNone': 'Không sao hết. Lúc nào bắt đầu cũng được.',
   'onboarding.line.futureBig': 'Bạn của tương lai đang nhảy múa kìa.',
   'onboarding.line.future': 'Bạn của tương lai cảm ơn nè.',
-  'onboarding.line.wallets': { other: 'Mình sẽ học cách đọc biên lai.' },
-  'onboarding.line.walletsNone': 'Chạm mấy cái bạn hay dùng nha.',
   'onboarding.line.aiServer': 'Claude lo phần hiểu câu hỏi nha.',
   'onboarding.line.aiDevice': 'Tất cả nằm trên máy bạn.',
   'onboarding.line.catch': '{count} / {total} cách xài được liền.',

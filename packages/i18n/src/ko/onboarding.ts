@@ -110,8 +110,6 @@ export const koOnboarding: { readonly [Key in keyof typeof enOnboarding]: Entry 
     '고정비와 이 돈을 빼면 매달 {amount}, 마음껏 써도 되는 돈이에요. 죄책감은 없기로.',
   'onboarding.future.noteNone': '그러면 쓸 돈이 하나도 안 남아요. 조금만 줄여 볼까요?',
 
-  'onboarding.wallets.title': '주로 뭘로 결제해요?',
-  'onboarding.wallets.sub': 'SpendMate이 영수증과 QR 코드를 알아볼 수 있게요. 쓰는 건 전부 고르세요.',
   'onboarding.wallets.cash': '현금',
 
   'onboarding.catch.title': 'SpendMate이 지출을 잡는 방법',
@@ -204,8 +202,6 @@ export const koOnboarding: { readonly [Key in keyof typeof enOnboarding]: Entry 
   'onboarding.line.futureNone': '괜찮아요. 언제 시작해도 돼요.',
   'onboarding.line.futureBig': '미래의 내가 춤추고 있어요.',
   'onboarding.line.future': '미래의 내가 고맙대요.',
-  'onboarding.line.wallets': { other: '영수증 읽는 법, 익혀 둘게요.' },
-  'onboarding.line.walletsNone': '쓰는 걸 탭해 주세요.',
   'onboarding.line.aiServer': '똑똑한 답은 Claude가 맡아요.',
   'onboarding.line.aiDevice': '전부 내 폰 안에. 밖으로 안 나가요.',
   'onboarding.line.catch': '{total}개 중 {count}개는 벌써 돼요.',

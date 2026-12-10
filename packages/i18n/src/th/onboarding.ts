@@ -108,8 +108,6 @@ export const thOnboarding: { readonly [Key in keyof typeof enOnboarding]: Entry 
     'หลังหักบิลและส่วนนี้ {amount} ต่อเดือนเป็นของคุณ ใช้ได้เลย ไม่ต้องรู้สึกผิด',
   'onboarding.future.noteNone': 'แบบนี้จะไม่เหลือเงินให้ใช้เลย ลองกันไว้น้อยลงหน่อย',
 
-  'onboarding.wallets.title': 'คุณจ่ายด้วยอะไร?',
-  'onboarding.wallets.sub': 'เพื่อให้ SpendMate อ่านใบเสร็จและคิวอาร์โค้ดได้ เลือกทุกอันที่ใช้',
   'onboarding.wallets.cash': 'เงินสด',
 
   'onboarding.catch.title': 'SpendMate จับรายจ่ายยังไง',
@@ -200,8 +198,6 @@ export const thOnboarding: { readonly [Key in keyof typeof enOnboarding]: Entry 
   'onboarding.line.futureNone': 'ไม่เป็นไรเลย เริ่มเมื่อไหร่ก็ได้',
   'onboarding.line.futureBig': 'ตัวคุณในอนาคตกำลังเต้นอยู่เลย',
   'onboarding.line.future': 'ตัวคุณในอนาคตฝากขอบคุณ',
-  'onboarding.line.wallets': { other: 'เราจะเรียนรู้วิธีอ่านใบเสร็จของที่นี่' },
-  'onboarding.line.walletsNone': 'แตะอันที่คุณใช้นะ',
   'onboarding.line.aiServer': 'คำตอบฉลาดๆ จาก Claude',
   'onboarding.line.aiDevice': 'อยู่กับคุณทั้งหมด ไม่มีอะไรออกไปไหน',
   'onboarding.line.catch': 'ใช้ได้แล้ว {count} จาก {total} วิธี',

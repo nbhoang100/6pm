@@ -1,6 +1,5 @@
 import {
   currencyOfForeignQr,
-  findBank,
   foreignAmountText,
   isRate,
   type BankInfo,
@@ -10,28 +9,12 @@ import {
 } from '@6pm/domain';
 
 /**
- * How a scanned VietQR gets paid. A transfer to an account or card offers the user's own banks
- * and wallets to hand off to; a NAPAS merchant QR has no account a person can type, so it can only
- * be paid by scanning it again inside a bank app: 6pm copies the amount and opens that app. With
- * none of the user's own banks in 6pm's list, a transfer is paid that way too.
+ * How a scanned VietQR gets paid. A transfer to an account or card is paid by scanning it again
+ * inside a bank app: 6pm copies the amount and opens that app.
  */
 export type PayOptions =
   | { readonly mode: 'wallets'; readonly wallets: readonly BankInfo[] }
   | { readonly mode: 'bankApp'; readonly bank: BankInfo | null };
-
-/**
- * The banks and wallets to pay from: the ones the user picked that 6pm's list knows ("CASH" and
- * banks added by typed name aside, since neither can take a VietQR).
- */
-export function payWallets(walletIds: readonly string[]): BankInfo[] {
-  return walletIds.flatMap((id) => findBank(id) ?? []);
-}
-
-export function payOptions(qr: VietQR, walletIds: readonly string[]): PayOptions {
-  const wallets = payWallets(walletIds);
-  if (wallets.length === 0) return { mode: 'bankApp', bank: null };
-  return { mode: 'wallets', wallets };
-}
 
 /** "NGUYEN VAN AN" → "Nguyen Van An": bank QRs carry names in capitals. */
 export function titleCase(name: string): string {

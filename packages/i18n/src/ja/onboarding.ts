@@ -109,9 +109,6 @@ export const jaOnboarding: { readonly [Key in keyof typeof enOnboarding]: Entry 
     '固定費とこれを引いて、毎月{amount}が自由に使えるお金。罪悪感はいりません。',
   'onboarding.future.noteNone': 'これだと使えるお金が残りません。もう少し小さくしてみて。',
 
-  'onboarding.wallets.title': '何で支払っていますか？',
-  'onboarding.wallets.sub':
-    'SpendMateがレシートやQRコードを読めるように。当てはまるものを全部選んでください。',
   'onboarding.wallets.cash': '現金',
 
   'onboarding.catch.title': 'SpendMateが支出をキャッチするしくみ',
@@ -205,8 +202,6 @@ export const jaOnboarding: { readonly [Key in keyof typeof enOnboarding]: Entry 
   'onboarding.line.futureNone': '全然いいよ。いつでも始められる。',
   'onboarding.line.futureBig': '未来の自分が踊ってる。',
   'onboarding.line.future': '未来の自分が「ありがとう」って。',
-  'onboarding.line.wallets': { other: 'レシートの読み方、覚えるね。' },
-  'onboarding.line.walletsNone': '使ってるものをタップしてね。',
   'onboarding.line.aiServer': '賢い答えはClaudeから。',
   'onboarding.line.aiDevice': '全部この中だけ。外には出ないよ。',
   'onboarding.line.catch': '{total}個中{count}個、もう使えるよ。',

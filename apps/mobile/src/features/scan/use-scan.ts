@@ -13,14 +13,13 @@ import {
 } from '@6pm/domain';
 
 import type { Capture } from '../../data/money-actions';
-import { useMoney, useMoneyActions, useMoneyStore } from '../../data/money-provider';
-import { readWallets } from '../../data/onboarding';
+import { useMoney, useMoneyActions } from '../../data/money-provider';
 import { useHomeCurrency } from '../../money/use-money-format';
 import { haptics } from '../../ui/haptics';
 import { useClock } from '../../ui/theme/clock';
 import { useTravel } from '../travel/travel-provider';
 import { handOff, type Handoff } from './bank-handoff';
-import { payeeName, payOptions, receiverDetail, titleCase } from './pay-options';
+import { payeeName, receiverDetail, titleCase } from './pay-options';
 import { dongInHome, pricedInHome } from './priced-spend';
 
 /** A payment on its way out: saved as pending the moment the bank app is asked to open. */
@@ -57,26 +56,18 @@ export type ScanPhase =
  * made is deleted, and a payment it only joined (the same one seen another way) stays.
  */
 export function useScan() {
-  const store = useMoneyStore();
   const snap = useMoney();
   const actions = useMoneyActions();
   const { hour } = useClock();
   const home = useHomeCurrency();
   const { dongQuote: quote } = useTravel();
   const [phase, setPhase] = useState<ScanPhase>({ kind: 'camera' });
-  const [walletIds, setWalletIds] = useState<readonly string[]>([]);
   // The camera reports the same code many times a second; only the first read counts.
   const reading = useRef(false);
   // Set while an Open tap is saving the pending spend, so a second tap cannot add another.
   const paying = useRef(false);
   // Whether 6pm went to the background during this hand-off; read when it comes back.
   const left = useRef(false);
-
-  useEffect(() => {
-    readWallets(store)
-      .then(setWalletIds)
-      .catch(() => undefined);
-  }, [store]);
 
   // Back from the bank app: ask whether it went through. One listener per hand-off, and the
   // "left" flag lives in a ref so a re-render in between cannot lose it.
@@ -104,8 +95,8 @@ export function useScan() {
 
   return {
     phase,
-    /** How the scanned code can be paid, from the user's banks as soon as they have loaded. */
-    options: phase.kind === 'preview' ? payOptions(phase.qr, walletIds) : null,
+    /** How the scanned code can be paid: always the manual bank-app path now. */
+    options: phase.kind === 'preview' ? { mode: 'bankApp', bank: null } : null,
     read: (data: string) => {
       if (reading.current) return;
       reading.current = true;
@@ -160,7 +151,7 @@ export function useScan() {
           merchant: payee,
           source: 'qr',
           status: 'pending',
-          wallet: bank?.shortName ?? null,
+          wallet: null,
           note: qr.note,
           detail: receiverDetail(qr),
         });
@@ -174,7 +165,7 @@ export function useScan() {
           capture,
         };
         setPhase({ kind: 'handoff', payment, handoff: null });
-        const handoff = await handOff(bank, qr, amount).catch((): Handoff => ({
+        const handoff = await handOff(null, qr, amount).catch((): Handoff => ({
           result: 'manual',
           qrSaved: false,
         }));

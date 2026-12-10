@@ -117,8 +117,6 @@ export const deOnboarding: { readonly [Key in keyof typeof enOnboarding]: Entry 
     'Nach Fixkosten und dem hier gehören dir jeden Monat {amount} zum Ausgeben. Ohne schlechtes Gewissen.',
   'onboarding.future.noteNone': 'Dann bleibt nichts zum Ausgeben. Versuch einen kleineren Anteil.',
 
-  'onboarding.wallets.title': 'Womit zahlst du?',
-  'onboarding.wallets.sub': 'Damit SpendMate ihre Belege und QR-Codes erkennt. Wähl alle, die passen.',
   'onboarding.wallets.cash': 'Bargeld',
 
   'onboarding.catch.title': 'So erwischt SpendMate Ausgaben',
@@ -216,11 +214,6 @@ export const deOnboarding: { readonly [Key in keyof typeof enOnboarding]: Entry 
   'onboarding.line.futureNone': 'Völlig okay. Fang an, wann du willst.',
   'onboarding.line.futureBig': 'Zukunfts-Ich tanzt.',
   'onboarding.line.future': 'Zukunfts-Ich sagt danke.',
-  'onboarding.line.wallets': {
-    one: 'Ich lerne seine Belege.',
-    other: 'Ich lerne ihre Belege.',
-  },
-  'onboarding.line.walletsNone': 'Tippe die an, die du nutzt.',
   'onboarding.line.aiServer': 'Kluge Antworten, von Claude.',
   'onboarding.line.aiDevice': 'Alles bleibt bei dir. Nichts geht raus.',
   'onboarding.line.catch': '{count} von {total} laufen schon.',

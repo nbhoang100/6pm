@@ -111,8 +111,6 @@ export const enOnboarding = {
     'After bills and this, {amount} is yours to spend each month. No guilt.',
   'onboarding.future.noteNone': 'That leaves nothing to spend. Try a smaller slice.',
 
-  'onboarding.wallets.title': 'What do you pay with?',
-  'onboarding.wallets.sub': 'So SpendMate recognises their receipts and QR codes. Pick all that apply.',
   'onboarding.wallets.cash': 'Cash',
 
   'onboarding.catch.title': 'How SpendMate catches spending',
@@ -207,11 +205,6 @@ export const enOnboarding = {
   'onboarding.line.futureNone': 'Totally fine. Start whenever.',
   'onboarding.line.futureBig': 'Future you is dancing.',
   'onboarding.line.future': 'Future you says thanks.',
-  'onboarding.line.wallets': {
-    one: 'I’ll learn its receipts.',
-    other: 'I’ll learn their receipts.',
-  },
-  'onboarding.line.walletsNone': 'Tap the ones you use.',
   'onboarding.line.aiServer': 'Clever answers, from Claude.',
   'onboarding.line.aiDevice': 'All yours. Nothing leaves.',
   'onboarding.line.catch': '{count} of {total} work already.',

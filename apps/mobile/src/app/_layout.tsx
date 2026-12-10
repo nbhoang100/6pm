@@ -80,7 +80,6 @@ function Screens() {
         <Stack.Screen name="fixed-bills" options={takeover} />
         <Stack.Screen name="capture-guide" options={sheet} />
         <Stack.Screen name="categories" options={takeover} />
-        <Stack.Screen name="banks" options={takeover} />
         <Stack.Screen name="ai" options={takeover} />
         <Stack.Screen name="language" options={takeover} />
         <Stack.Screen name="currency" options={drawnSheet} />
@@ -92,7 +91,6 @@ function Screens() {
         <Stack.Screen name="inbox" options={edgeSheet} />
         <Stack.Screen name="first-catch" options={takeover} />
         <Stack.Screen name="spend/[id]" options={edgeSheet} />
-        <Stack.Screen name="split" options={edgeSheet} />
         <Stack.Screen name="owed" options={edgeSheet} />
         <Stack.Screen name="owed-ask" options={takeover} />
         <Stack.Screen name="owed-request" options={edgeSheet} />

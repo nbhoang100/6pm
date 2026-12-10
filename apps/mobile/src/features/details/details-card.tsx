@@ -8,7 +8,6 @@ import {
   billChoicesFor,
   spendDayRange,
   movedTo,
-  receiptBankOf,
   REPAYMENT,
   type BillRow,
   type SpendRow,
@@ -28,7 +27,6 @@ import { useTheme } from '../../ui/theme/theme';
 import { body } from '../../ui/type/fonts';
 import { useRunAction } from '../companion/use-run-action';
 import { useOwed } from '../owed/use-owed';
-import { useWalletOptions } from '../quick-add/use-wallet-options';
 import { FromJarRow } from './from-jar-row';
 import { useAutosavedNote, useAutosavedText } from './use-autosaved-note';
 import { WhenPicker } from './when-picker';
@@ -57,7 +55,7 @@ function Line({ first, children }: { readonly first?: boolean; readonly children
 }
 
 /**
- * The detail's card: the shop and when (both fixable), the pot, the wallet, the status, and the
+ * The detail's card: the shop and when (both fixable), the pot, the status, and the
  * note. Text saves as it is typed; the when wheels open under their row and save as they turn.
  */
 export function DetailsCard({
@@ -76,15 +74,6 @@ export function DetailsCard({
   const { now } = useClock();
   const router = useRouter();
   const { rows: owedRows } = useOwed();
-  const owedHere = owedRows.filter((r) => r.spendId === spend.id).length;
-  // Spending can be split; money in and a bill's payment cannot.
-  const splittable = spend.direction !== 'in' && !spend.paysBill;
-  // A spend caught before captures kept their wallet still names the bank its alert or receipt did.
-  const caughtFrom =
-    spend.direction !== 'in' && (spend.source === 'alert' || spend.source === 'shared')
-      ? receiptBankOf(spend.detail)
-      : null;
-  const wallets = useWalletOptions(spend.wallet ?? caughtFrom);
   const [merchant, setMerchant] = useState(spend.merchant);
   const [note, setNote] = useState(spend.note ?? '');
   const shop = useAutosavedText(spend.id, spend.merchant, 'merchant');
@@ -133,7 +122,6 @@ export function DetailsCard({
           ? t('details.status.caught')
           : t('details.status.skipped');
 
-  const wallet = spend.wallet ?? caughtFrom ?? 'Cash';
   const fields: {
     key: string;
     label: string;
@@ -150,16 +138,6 @@ export function DetailsCard({
       label: t('details.when'),
       value: when,
       onPress: () => setPicking((open) => !open),
-    },
-    {
-      key: 'wallet',
-      label: t('details.paidWith'),
-      value: wallets.find((w) => w.value === wallet)?.label ?? wallet,
-      menu: {
-        choices: wallets.map((w) => ({ key: w.value, label: w.label })),
-        selected: wallet,
-        onSelect: (key) => onUpdate({ wallet: key }),
-      },
     },
     {
       key: 'pot',
@@ -179,19 +157,6 @@ export function DetailsCard({
         onSelect: (key) => onUpdate({ forWork: key === 'work' }),
       },
     },
-    ...(splittable
-      ? [
-          {
-            key: 'split',
-            label: t('owed.details.split'),
-            value:
-              owedHere > 0
-                ? t('owed.details.ways', { count: owedHere + 1 })
-                : t('owed.details.none'),
-            onPress: () => router.push({ pathname: '/split', params: { spend: spend.id } }),
-          },
-        ]
-      : []),
     // Money in: what a client held back for tax (4c), and matching it to a request by hand (7e).
     ...(spend.direction === 'in' && (spend.forWork || (spend.heldBack ?? 0) > 0)
       ? [

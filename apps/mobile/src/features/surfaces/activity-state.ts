@@ -28,9 +28,9 @@ export interface PendingPayState {
   readonly title: string;
   /** The amount in pieces, so the Lock Screen sets the symbol smaller: "45.000" and "₫". */
   readonly amount: { readonly prefix: string; readonly number: string; readonly suffix: string };
-  /** Under the amount: "to Phở Hòa · opened MB Bank", or "to Phở Hòa" without a bank. */
+  /** Under the amount: "to Phở Hòa". */
   readonly detail: string;
-  /** The expanded island's caption: "Waiting · MB Bank", or `caption` without a bank. */
+  /** The expanded island's caption: `caption`. */
   readonly bankCaption: string;
   /** When the bank app was asked to open, for "2 min ago". */
   readonly since: string;
@@ -78,7 +78,7 @@ export interface TravelState {
 }
 
 export function pendingPayState(
-  spend: Pick<SpendRow, 'id' | 'amount' | 'merchant' | 'at' | 'wallet'>,
+  spend: Pick<SpendRow, 'id' | 'amount' | 'merchant' | 'at'>,
   context: {
     readonly t: I18n['t'];
     /** Money in the home currency. */
@@ -89,7 +89,6 @@ export function pendingPayState(
 ): PendingPayState {
   const { t, format, palette, serious } = context;
   const { prefix, number, suffix } = format.parts(spend.amount);
-  const bank = spend.wallet;
   return {
     v: SURFACES_VERSION,
     spendId: spend.id,
@@ -99,12 +98,8 @@ export function pendingPayState(
       merchant: spend.merchant,
     }),
     amount: { prefix, number, suffix: suffix.trim() },
-    detail:
-      bank === null
-        ? t('surfaces.activity.toMerchant', { merchant: spend.merchant })
-        : t('surfaces.activity.toMerchantBank', { merchant: spend.merchant, bank }),
-    bankCaption:
-      bank === null ? t('surfaces.activity.waiting') : t('surfaces.activity.waitingBank', { bank }),
+    detail: t('surfaces.activity.toMerchant', { merchant: spend.merchant }),
+    bankCaption: t('surfaces.activity.waiting'),
     since: spend.at,
     short: format.short(spend.amount),
     paid: t('surfaces.activity.paid'),

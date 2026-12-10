@@ -6,9 +6,7 @@ import Animated, { FadeIn, useAnimatedStyle, ZoomIn } from 'react-native-reanima
 import {
   homeKeypad,
   keypadHomeMinor,
-  offersSplit,
   pressKey,
-  splitShare,
   type ScannedCard,
   type ScannedEdits,
 } from '@6pm/domain';
@@ -27,7 +25,7 @@ import { PressScale } from '../../ui/primitives/press-scale';
 import { useTheme } from '../../ui/theme/theme';
 import { body, display, leading, tabular } from '../../ui/type/fonts';
 import { homeDecimalMark } from '../quick-add/typed-amount';
-import { BillChip, SplitRow } from './receipt-extras';
+import { BillChip } from './receipt-extras';
 import { CardButton, ScanCard } from './scan-card';
 import { scanColours as c } from './scan-colours';
 import type { BillChoice, ReceiptBill } from './use-receipt-scan';
@@ -84,8 +82,7 @@ function CategoryChip({
  * the total (typed on the keypad when it could not be read, or changed), the category, and Retake
  * or Save. While the server takes a closer look it says so; its reading lands on the card when it
  * comes, unless the user has typed an amount of their own. A paper bill offers to pay the plan
- * bill it matched (on) or to add the bill it reads as (off); a big shop bill offers a split, and
- * then shows and saves the user's share.
+ * bill it matched (on) or to add the bill it reads as (off).
  */
 export function ReceiptCard({
   top,
@@ -117,22 +114,16 @@ export function ReceiptCard({
   const [cardHeight, setCardHeight] = useState(0);
   // Off until tapped for a bill it only reads as; on for a plan bill it matched.
   const [billOn, setBillOn] = useState<boolean | null>(null);
-  const [people, setPeople] = useState(1);
 
   const unread = card.amount === null && card.foreign === null;
   const keypadOpen = typing || (unread && !looking);
   const typed = keypadHomeMinor(keys);
   const usingTyped = keypadOpen && typed > 0;
-  const total = usingTyped ? typed : card.amount;
   const billFace = bill.pays ?? bill.add;
   const paysBill = billOn ?? bill.pays !== null;
-  const splits = billFace === null && card.kind === 'shop' && offersSplit(total, money.currency);
-  const share =
-    splits && people > 1 && total !== null ? splitShare(total, people, money.currency) : null;
   const totalText = usingTyped ? money.full(typed) : card.amountText;
-  const parts =
-    share !== null ? money.parts(share) : usingTyped ? money.parts(typed) : card.amountParts;
-  const label = share !== null ? money.full(share) : totalText;
+  const parts = usingTyped ? money.parts(typed) : card.amountParts;
+  const label = totalText;
   const canSave = usingTyped || !unread;
   const picked = categoryId ?? card.categoryId ?? categories[0]?.id ?? null;
   const category = categories.find((x) => x.id === picked);
@@ -254,11 +245,7 @@ export function ReceiptCard({
               />
             ) : null}
           </View>
-          {share !== null ? (
-            <Text style={{ ...body(14), ...tabular, color: c.cardSoft }}>
-              {t('scan.receipt.splitShare', { total: totalText })}
-            </Text>
-          ) : card.inHomeText && !usingTyped ? (
+          {card.inHomeText && !usingTyped ? (
             <Text style={{ ...body(14), ...tabular, color: c.cardSoft }}>{card.inHomeText}</Text>
           ) : null}
           {looking ? (
@@ -284,7 +271,6 @@ export function ReceiptCard({
             onPress={() => setBillOn(!paysBill)}
           />
         ) : null}
-        {splits && !keypadOpen ? <SplitRow people={people} onChange={setPeople} /> : null}
         {keypadOpen ? (
           <Keypad
             onPress={(key) => setKeys((k) => pressKey(k, key))}
@@ -325,18 +311,11 @@ export function ReceiptCard({
               onPress={() => {
                 if (!canSave) return;
                 haptics.tap();
-                const split = share !== null;
                 onSave(
                   {
                     ...(usingTyped ? { amount: typed } : {}),
                     ...(payee !== null ? { payee } : {}),
                     ...(picked !== null ? { categoryId: picked } : {}),
-                    ...(split
-                      ? {
-                          people,
-                          note: t('scan.receipt.splitNote', { count: people, total: totalText }),
-                        }
-                      : {}),
                   },
                   paysBill && billFace !== null ? (bill.pays ? 'pays' : 'add') : null,
                 );

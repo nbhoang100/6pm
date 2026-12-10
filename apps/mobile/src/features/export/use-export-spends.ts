@@ -26,7 +26,6 @@ function labelsOf(t: T, currency: Currency): SpendsCsvLabels {
       amount: t('export.csv.amount', { code: currency.code }),
       status: t('export.csv.status'),
       source: t('export.csv.source'),
-      wallet: t('export.csv.wallet'),
       note: t('export.csv.note'),
       detail: t('export.csv.detail'),
       forWork: t('export.csv.forWork'),

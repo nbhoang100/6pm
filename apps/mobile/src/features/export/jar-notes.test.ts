@@ -46,7 +46,7 @@ const categories: CategoryRow[] = [
   },
 ];
 const headers = Object.fromEntries(
-  ['date', 'time', 'merchant', 'category', 'amount', 'status', 'source', 'wallet', 'note']
+  ['date', 'time', 'merchant', 'category', 'amount', 'status', 'source', 'note']
     .concat(['detail', 'forWork', 'foreignAmount', 'currency'])
     .map((c) => [c, c]),
 ) as SpendsCsvLabels['headers'];
@@ -86,9 +86,9 @@ describe('withJarNotes', () => {
       words,
     );
     const csv = spendsCsv(rows, categories, labels, () => '12:00').split('\r\n');
-    expect(csv[1]).toBe('2026-10-11,12:00,hotel,Food,1200000,kept,cash,,Trip · From Đà Lạt,,no,,');
-    expect(csv[2]).toBe('2026-10-11,12:00,coffee,Food,50000,kept,cash,,From Đà Lạt: 30000,,no,,');
-    expect(csv[3]).toBe('2026-10-11,12:00,lunch,Food,60000,kept,cash,,,,no,,');
+    expect(csv[1]).toBe('2026-10-11,12:00,hotel,Food,1200000,kept,cash,Trip · From Đà Lạt,,no,,');
+    expect(csv[2]).toBe('2026-10-11,12:00,coffee,Food,50000,kept,cash,From Đà Lạt: 30000,,no,,');
+    expect(csv[3]).toBe('2026-10-11,12:00,lunch,Food,60000,kept,cash,,,no,,');
   });
 
   it('names Future you in the phone’s language', () => {

@@ -13,7 +13,6 @@ const labels: SpendsCsvLabels = {
     amount: 'Amount (VND)',
     status: 'Status',
     source: 'Source',
-    wallet: 'Wallet',
     note: 'Note',
     detail: 'Details',
     forWork: 'For work',
@@ -112,7 +111,7 @@ describe('spendsCsv', () => {
   it('writes one row per spend with whole đồng and no grouping', () => {
     const rows = read(
       spendsCsv(
-        [spend({ amount: 1_250_000, wallet: 'Techcombank', note: 'Sáng', forWork: true })],
+        [spend({ amount: 1_250_000, note: 'Sáng', forWork: true })],
         categories,
         labels,
         fixedTime,
@@ -126,7 +125,6 @@ describe('spendsCsv', () => {
       '1250000',
       'Confirmed',
       'Manual',
-      'Techcombank',
       'Sáng',
       '',
       'Yes',
@@ -206,7 +204,7 @@ describe('spendsCsv', () => {
     expect(csv).toContain('"Bún chả ""Hương Liên"", Hà Nội"');
     const rows = read(csv);
     expect(rows[1]?.[2]).toBe('Bún chả "Hương Liên", Hà Nội');
-    expect(rows[1]?.[8]).toBe('line one\nline two\r\nline three');
+    expect(rows[1]?.[7]).toBe('line one\nline two\r\nline three');
   });
 
   it('keeps the name of an archived category and leaves an unknown one blank', () => {
@@ -239,7 +237,7 @@ describe('spendsCsv', () => {
       ),
     );
     expect(rows[1]?.slice(4, 5)).toEqual(['318000']);
-    expect(rows[1]?.slice(11)).toEqual(['12.50', 'USD']);
+    expect(rows[1]?.slice(10)).toEqual(['12.50', 'USD']);
   });
 
   it('names each source in the given words', () => {
@@ -252,21 +250,20 @@ describe('spendsCsv', () => {
       ),
     );
     expect(rows[1]?.[6]).toBe('Apple Pay');
-    expect(rows[1]?.[9]).toBe('VCB · FT123');
+    expect(rows[1]?.[8]).toBe('VCB · FT123');
   });
 
   it('keeps a spreadsheet from running text that looks like a formula', () => {
     const rows = read(
       spendsCsv(
-        [spend({ merchant: '=HYPERLINK("x")', note: '+84 90', wallet: '@bank' })],
+        [spend({ merchant: '=HYPERLINK("x")', note: '+84 90' })],
         categories,
         labels,
         fixedTime,
       ),
     );
     expect(rows[1]?.[2]).toBe(`'=HYPERLINK("x")`);
-    expect(rows[1]?.[7]).toBe(`'@bank`);
-    expect(rows[1]?.[8]).toBe(`'+84 90`);
+    expect(rows[1]?.[7]).toBe(`'+84 90`);
     // The amount is a number and is never prefixed.
     expect(rows[1]?.[4]).toBe('45000');
   });
@@ -290,7 +287,7 @@ describe('spendsCsv', () => {
         const rows = read(spendsCsv([spend({ merchant, note })], categories, labels, fixedTime));
         expect(rows).toHaveLength(2);
         expect(rows[1]?.[2]).toBe(safe(merchant));
-        expect(rows[1]?.[8]).toBe(safe(note));
+        expect(rows[1]?.[7]).toBe(safe(note));
       }),
     );
   });

@@ -105,8 +105,6 @@ export const zhHansOnboarding: { readonly [Key in keyof typeof enOnboarding]: En
   'onboarding.future.note': '扣掉账单和这笔，每月 {amount} 随你花。不用内疚。',
   'onboarding.future.noteNone': '这样就没钱可花了。少留一点试试。',
 
-  'onboarding.wallets.title': '你平时用什么付款？',
-  'onboarding.wallets.sub': '这样 SpendMate 才认得它们的小票和二维码。用到的都选上。',
   'onboarding.wallets.cash': '现金',
 
   'onboarding.catch.title': 'SpendMate 怎么记下开销',
@@ -195,8 +193,6 @@ export const zhHansOnboarding: { readonly [Key in keyof typeof enOnboarding]: En
   'onboarding.line.futureNone': '完全没问题。随时开始都行。',
   'onboarding.line.futureBig': '未来的你在跳舞了。',
   'onboarding.line.future': '未来的你说谢谢。',
-  'onboarding.line.wallets': { other: '我会学着读它们的小票。' },
-  'onboarding.line.walletsNone': '点一下你用的那些。',
   'onboarding.line.aiServer': '聪明的回答，来自 Claude。',
   'onboarding.line.aiDevice': '全都在你手里，什么也不外传。',
   'onboarding.line.catch': '{total} 种里已有 {count} 种能用了。',

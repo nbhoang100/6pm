@@ -7,7 +7,6 @@ import { isSelfRunningSource } from '@6pm/domain';
 
 import { readFirstCatch } from '../../data/first-catch';
 import { useMoneyStore } from '../../data/money-provider';
-import { readWallets } from '../../data/onboarding';
 import { useI18n } from '../../i18n/i18n';
 import { useHomeCurrency } from '../../money/use-money-format';
 import { haptics } from '../../ui/haptics';
@@ -31,7 +30,7 @@ import {
   type ListenWay,
 } from '../onboarding/catch-ways';
 import { FirstCatchListen } from '../onboarding/first-catch-listen';
-import { ownBankOf, tryWay } from '../onboarding/first-catch-try';
+import { tryWay } from '../onboarding/first-catch-try';
 import { onboardingPalette } from '../onboarding/onboarding-palette';
 import { OnboardingSky } from '../onboarding/onboarding-sky';
 import { useFirstCatch } from '../onboarding/use-first-catch';
@@ -66,9 +65,6 @@ export function FirstCatchScreen() {
 
   const [walked, setWalked] =
     useState<ListenWay | null>(null);
-
-  const [bankId, setBankId] =
-    useState<string | null>(null);
 
   const listen = useFirstCatch(true, since.current);
 
@@ -115,10 +111,6 @@ export function FirstCatchScreen() {
       const kept = await readFirstCatch(store.db);
 
       setSetUp((kept?.ways ?? []) as CatchWay[]);
-
-      setBankId(
-        ownBankOf(await readWallets(store)),
-      );
     })().catch(() => undefined);
   }, [store]);
 
@@ -195,14 +187,14 @@ export function FirstCatchScreen() {
           setupWays={setupWays}
           walked={walked}
           listen={listen}
-          bankId={bankId}
+          bankId={null}
           access={nativeReach.alertListener}
           onTry={(way) => {
             setWalked(way);
 
             tryWay(
               way,
-              bankId,
+              null,
               testAlertAvailable,
             );
           }}

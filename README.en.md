@@ -8,7 +8,7 @@
 
 Personal Finance Companion for iPhone
 
-![Version](https://img.shields.io/badge/Version-3.0.0-005548)
+![Version](https://img.shields.io/badge/Version-5.0.2-005548)
 ![Platform](https://img.shields.io/badge/Platform-iOS-black)
 ![License](https://img.shields.io/badge/License-Apache%202.0-orange)
 
@@ -39,6 +39,12 @@ SpendMate is a customized personal finance companion for iPhone, based on the op
 - Data backup and restoration.
 - In-app version checking.
 - Eleven visual themes and ten languages.
+
+## Version 5.0.2
+
+- A more compact calendar that shows photos by day and the selected day's totals. The camera button sits between the add-income and add-expense buttons.
+- Reports show the amount spent over income, an income-vs-expense comparison bar and a category chart. Tap a category to see its expenses for the period.
+- The diary shows photo thumbnails and daily net totals for confirmed transactions matching the filter.
 
 ## Version 5.0.1
 

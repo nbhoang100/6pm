@@ -20,7 +20,7 @@ jobs:
       github.repository == 'nbhoang100/SpendMate' &&
       (startsWith(github.ref, 'refs/tags/spendmate-v') ||
       (github.event_name == 'workflow_dispatch' &&
-      github.ref == 'refs/heads/spendmate-v3.0.0'))
+      github.ref == 'refs/heads/spendmate'))
     permissions:
       contents: write
     runs-on: macos-26-intel

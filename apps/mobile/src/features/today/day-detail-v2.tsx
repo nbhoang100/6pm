@@ -167,54 +167,25 @@ export function DayDetail({
             backgroundColor: pal.surface2,
           }}
         />
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text style={{ ...body(18, 800), fontWeight: '900', color: pal.ink }}>
-              {weekday} · {date.getDate()} tháng {date.getMonth() + 1}
-            </Text>
-            <Text style={{ ...body(12.5, 600), color: pal.ink2 }}>
-              {spends.length} khoản chi · {moneyText(total)}
-            </Text>
-          </View>
-          <View
-            style={{
-              backgroundColor: pal.amberSoft,
-              borderRadius: 999,
-              paddingHorizontal: 11,
-              paddingVertical: 6,
-            }}
-          >
-            <Text style={{ ...body(12, 800), color: pal.amberDeep }}>−{moneyText(total)}</Text>
-          </View>
-          <PressScale
-            scaleTo={0.9}
-            accessibilityRole="button"
-            accessibilityLabel="Đóng"
-            onPress={onClose}
-            style={{
-              width: 33,
-              height: 33,
-              borderRadius: 17,
-              backgroundColor: pal.surface3,
-              borderWidth: 1,
-              borderColor: pal.line,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Symbol name="close" size={18} color={pal.ink} />
-          </PressScale>
+        <View style={{ alignItems: 'center', gap: 2 }}>
+          <Text style={{ ...body(18, 800), color: pal.ink, textAlign: 'center' }}>
+            {weekday}, {date.getDate()}/{date.getMonth() + 1}/{date.getFullYear()}
+          </Text>
+          <Text style={{ ...body(11, 800), letterSpacing: 1.3, color: pal.ink3, marginTop: 6 }}>
+            TỔNG CHI NGÀY
+          </Text>
+          <Text style={{ ...body(27, 800), fontWeight: '900', color: pal.red }}>
+            {moneyText(total)}
+          </Text>
         </View>
 
         <View
           style={{
             flexDirection: 'row',
-            backgroundColor: pal.surface3,
-            borderWidth: 1,
-            borderColor: pal.line,
-            borderRadius: 16,
+            backgroundColor: pal.surface2,
+            borderRadius: 999,
             padding: 4,
-            gap: 4,
+            gap: 2,
           }}
         >
           {(
@@ -233,19 +204,17 @@ export function DayDetail({
                 onPress={() => setTab(key)}
                 style={{
                   flex: 1,
-                  height: 38,
-                  borderRadius: 12,
+                  paddingVertical: 8,
+                  borderRadius: 999,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  ...(selected
-                    ? { experimental_backgroundImage: pal.gradient }
-                    : { backgroundColor: 'transparent' }),
+                  backgroundColor: selected ? pal.surface : 'transparent',
                 }}
               >
                 <Text
                   style={{
-                    ...body(14, 800),
-                    color: selected ? '#FFFFFF' : pal.ink2,
+                    ...body(13, 700),
+                    color: selected ? pal.amberDeep : pal.ink2,
                   }}
                 >
                   {label}
@@ -468,7 +437,7 @@ export function DayDetail({
             }}
           >
             <Symbol name="add" size={20} color="#FFFFFF" />
-            <Text style={{ ...body(15, 800), color: '#FFFFFF' }}>Thêm chi tiêu ngày này</Text>
+            <Text style={{ ...body(15, 800), color: '#FFFFFF' }}>+ Thêm chi tiêu ngày này</Text>
           </PressScale>
         </View>
       </View>

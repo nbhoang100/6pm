@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { Image, Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { Image, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import Animated, {
   interpolate,
@@ -41,9 +41,17 @@ import {
   isExpense,
   isKeptExpense,
   monthExpenseTotal,
+  shortDayTotal,
   shortTotalChip,
 } from './home-v2-model';
-import { CategoryBadge, HeartBurst, V2Cat, V2Slogan, v2Pal } from './spendmate-v2-ui';
+import {
+  categoryIconName,
+  HeartBurst,
+  V2Cat,
+  V2Slogan,
+  v2Pal,
+  type V2Pal,
+} from './spendmate-v2-ui';
 
 const pad = (value: number) => String(value).padStart(2, '0');
 const dateOfDay = (day: string) => new Date(`${day}T12:00:00`);
@@ -59,6 +67,46 @@ interface DayTotal {
   total: number;
   photos: string[];
   photoCount: number;
+}
+
+function SectionHeading({
+  pal,
+  title,
+  chip,
+}: {
+  pal: V2Pal;
+  title: string;
+  chip?: string | undefined;
+}) {
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginHorizontal: 2,
+        marginTop: 10,
+        marginBottom: -2,
+      }}
+    >
+      <Text style={{ ...body(13.5, 800), letterSpacing: 0.8, color: pal.ink, flex: 1 }}>
+        {title}
+      </Text>
+      {chip ? (
+        <View
+          style={{
+            backgroundColor: pal.amberSoft,
+            borderWidth: 1,
+            borderColor: pal.line,
+            borderRadius: 999,
+            paddingHorizontal: 11,
+            paddingVertical: 5,
+          }}
+        >
+          <Text style={{ ...body(11.5, 800), color: pal.amberDeep }}>{chip}</Text>
+        </View>
+      ) : null}
+    </View>
+  );
 }
 
 export function HomeV2() {
@@ -152,6 +200,13 @@ export function HomeV2() {
   }, [photosBySpend, spends]);
 
   const monthTotal = monthExpenseTotal(spends, monthKey);
+  const monthPhotoCount = useMemo(
+    () =>
+      spends.filter(
+        (spend) => isKeptExpense(spend) && spend.day.startsWith(monthKey) && spend.photo,
+      ).length,
+    [monthKey, spends],
+  );
   const recent = useMemo(
     () =>
       spends
@@ -177,10 +232,7 @@ export function HomeV2() {
   const headerHeight = insets.top + 62;
   const name = snap.plan?.displayName?.trim();
   const subtitle = name ? `Chi tiêu của ${name} ✍️` : `Sổ của tháng ${anchor.getMonth() + 1}`;
-  const monthLabel =
-    anchor.getFullYear() === todayDate.getFullYear()
-      ? `Tháng ${anchor.getMonth() + 1}`
-      : `Tháng ${anchor.getMonth() + 1}/${anchor.getFullYear()}`;
+  const monthLabel = `Thg ${anchor.getMonth() + 1}, ${anchor.getFullYear()}`;
 
   const moveMonth = (by: number) => {
     haptics.tick();
@@ -344,12 +396,17 @@ export function HomeV2() {
           <HeartBurst burstKey={burstKey} />
         </PressScale>
 
+        <SectionHeading
+          pal={pal}
+          title="📅 LỊCH CHI TIÊU"
+          chip={monthPhotoCount > 0 ? `📷 ${monthPhotoCount} Ảnh` : undefined}
+        />
         <View
           style={{
             backgroundColor: pal.surface,
             borderWidth: 1,
             borderColor: pal.line,
-            borderRadius: 26,
+            borderRadius: 22,
             padding: 14,
             gap: 10,
             boxShadow: pal.shadow,
@@ -381,6 +438,21 @@ export function HomeV2() {
                   const isToday = day === snap.today;
                   const total = dayTotals.get(day);
                   const photos = total?.photos ?? [];
+                  const level =
+                    !total || total.total <= 0
+                      ? 0
+                      : total.total < 100000
+                        ? 1
+                        : total.total <= 500000
+                          ? 2
+                          : 3;
+                  const levelBg = dark
+                    ? ['transparent', '#3A2C12', '#4A3410', '#472423'][level]
+                    : ['transparent', '#FDF0D2', '#FBE3B4', '#FADFD9'][level];
+                  const levelInk = dark
+                    ? pal.amberDeep
+                    : ['#a86e00', '#a86e00', '#b96e04', '#d33a3f'][level];
+                  const singlePhoto = total?.photoCount === 1 && photos.length === 1;
                   return (
                     <PressScale
                       key={day}
@@ -401,40 +473,64 @@ export function HomeV2() {
                         minWidth: 0,
                         borderRadius: 13,
                         overflow: 'hidden',
-                        backgroundColor: isToday ? pal.amberSoft : pal.surface3,
+                        backgroundColor: level > 0 ? levelBg : pal.surface3,
                         borderWidth: isToday ? 1.5 : 1,
                         borderColor: isToday ? pal.amber : pal.line,
                         opacity: inMonth ? 1 : 0.38,
                         padding: 6,
                       }}
                     >
+                      {singlePhoto ? (
+                        <Image
+                          source={{ uri: photoUri(photos[0] as string) }}
+                          resizeMode="cover"
+                          style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }}
+                        />
+                      ) : null}
                       <Text
                         style={{
-                          ...body(13, isToday ? 800 : 700),
-                          color: isToday ? pal.amberDeep : pal.ink,
+                          ...body(12.5, 800),
+                          color: singlePhoto ? '#FFFFFF' : isToday ? pal.amberDeep : pal.ink,
+                          textShadowColor: singlePhoto ? 'rgba(0,0,0,.65)' : 'transparent',
+                          textShadowOffset: { width: 0, height: 1 },
+                          textShadowRadius: singlePhoto ? 5 : 0,
                         }}
                       >
                         {date.getDate()}
                       </Text>
-                      {total && total.total > 0 ? (
+                      {isToday ? (
+                        <View
+                          style={{
+                            width: 5,
+                            height: 5,
+                            borderRadius: 3,
+                            backgroundColor: pal.amber,
+                            marginTop: 1,
+                          }}
+                        />
+                      ) : null}
+                      {total && total.total > 0 && total.photoCount < 2 ? (
                         <Text
                           numberOfLines={1}
                           adjustsFontSizeToFit
                           style={{
-                            ...body(9, 800),
-                            color: pal.red,
+                            ...body(9.5, 800),
+                            color: singlePhoto ? '#C81E3A' : levelInk,
+                            backgroundColor: singlePhoto ? '#FBDCE0' : 'transparent',
+                            borderRadius: 999,
+                            paddingHorizontal: singlePhoto ? 6 : 0,
+                            paddingVertical: singlePhoto ? 2 : 0,
+                            overflow: 'hidden',
                             position: 'absolute',
-                            left: 6,
+                            left: 5,
                             bottom: 5,
-                            maxWidth: photos.length > 0 ? '52%' : '86%',
+                            maxWidth: '88%',
                           }}
                         >
-                          {total.total >= 1000
-                            ? `${Math.round(total.total / 1000)}k`
-                            : moneyText(total.total)}
+                          {shortDayTotal(total.total)}
                         </Text>
                       ) : null}
-                      {photos.length > 0 ? (
+                      {photos.length > 1 ? (
                         <View
                           pointerEvents="none"
                           style={{
@@ -454,9 +550,9 @@ export function HomeV2() {
                                 position: 'absolute',
                                 right: photoIndex * 4,
                                 bottom: photoIndex * 3,
-                                width: 27,
-                                height: 27,
-                                borderRadius: 8,
+                                width: 24,
+                                height: 24,
+                                borderRadius: 7,
                                 borderWidth: 1.5,
                                 borderColor: pal.surface,
                                 transform: [{ rotate: `${(photoIndex - 1) * 4}deg` }],
@@ -473,7 +569,7 @@ export function HomeV2() {
                                 height: 17,
                                 borderRadius: 9,
                                 paddingHorizontal: 4,
-                                backgroundColor: 'rgba(23,17,6,.78)',
+                                backgroundColor: pal.amberDeep,
                                 borderWidth: 1.5,
                                 borderColor: pal.surface,
                                 alignItems: 'center',
@@ -493,19 +589,23 @@ export function HomeV2() {
               </View>
             ))}
           </View>
-          <View style={{ minHeight: 32, flexDirection: 'row', alignItems: 'center' }}>
-            <Text style={{ ...body(11.5, 600), color: pal.ink3, flex: 1 }}>
-              Chạm vào ngày để xem chi tiết
-            </Text>
+          <View
+            style={{
+              minHeight: 34,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'flex-end',
+            }}
+          >
             <PressScale
               scaleTo={0.9}
               accessibilityRole="button"
               accessibilityLabel="Cài đặt hiển thị lịch"
               onPress={() => toast('Cài đặt hiển thị lịch — đang cập nhật')}
               style={{
-                width: 32,
-                height: 32,
-                borderRadius: 16,
+                width: 34,
+                height: 34,
+                borderRadius: 17,
                 backgroundColor: pal.surface3,
                 borderWidth: 1,
                 borderColor: pal.line,
@@ -518,72 +618,39 @@ export function HomeV2() {
           </View>
         </View>
 
+        <SectionHeading pal={pal} title="✨ PHÂN TÍCH CHI TIÊU" chip={shortTotalChip(monthTotal)} />
         <View
           style={{
             backgroundColor: pal.surface,
             borderWidth: 1,
             borderColor: pal.line,
-            borderRadius: 24,
-            padding: 16,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 12,
+            borderRadius: 22,
+            paddingHorizontal: 16,
+            paddingVertical: 12,
             boxShadow: pal.shadow,
           }}
         >
-          <View
-            style={{
-              width: 44,
-              height: 44,
-              borderRadius: 15,
-              backgroundColor: pal.amberSoft,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Symbol name="trending_up" size={23} color={pal.amberDeep} />
-          </View>
-          <Text
-            style={{
-              ...body(14.5, 700),
-              lineHeight: 21,
-              color: pal.ink,
-              flex: 1,
-            }}
-          >
-            Bạn đã chi{' '}
-            <Text style={{ ...body(14.5, 800), color: pal.red }}>{moneyText(monthTotal)}</Text>{' '}
-            tháng này, hãy tiết kiệm nhé
+          <Text style={{ ...body(13.5, 600), lineHeight: 20, color: pal.ink }}>
+            💡 Bạn đã chi{' '}
+            <Text style={{ ...body(13.5, 800), color: pal.amberDeep }}>
+              {moneyText(monthTotal)}
+            </Text>{' '}
+            tháng này, hãy tiết kiệm nhé.
           </Text>
-          <View
-            style={{
-              backgroundColor: pal.amberSoft,
-              borderRadius: 999,
-              paddingHorizontal: 10,
-              paddingVertical: 6,
-            }}
-          >
-            <Text style={{ ...body(11.5, 800), color: pal.amberDeep }}>
-              {shortTotalChip(monthTotal)}
-            </Text>
-          </View>
         </View>
 
+        <SectionHeading pal={pal} title="GHI GẦN NHẤT" />
         <View
           style={{
             backgroundColor: pal.surface,
             borderWidth: 1,
             borderColor: pal.line,
-            borderRadius: 24,
-            padding: 16,
-            gap: 6,
+            borderRadius: 22,
+            paddingHorizontal: 16,
+            paddingVertical: 6,
             boxShadow: pal.shadow,
           }}
         >
-          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
-            <Text style={{ ...body(15, 800), color: pal.ink, flex: 1 }}>Ghi gần nhất</Text>
-            <Text style={{ ...body(12, 700), color: pal.ink3 }}>{recent.length} khoản</Text>
-          </View>
           {recent.length === 0 ? (
             <View style={{ alignItems: 'center', paddingVertical: 14, gap: 6 }}>
               <V2Cat width={62} />
@@ -592,43 +659,60 @@ export function HomeV2() {
               </Text>
             </View>
           ) : (
-            recent.map((spend, index) => {
-              const category = categories.get(spend.categoryId);
-              const date = dateOfDay(spend.day);
-              return (
-                <View key={spend.id}>
-                  {index > 0 ? (
-                    <View style={{ height: 1, backgroundColor: pal.line, marginLeft: 53 }} />
-                  ) : null}
-                  <PressScale
-                    scaleTo={0.99}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${spendTitle(spend, category)}, ${moneyText(spend.amount)}`}
-                    onPress={() => setSelectedDay(spend.day)}
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 11,
-                      paddingVertical: 9,
-                    }}
-                  >
-                    <CategoryBadge category={category} dark={dark} size={42} />
-                    <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                      <Text numberOfLines={1} style={{ ...body(14.5, 800), color: pal.ink }}>
-                        {spendTitle(spend, category)}
+            <ScrollView
+              style={{ height: Math.min(168, recent.length * 56) }}
+              showsVerticalScrollIndicator={false}
+              nestedScrollEnabled
+            >
+              {recent.map((spend, index) => {
+                const category = categories.get(spend.categoryId);
+                const date = dateOfDay(spend.day);
+                return (
+                  <View key={spend.id}>
+                    {index > 0 ? (
+                      <View style={{ height: 1, backgroundColor: pal.line, marginLeft: 53 }} />
+                    ) : null}
+                    <PressScale
+                      scaleTo={0.99}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${spendTitle(spend, category)}, ${moneyText(spend.amount)}`}
+                      onPress={() => setSelectedDay(spend.day)}
+                      style={{
+                        height: 56,
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 11,
+                      }}
+                    >
+                      <View
+                        style={{
+                          width: 36,
+                          height: 36,
+                          borderRadius: 12,
+                          backgroundColor: pal.amberSoft,
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        <Symbol name={categoryIconName(category)} size={18} color={pal.amberDeep} />
+                      </View>
+                      <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                        <Text numberOfLines={1} style={{ ...body(13.5, 700), color: pal.ink }}>
+                          {spendTitle(spend, category)}
+                        </Text>
+                        <Text numberOfLines={1} style={{ ...body(11.5, 600), color: pal.ink2 }}>
+                          {displayCategoryName(category)} · {date.getDate()} Thg{' '}
+                          {date.getMonth() + 1} · {timeText(spend.at)}
+                        </Text>
+                      </View>
+                      <Text style={{ ...body(13.5, 800), color: pal.red }}>
+                        −{moneyText(spend.amount)}
                       </Text>
-                      <Text numberOfLines={1} style={{ ...body(12, 600), color: pal.ink2 }}>
-                        {date.getDate()}/{date.getMonth() + 1} · {timeText(spend.at)} ·{' '}
-                        {displayCategoryName(category)}
-                      </Text>
-                    </View>
-                    <Text style={{ ...body(14.5, 800), color: pal.red }}>
-                      −{moneyText(spend.amount)}
-                    </Text>
-                  </PressScale>
-                </View>
-              );
-            })
+                    </PressScale>
+                  </View>
+                );
+              })}
+            </ScrollView>
           )}
         </View>
       </Animated.ScrollView>

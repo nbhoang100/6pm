@@ -210,8 +210,8 @@ export function AddExpenseV2({
   const date = dateOfDay(day);
   const dateLabel =
     day === snap.today
-      ? `Hôm nay · ${date.getDate()} tháng ${date.getMonth() + 1}`
-      : `${date.getDate()} tháng ${date.getMonth() + 1}, ${date.getFullYear()}`;
+      ? `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} · HÔM NAY`
+      : `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 
   const dismiss = () => {
     if (router.canGoBack()) router.back();
@@ -328,7 +328,7 @@ export function AddExpenseV2({
         }}
       >
         <View style={{ alignItems: 'center', gap: 4 }}>
-          <Text style={{ ...body(17, 800), color: pal.ink }}>Thêm chi tiêu</Text>
+          <Text style={{ ...body(17, 800), color: pal.ink }}>Thêm Chi Tiêu</Text>
           <Text
             numberOfLines={1}
             adjustsFontSizeToFit
@@ -498,7 +498,7 @@ export function AddExpenseV2({
               maxLength={80}
               returnKeyType="done"
               accessibilityLabel="Thêm ghi chú"
-              placeholder="Thêm ghi chú"
+              placeholder="Ví dụ: Cà phê với bạn bè…"
               placeholderTextColor={pal.ink3}
               style={{
                 flex: 1,

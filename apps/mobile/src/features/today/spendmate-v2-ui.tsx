@@ -277,6 +277,11 @@ export function V2Slogan({
   );
 }
 
+export function categoryIconName(category: CategoryRow | undefined) {
+  const resolved = specForCategory(category);
+  return resolved?.icon ?? (category && isSymbolName(category.icon) ? category.icon : 'grid_view');
+}
+
 export function CategoryBadge({
   spec,
   category,

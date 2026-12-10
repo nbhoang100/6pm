@@ -35,10 +35,10 @@ export const V2_CATEGORIES: readonly V2CategorySpec[] = [
     aliases: ['nhà cửa'],
     label: 'Nhà cửa',
     icon: 'home',
-    lightBg: '#DFF2E2',
-    lightFg: '#2E7D46',
-    darkBg: '#17301F',
-    darkFg: '#8FD3A4',
+    lightBg: '#E3EFD9',
+    lightFg: '#4E7A3A',
+    darkBg: '#22331A',
+    darkFg: '#A9D18E',
     hue: 140,
   },
   {
@@ -47,10 +47,10 @@ export const V2_CATEGORIES: readonly V2CategorySpec[] = [
     aliases: ['di chuyển', 'đi lại'],
     label: 'Di chuyển',
     icon: 'directions_car',
-    lightBg: '#DCEFF7',
-    lightFg: '#1E7FA8',
-    darkBg: '#14303E',
-    darkFg: '#7CC4E4',
+    lightBg: '#DDEBF7',
+    lightFg: '#2F6FA3',
+    darkBg: '#1B2E40',
+    darkFg: '#8FC3E8',
     hue: 245,
   },
   {
@@ -83,10 +83,10 @@ export const V2_CATEGORIES: readonly V2CategorySpec[] = [
     aliases: ['sức khỏe'],
     label: 'Sức khỏe',
     icon: 'favorite',
-    lightBg: '#D9F2EE',
-    lightFg: '#12836F',
-    darkBg: '#12332E',
-    darkFg: '#7ED3C0',
+    lightBg: '#DDF0EA',
+    lightFg: '#1F7A6D',
+    darkBg: '#17332E',
+    darkFg: '#7FD1BE',
     hue: 175,
   },
   {
@@ -107,10 +107,10 @@ export const V2_CATEGORIES: readonly V2CategorySpec[] = [
     aliases: ['khác'],
     label: 'Khác',
     icon: 'grid_view',
-    lightBg: '#ECE8DF',
-    lightFg: '#6B6252',
-    darkBg: '#2E2A22',
-    darkFg: '#C9BFA9',
+    lightBg: '#EDE6DA',
+    lightFg: '#7A6748',
+    darkBg: '#322A1C',
+    darkFg: '#C4A97A',
     hue: 200,
   },
 ];
@@ -206,4 +206,13 @@ export function amountOfDigits(digits: string): number {
 
 export function digitsOfAmount(amount: number): string {
   return amount > 0 ? String(Math.trunc(amount)) : '';
+}
+
+export function shortDayTotal(total: number): string {
+  if (total >= 1000000) {
+    const value = Math.round((total / 1000000) * 10) / 10;
+    return `${String(value).replace('.', ',')}M`;
+  }
+  if (total >= 1000) return `${Math.round(total / 1000)}k`;
+  return `${total}đ`;
 }

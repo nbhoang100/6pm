@@ -36,7 +36,8 @@ Tiến độ hiện tại:
 - ✅ **Mục mở đầu đã xong:** xin quyền thông báo thật, màn hình chào mừng với mèo cam, bước “Bạn tên gì?”, bước Hóa đơn cố định đang cập nhật và màn hình Sẵn sàng.
 - ✅ **Mục 1 Hôm nay đã xong trên nhánh phát triển:** thẻ mèo cam thả trái tim, lịch chi tiêu với ảnh chồng, chi tiết ngày Danh sách/Timeline, thẻ phân tích tháng, menu + (Quét QR / Chụp ảnh / Chọn ảnh / Thêm chi tiêu) và sheet Thêm chi tiêu 8 danh mục.
 - ✅ **Mục 3 Báo cáo đã xong trên nhánh phát triển:** donut tổng chi, trung bình mỗi ngày, danh mục chi nhiều nhất, tìm danh mục, đặt/sửa/xóa hạn mức từng danh mục, xuất Excel và Xu hướng 6 tháng/Cả năm chỉ hiển thị chi tiêu.
-- 🚧 **Đang làm lần lượt từng mục còn lại:** Nhật ký và Cài đặt.
+- ✅ **Mục 4 Nhật ký đã xong trên nhánh phát triển:** tìm giao dịch có/không dấu, hai bộ lọc Đã chi / Ảnh đính kèm, nhóm chi tiêu theo ngày, Xem ngày Danh sách/Timeline, chi tiết giao dịch và xem ảnh lớn.
+- 🚧 **Đang làm mục còn lại:** Cài đặt.
 - ⏳ Khi đủ cả 6 mục, SpendMate sẽ build và phát hành **6.0.0**. Lúc đó, bản 5.0.5 đang cài sẽ hiện màn hình bắt cập nhật lên bản mới.
 
 Các tính năng của những mục chưa hoàn thành chưa có trong bản phát hành 5.0.5.

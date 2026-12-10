@@ -10,7 +10,7 @@ import type { DailyNumber } from '@6pm/domain';
 import { haptics } from '../../ui/haptics';
 import { useDesignInsets } from '../../ui/layout/design-insets';
 import { useTheme } from '../../ui/theme/theme';
-import { DiaryPage } from '../diary/diary-page';
+import { DiaryV2 } from '../diary/diary-v2';
 import { PlanPage } from '../plan/plan-page';
 import { SettingsContent } from '../../app/settings';
 import { TodayPage } from '../today/today-page';
@@ -40,7 +40,7 @@ const PREMOUNT_DIARY_MS = 1400;
 
 const Today = memo(TodayPage);
 const Plan = memo(PlanPage);
-const Diary = memo(DiaryPage);
+const Diary = memo(DiaryV2);
 
 /** What the right page of two keeps from the screen's edges. */
 const PANE_EDGE = 14;
@@ -181,7 +181,7 @@ function Shell({ day, initialTab }: { readonly day: DailyNumber; readonly initia
                       homeVisible={homeVisible}
                       shown={tab === 'diary'}
                     >
-                      {mounted[2] ? <Diary scrollRef={diaryRef} /> : null}
+                      {mounted[2] ? <Diary active={tab === 'diary'} scrollRef={diaryRef} /> : null}
                     </HomePage>
                     <HomePage
                       index={3}

@@ -8,7 +8,7 @@
 
 Personal Finance Companion for iPhone
 
-![Version](https://img.shields.io/badge/Version-5.0.5-005548)
+![Version](https://img.shields.io/badge/Version-6.0.0-005548)
 ![Platform](https://img.shields.io/badge/Platform-iOS-black)
 ![iOS](https://img.shields.io/badge/iOS-17%2B-blue)
 ![License](https://img.shields.io/badge/License-Apache%202.0-orange)
@@ -27,21 +27,21 @@ Personal Finance Companion for iPhone
 
 SpendMate là ứng dụng quản lý tài chính cá nhân dành cho iPhone, được phát triển dựa trên dự án mã nguồn mở 6pm.
 
-## 🚧 Big Update V2 — 6.0.0 (đang phát triển)
+## ✅ Big Update V2 — 6.0.0 (sẵn sàng phát hành)
 
-> **Bản phát hành hiện tại vẫn là 5.0.5.** Big Update V2 **6.0.0 chưa được phát hành** và đang được phát triển trên nhánh [`big-update-v2`](https://github.com/nbhoang100/SpendMate/tree/big-update-v2).
+> **Đủ cả 6 mục và đã gộp về nhánh `spendmate`.** `APP_VERSION` đã là **6.0.0**, chỉ cần gắn tag `spendmate-v6.0.0` là GitHub Actions build IPA và phát hành. **6.0.0 chưa được phát hành** — bản phát hành hiện tại vẫn là 5.0.5 cho tới khi tag được gắn.
 
 Tiến độ hiện tại:
 
 - ✅ **Mục mở đầu đã xong:** xin quyền thông báo thật, màn hình chào mừng với mèo cam, bước “Bạn tên gì?”, bước Hóa đơn cố định đang cập nhật và màn hình Sẵn sàng.
-- ✅ **Mục 1 Hôm nay đã xong trên nhánh phát triển:** thẻ mèo cam thả trái tim, lịch chi tiêu với ảnh chồng, chi tiết ngày Danh sách/Timeline, thẻ phân tích tháng, menu + (Quét QR / Chụp ảnh / Chọn ảnh / Thêm chi tiêu) và sheet Thêm chi tiêu 8 danh mục.
-- ✅ **Mục 3 Báo cáo đã xong trên nhánh phát triển:** donut tổng chi, trung bình mỗi ngày, danh mục chi nhiều nhất, tìm danh mục, đặt/sửa/xóa hạn mức từng danh mục, xuất Excel và Xu hướng 6 tháng/Cả năm chỉ hiển thị chi tiêu.
-- ✅ **Mục 4 Nhật ký đã xong trên nhánh phát triển:** tìm giao dịch có/không dấu, hai bộ lọc Đã chi / Ảnh đính kèm, nhóm chi tiêu theo ngày, Xem ngày Danh sách/Timeline, chi tiết giao dịch và xem ảnh lớn.
-- ✅ **Mục 5 Cài đặt đã xong trên nhánh phát triển:** thẻ SpendMate Pro, 6 nhóm cài đặt, màn Danh mục (thêm/sửa/xóa, 24 icon), Ngôn ngữ, Giao diện sáng/tối với 10 theme xem trước, Quyền riêng tư và bảo mật với xuất CSV/Sheets, kiểm tra cập nhật và xoá toàn bộ dữ liệu.
-- ✅ **Đã đủ cả 6 mục trên nhánh phát triển — 6.0.0 chưa được phát hành, đang chờ Boss quyết bước build tiếp theo.**
-- ⏳ Khi đủ cả 6 mục, SpendMate sẽ build và phát hành **6.0.0**. Lúc đó, bản 5.0.5 đang cài sẽ hiện màn hình bắt cập nhật lên bản mới.
+- ✅ **Mục 1 Hôm nay đã xong:** thẻ mèo cam thả trái tim, lịch chi tiêu với ảnh chồng, chi tiết ngày Danh sách/Timeline, thẻ phân tích tháng, menu + (Quét QR / Chụp ảnh / Chọn ảnh / Thêm chi tiêu) và sheet Thêm chi tiêu 8 danh mục.
+- ✅ **Mục 3 Báo cáo đã xong:** donut tổng chi, trung bình mỗi ngày, danh mục chi nhiều nhất, tìm danh mục, đặt/sửa/xóa hạn mức từng danh mục, xuất Excel và Xu hướng 6 tháng/Cả năm chỉ hiển thị chi tiêu.
+- ✅ **Mục 4 Nhật ký đã xong:** tìm giao dịch có/không dấu, hai bộ lọc Đã chi / Ảnh đính kèm, nhóm chi tiêu theo ngày, Xem ngày Danh sách/Timeline, chi tiết giao dịch và xem ảnh lớn.
+- ✅ **Mục 5 Cài đặt đã xong:** thẻ SpendMate Pro, 6 nhóm cài đặt, màn Danh mục (thêm/sửa/xóa, 24 icon), Ngôn ngữ, Giao diện sáng/tối với 10 theme xem trước, Quyền riêng tư và bảo mật với xuất CSV/Sheets, kiểm tra cập nhật và xoá toàn bộ dữ liệu.
+- ✅ **Đã đủ cả 6 mục và đã gộp về `spendmate` — 6.0.0 chưa được phát hành, đang chờ gắn tag `spendmate-v6.0.0` để build.**
+- ⏳ Khi gắn tag `spendmate-v6.0.0`, SpendMate sẽ build và phát hành **6.0.0**. Lúc đó, bản 5.0.5 đang cài sẽ hiện màn hình bắt cập nhật lên bản mới.
 
-Các tính năng của những mục chưa hoàn thành chưa có trong bản phát hành 5.0.5.
+Các tính năng trên sẽ có trong bản 6.0.0 sau khi gắn tag và build xong.
 
 ## SpendMate 5.0.5
 
@@ -189,7 +189,7 @@ Yêu cầu Node.js 24, pnpm 12 và Xcode tương thích.
 
 Build IPA bằng [GitHub Actions](https://github.com/nbhoang100/SpendMate/actions/workflows/build-ipa.yml).
 
-Nhánh phát hành hiện tại: `spendmate`. Nhánh Big Update V2 đang phát triển: `big-update-v2`.
+Nhánh phát hành hiện tại: `spendmate`. Big Update V2 đã gộp từ `big-update-v2` về `spendmate`.
 
 ## Nguồn gốc và giấy phép
 

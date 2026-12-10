@@ -1,3 +1,14 @@
+# SpendMate 6.0.0
+
+Big Update V2 — toàn bộ ứng dụng chỉ quản lý chi tiêu, không còn nhập thu nhập.
+
+- Mở đầu mới: xin quyền thông báo thật, màn hình chào mừng với mèo cam chuyển động, bước “Bạn tên gì?”, bước Hóa đơn cố định đang cập nhật và màn hình Sẵn sàng.
+- Hôm nay: thẻ mèo cam thả trái tim, lịch chi tiêu với ảnh chồng tối đa 3 ảnh + badge +N, chi tiết ngày Danh sách/Timeline, thẻ phân tích tháng, menu + (Quét QR / Chụp ảnh / Chọn ảnh / Thêm chi tiêu) và sheet Thêm chi tiêu 8 danh mục với bàn phím số đồng bộ.
+- Báo cáo: donut tổng chi, trung bình mỗi ngày, danh mục chi nhiều nhất, tìm danh mục, đặt/sửa/xóa hạn mức từng danh mục, xuất Excel và Xu hướng 6 tháng/Cả năm chỉ hiển thị chi tiêu.
+- Nhật ký: tìm giao dịch có/không dấu, hai bộ lọc Đã chi / Ảnh đính kèm, nhóm chi tiêu theo ngày, Xem ngày Danh sách/Timeline, chi tiết giao dịch và xem ảnh lớn.
+- Cài đặt: thẻ SpendMate Pro, 6 nhóm cài đặt, màn Danh mục (thêm/sửa/xóa, 24 icon), Ngôn ngữ, Giao diện sáng/tối với 10 theme xem trước, Quyền riêng tư và bảo mật với xuất CSV/Sheets, kiểm tra cập nhật và xoá toàn bộ dữ liệu.
+- Đồng bộ toàn app: tên, sáng/tối, tháng đang xem, danh mục và hạn mức dùng chung giữa Hôm nay, Báo cáo, Nhật ký và Cài đặt.
+
 # SpendMate 5.0.5
 
 - Mục ghi gần nhất nằm trong khung cố định cao đúng 3 dòng, cuộn riêng bên trong; lịch giữ nguyên kích thước, không còn bị ép nhỏ khi nhiều khoản chi.

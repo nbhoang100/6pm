@@ -4,6 +4,7 @@ import type { AnimatedRef } from 'react-native-reanimated';
 import type { DailyNumber } from '@6pm/domain';
 import { useDesignInsets } from '../../ui/layout/design-insets';
 import { HomeCalendar } from './home-calendar';
+import { NamePromptHost } from '../profile/name-prompt';
 import { useFirstCatchRating } from '../rating/use-first-catch-rating';
 
 export function TodayPage({
@@ -26,6 +27,7 @@ export function TodayPage({
       paddingHorizontal: 16,
     }}>
       <HomeCalendar targetHeight={0} {...(onOpenDiary ? { onOpenDiary } : {})} />
+      <NamePromptHost />
     </View>
   );
 }

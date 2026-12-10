@@ -8,7 +8,7 @@
 
 Personal Finance Companion for iPhone
 
-![Version](https://img.shields.io/badge/Version-5.0.4-005548)
+![Version](https://img.shields.io/badge/Version-5.0.5-005548)
 ![Platform](https://img.shields.io/badge/Platform-iOS-black)
 ![License](https://img.shields.io/badge/License-Apache%202.0-orange)
 
@@ -30,7 +30,6 @@ SpendMate is a customized personal finance companion for iPhone, based on the op
 - Weekly, monthly and yearly reports.
 - Budget planning and savings pots.
 - Recurring bills and payment reminders.
-- Wallet selection.
 - Numeric keypad and voice input.
 - Up to three photos when recording a transaction.
 - VietQR scanning.
@@ -39,6 +38,17 @@ SpendMate is a customized personal finance companion for iPhone, based on the op
 - Data backup and restoration.
 - In-app version checking.
 - Eleven visual themes and ten languages.
+
+## Version 5.0.5
+
+- The recent-entries section sits in a fixed frame exactly three rows high and scrolls inside it; the calendar keeps its size and is no longer squeezed when there are many entries.
+- Split expenses and wallet selection are gone from the whole app, including wallet management in Settings; the quick-add screen is simpler — only the category row and keypad remain, and every entry defaults to the main wallet.
+- The four diary filter chips (All / Income / Expense / With photos) are now perfectly even: same height, padding and border, with selection changing only the background and text colour.
+- The report period selector (Week/Month/Year) is square: the frame splits into three equal segments, the pill slides neatly inside it, with uniform corners and a fixed height.
+- The income-choice screen now matches the paper-receipt style: all four choices in a single taped, torn-edge ticket, paper-toned chart tiles and a green check on selection.
+- The day photo grid shows real photos: four small square tiles per row, captions (category and amount) below each photo, and tapping one opens a full-screen viewer to swipe through the day's photos.
+- A new onboarding step asks for your name (step 2 of 4); the home title becomes “{name}’s spending”. Existing users are asked once on first launch and can change the name anytime in Settings.
+- When a new version is out, the app shows a blocking full-screen update screen with only an “Update now” button and no “Later” option; it checks on every launch.
 
 ## Version 5.0.4
 

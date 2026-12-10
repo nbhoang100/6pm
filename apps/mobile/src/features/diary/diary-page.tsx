@@ -397,8 +397,7 @@ export function DiaryPage({ scrollRef }: {
 
       <View style={{
         flexDirection: 'row',
-        flexWrap: 'wrap',
-        gap: 6,
+        gap: 8,
         flexShrink: 0,
       }}>
         {FILTERS.map((item, i) => {
@@ -415,26 +414,27 @@ export function DiaryPage({ scrollRef }: {
                 setLimit(60);
               }}
               style={{
+                flex: 1,
                 flexDirection: 'row',
                 alignItems: 'center',
-                gap: 5,
-                paddingVertical: 8,
-                paddingHorizontal: 12,
-                minHeight: 40,
+                justifyContent: 'center',
+                gap: 7,
+                height: 44,
+                paddingHorizontal: 8,
                 borderRadius: 999,
-                borderWidth: 1,
-                borderColor: active ? '#14161A' : '#E0D7C3',
-                backgroundColor: active ? '#14161A' : '#FFFDF6',
+                borderWidth: 1.5,
+                borderColor: active ? '#1C1C1E' : '#E3DCCB',
+                backgroundColor: active ? '#1C1C1E' : '#FFFDF6',
               }}
             >
               {item === 'in' ? (
-                <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: '#1DA453' }} />
+                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#1FA055' }} />
               ) : null}
               {item === 'out' ? (
-                <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: '#E0322D' }} />
+                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#E5484D' }} />
               ) : null}
               <Text numberOfLines={1} style={{
-                color: active ? '#FFFFFF' : '#55595F',
+                color: active ? '#FFFFFF' : '#4C463C',
                 ...body(15, 600),
               }}>
                 {[

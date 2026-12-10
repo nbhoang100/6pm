@@ -1,10 +1,11 @@
-import { useCallback, useMemo, useState } from 'react';
-import { Image, Pressable, Text, View } from 'react-native';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { Image, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { readSpendsBetween, useStoreQuery } from '../../data/diary-queries';
 import { photoUri } from '../../data/device-photo-files';
 import { useMoney } from '../../data/money-provider';
 import { useI18n } from '../../i18n/i18n';
+import { useDesignInsets } from '../../ui/layout/design-insets';
 import { useScreenActive } from '../../ui/sky/screen-activity';
 import { useMoneyFormat } from '../../money/use-money-format';
 import { Symbol } from '../../ui/icons/symbol';
@@ -109,6 +110,26 @@ export function HomeCalendar({
     anchor.getFullYear(), anchor.getMonth() + 1, 0
   ).getDate();
   const weeks = Math.ceil((leading + monthDays) / 7);
+  // The calendar's height is fixed from the week's count alone, never from how many recent
+  // entries there are. The screen's fixed budget (header + receipt at its tallest + the
+  // recent frame + the quick-add buttons + the root gaps) leaves this much room; 40 px cells
+  // are the sketch's target, but the real screen only affords ~18 (5-week months) / ~14
+  // (6-week months) once receipt, recent frame and buttons are all visible.
+  const { height: windowH } = useWindowDimensions();
+  const { top: topInset, bottom: bottomInset } = useDesignInsets();
+  const calendarAvail = Math.max(0, windowH - topInset(68) - bottomInset(110) - 504);
+  const gridAvail = Math.max(0, calendarAvail - 63);
+  const cellH = Math.max(14, Math.min(40, Math.floor((gridAvail - (weeks - 1) * 5) / weeks)));
+  const gridH = weeks * cellH + (weeks - 1) * 5;
+
+  // Whether the recent frame can scroll further down: drives the fade + hint pill.
+  const recentScroll = useRef({ y: 0, h: 0 });
+  const [recentCanScroll, setRecentCanScroll] = useState(false);
+  const updateRecentHint = () => {
+    const { y, h } = recentScroll.current;
+    const next = h > 120 && h - y - 120 > 8;
+    setRecentCanScroll((prev) => (prev === next ? prev : next));
+  };
   const first = addDays(anchor, -leading);
   const from = keyOf(first);
   const to = keyOf(addDays(first, weeks * 7 - 1));
@@ -193,12 +214,12 @@ export function HomeCalendar({
     return date;
   }, [nextBill, snap.today]);
 
-  /** The three newest kept, caught or pending entries, for "Ghi gần nhất". */
+  /** The newest kept, caught or pending entries, for "Ghi gần nhất" — all of them scroll
+      inside a fixed frame, so the calendar never deforms. */
   const recentSpends = useMemo(
     () => [...spends]
       .filter((s) => s.status === 'kept' || s.status === 'caught' || s.status === 'pending')
-      .sort((a, b) => b.day.localeCompare(a.day) || b.at.localeCompare(a.at))
-      .slice(0, 3),
+      .sort((a, b) => b.day.localeCompare(a.day) || b.at.localeCompare(a.at)),
     [spends],
   );
   const recentViews = useSpendRows(recentSpends);
@@ -264,7 +285,13 @@ export function HomeCalendar({
           <Text numberOfLines={1} adjustsFontSizeToFit style={{
             color: INK, fontSize: 19, fontWeight: '800',
           }}>
-            {vi ? `Sổ của tháng ${anchor.getMonth() + 1} ✍️` : `${monthName}'s book ✍️`}
+            {vi
+              ? snap.plan?.displayName
+                ? `Chi tiêu của ${snap.plan.displayName} ✍️`
+                : `Sổ của tháng ${anchor.getMonth() + 1} ✍️`
+              : snap.plan?.displayName
+                ? `${snap.plan.displayName}'s spending ✍️`
+                : `${monthName}'s book ✍️`}
           </Text>
         </View>
         <View
@@ -400,10 +427,10 @@ export function HomeCalendar({
           ))}
         </View>
 
-        <View style={{ flex: 1, gap: 5, maxHeight: weeks * 65 }}>
+        <View style={{ height: gridH, gap: 5 }}>
           {Array.from({ length: weeks }, (_, w) => (
             <View key={w} style={{
-              flex: 1, flexDirection: 'row', gap: 5,
+              height: cellH, flexDirection: 'row', gap: 5,
             }}>
               {Array.from({ length: 7 }, (_, i) => {
                 const date = addDays(first, w * 7 + i);
@@ -535,14 +562,39 @@ export function HomeCalendar({
             </Pressable>
           ) : null}
         </View>
-        {recentSpends.length === 0 ? (
-          <Text style={{ color: RCPT_MUTED, fontSize: 13, lineHeight: 19 }}>
-            {vi
-              ? '📸 Chưa ghi khoản nào. Bấm Chụp ảnh hoặc Thêm chi để ghi khoản đầu tiên — nó sẽ hiện ngay ở mục “Ghi gần nhất”.'
-              : '📸 Nothing recorded yet. Tap Take a photo or Add expense to record the first one — it will show up here under “Recent entries”.'}
-          </Text>
-        ) : (
-          recentSpends.map((spend, index) => {
+        <View
+          style={{
+            backgroundColor: PAPER,
+            borderWidth: 1.5,
+            borderColor: '#E7DFCA',
+            borderRadius: 18,
+            overflow: 'hidden',
+            paddingHorizontal: 10,
+          }}
+        >
+          {recentSpends.length === 0 ? (
+            <View style={{ height: 120, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ color: RCPT_MUTED, fontSize: 13, lineHeight: 19, textAlign: 'center' }}>
+                {vi
+                  ? '📸 Chưa ghi khoản nào. Bấm Chụp ảnh hoặc Thêm chi để ghi khoản đầu tiên — nó sẽ hiện ngay ở mục “Ghi gần nhất”.'
+                  : '📸 Nothing recorded yet. Tap Take a photo or Add expense to record the first one — it will show up here under “Recent entries”.'}
+              </Text>
+            </View>
+          ) : (
+            <ScrollView
+              style={{ height: 120 }}
+              showsVerticalScrollIndicator
+              scrollEventThrottle={16}
+              onScroll={(e) => {
+                recentScroll.current.y = e.nativeEvent.contentOffset.y;
+                updateRecentHint();
+              }}
+              onContentSizeChange={(_, h) => {
+                recentScroll.current.h = h;
+                updateRecentHint();
+              }}
+            >
+              {recentSpends.map((spend, index) => {
             const view = recentViews[index];
             if (!view) return null;
             const dayLabel = spend.day === snap.today
@@ -584,8 +636,42 @@ export function HomeCalendar({
                 </Pressable>
               </View>
             );
-          })
-        )}
+              })}
+            </ScrollView>
+          )}
+          {recentCanScroll ? (
+            <View
+              pointerEvents="none"
+              style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 44 }}
+            >
+              <View
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  bottom: 0,
+                  experimental_backgroundImage:
+                    'linear-gradient(180deg, rgba(255,253,246,0), #FFFDF6)',
+                }}
+              />
+              <View style={{ position: 'absolute', left: 0, right: 0, bottom: 8, alignItems: 'center' }}>
+                <View
+                  style={{
+                    backgroundColor: 'rgba(23,23,23,0.75)',
+                    borderRadius: 8,
+                    paddingHorizontal: 8,
+                    paddingVertical: 4,
+                  }}
+                >
+                  <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '600' }}>
+                    {vi ? 'Cuộn trong khung này ⌄' : 'Scroll inside this frame ⌄'}
+                  </Text>
+                </View>
+              </View>
+            </View>
+          ) : null}
+        </View>
       </View>
 
       <View style={{ flexDirection: 'row', gap: 8 }}>

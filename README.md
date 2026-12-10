@@ -8,7 +8,7 @@
 
 Personal Finance Companion for iPhone
 
-![Version](https://img.shields.io/badge/Version-5.0.4-005548)
+![Version](https://img.shields.io/badge/Version-5.0.5-005548)
 ![Platform](https://img.shields.io/badge/Platform-iOS-black)
 ![iOS](https://img.shields.io/badge/iOS-17%2B-blue)
 ![License](https://img.shields.io/badge/License-Apache%202.0-orange)
@@ -26,6 +26,17 @@ Personal Finance Companion for iPhone
 ## Giới thiệu
 
 SpendMate là ứng dụng quản lý tài chính cá nhân dành cho iPhone, được phát triển dựa trên dự án mã nguồn mở 6pm.
+
+## SpendMate 5.0.5
+
+- Mục ghi gần nhất nằm trong khung cố định cao đúng 3 dòng, cuộn riêng bên trong; lịch giữ nguyên kích thước, không còn bị ép nhỏ khi nhiều khoản chi.
+- Bỏ hẳn tính năng chia tiền và chọn ví khỏi toàn bộ ứng dụng, kể cả quản lý ví trong Cài đặt; màn hình nhập nhanh gọn lại — chỉ còn hàng chọn khoản và bàn phím, mọi giao dịch mặc định vào ví chính.
+- Bốn chip lọc Nhật ký (Tất cả / Thu / Chi / Có ảnh) đều nhau hoàn toàn: cùng chiều cao, cùng đệm và viền, chọn chỉ đổi màu nền và chữ.
+- Nút chọn kỳ báo cáo (Tuần/Tháng/Năm) vuông vức: khung chia 3 phần bằng nhau, viên thuốc trượt gọn trong khung, cùng bo góc và chiều cao cố định.
+- Màn hình chọn cách nhận tiền đồng bộ phong cách hóa đơn giấy: 4 lựa chọn trong một phiếu duy nhất có băng dính và cạnh xé, ô biểu đồ nền giấy, dấu tích xanh khi chọn.
+- Lưới ảnh của ngày hiện ảnh thật: 4 ảnh vuông nhỏ một hàng, ghi chú (tên khoản và số tiền) nằm dưới ảnh, bấm vào xem toàn màn hình và vuốt qua các ảnh trong ngày.
+- Màn hình mở đầu mới hỏi tên bạn (bước 2/4); trang chính đổi tiêu đề thành “Chi tiêu của {tên}”. Người dùng cũ được hỏi tên một lần khi mở app, đổi tên bất cứ lúc nào trong Cài đặt.
+- Có bản mới thì app chặn lại bằng màn hình cập nhật toàn màn hình, chỉ có nút “Cập nhật ngay”, không còn nút “Để sau”; kiểm tra mỗi lần mở app.
 
 ## SpendMate 5.0.4
 

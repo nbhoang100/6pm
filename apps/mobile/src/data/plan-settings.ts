@@ -47,6 +47,8 @@ export const planSettingsSchema = z.object({
   closeAt: z.string().regex(/^\d{2}:\d{2}$/),
   persona: z.enum(['soft', 'cheeky', 'roast']),
   serious: z.boolean(),
+  /** The name SpendMate calls the person, for the home title. Absent when never given. */
+  displayName: z.string().min(1).max(24).optional(),
   /** The day the user set up 6pm: that pay cycle counts only the days left in it. */
   startedOn: z
     .string()

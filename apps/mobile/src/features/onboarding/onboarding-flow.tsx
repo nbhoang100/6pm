@@ -37,6 +37,7 @@ import {
 import { onboardingPalette } from './onboarding-palette';
 
 import { StepWelcome } from './step-welcome';
+import { StepName } from './step-name';
 import { StepMoneyWays } from './step-money-ways';
 import { StepEachPay } from './step-each-pay';
 import { StepMoneyIn } from './step-money-in';
@@ -45,6 +46,7 @@ import { StepBills } from './step-bills';
 
 import {
   WELCOME_STEP,
+  NAME_STEP,
   MONEY_IN_STEP,
   BILLS_STEP,
   LAST_STEP,
@@ -93,8 +95,9 @@ function ctaFor(o: Onboarding, i18n: I18n) {
  * SpendMate onboarding.
  *
  * 1. Welcome
- * 2. Income
- * 3. Fixed bills
+ * 2. Name
+ * 3. Income
+ * 4. Fixed bills
  */
 export function OnboardingFlow({
   startStep = WELCOME_STEP,
@@ -127,6 +130,10 @@ export function OnboardingFlow({
     if (!o.leaving) o.skip();
   };
 
+  const skipName = () => {
+    if (!o.leaving) o.skipName();
+  };
+
   const back = () => {
     if (!o.leaving) o.back();
   };
@@ -137,7 +144,18 @@ export function OnboardingFlow({
         return (
           <StepWelcome
             pal={pal}
-            onStart={() => o.go(MONEY_IN_STEP)}
+            onStart={() => o.go(NAME_STEP)}
+          />
+        );
+
+      case NAME_STEP:
+        return (
+          <StepName
+            pal={pal}
+            name={o.name}
+            onName={o.setName}
+            onContinue={next}
+            onSkip={skipName}
           />
         );
 
@@ -149,6 +167,9 @@ export function OnboardingFlow({
                 pal={pal}
                 ways={o.reach.ways}
                 onToggle={o.toggleWay}
+                stepLabel={
+                  i18n.language === 'vi' ? 'Bước 3 / 4' : 'Step 3 of 4'
+                }
               />
             );
 
@@ -206,7 +227,7 @@ export function OnboardingFlow({
 
   const ownEntrance = o.step === WELCOME_STEP;
 
-  const ownButton = o.step === WELCOME_STEP;
+  const ownButton = o.step === WELCOME_STEP || o.step === NAME_STEP;
 
   const showSkip = false;
 

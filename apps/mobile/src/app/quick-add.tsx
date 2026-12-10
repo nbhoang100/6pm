@@ -8,10 +8,7 @@ import {
   keypadHolding,
   localDateOf,
   likelyCategoriesAt,
-  ruleCategoryFor,
-  ruleIndex,
   toMinor,
-  type MerchantRuleRow,
 } from '@6pm/domain';
 
 import { useMoney, useMoneyActions, useMoneyStore } from '../data/money-provider';
@@ -38,16 +35,13 @@ import { ticketStamp } from '../features/quick-add/ticket-stamp';
 import { useLixiEntry } from '../features/quick-add/use-lixi-entry';
 import { useMoneyInFace } from '../features/quick-add/use-money-in-face';
 import { CASH_WALLET } from '../features/quick-add/wallet-options';
-import { useWalletOptions } from '../features/quick-add/use-wallet-options';
-import { ChoiceMenu } from '../ui/primitives/choice-menu';
 import { useTravel } from '../features/travel/travel-provider';
 import { initialKeypad, useTravelEntry } from '../features/travel/use-travel-entry';
 import { useI18n } from '../i18n/i18n';
 import { useToast } from '../ui/toast/toast-host';
 import { useMoneyFormat } from '../money/use-money-format';
-import { CategoryTile } from '../ui/category-tile';
 import { haptics } from '../ui/haptics';
-import { Symbol, isSymbolName } from '../ui/icons/symbol';
+import { Symbol } from '../ui/icons/symbol';
 import { PressScale } from '../ui/primitives/press-scale';
 import { useClock } from '../ui/theme/clock';
 import { EdgeSheet, EdgeSheetScroll, useEdgeSheet } from '../ui/navigation/edge-sheet';
@@ -66,11 +60,18 @@ export default function QuickAdd() {
   const { palette } = useTheme();
   const { t, language } = useI18n();
   const toast = useToast();
-  const showSaved = () => toast(
-    language === 'vi' ? 'Đã lưu giao dịch' : 'Transaction saved',
-    undefined,
-    'success',
-  );
+  /** The Done toast names the entry and its wallet: every entry now goes to the main wallet. */
+  const showSaved = (savedAmount: number, categoryName: string, direction: 'in' | 'out') => {
+    const sign = direction === 'in' ? '+' : '−';
+    const detail = `${sign}${money.full(savedAmount)} · ${categoryName} · ${
+      language === 'vi' ? 'Ví chính' : 'Main wallet'
+    }`;
+    toast(
+      language === 'vi' ? `Đã lưu ${detail}` : `Saved ${detail}`,
+      undefined,
+      'success',
+    );
+  };
   const { now, hour } = useClock();
   const snap = useMoney();
   const actions = useMoneyActions();
@@ -90,8 +91,6 @@ export default function QuickAdd() {
     pay?: string;
   }>();
   const [face, setFace] = useState<QuickFace>(params.face === 'in' ? 'in' : 'out');
-  // "Split it next": Keep saves the spend, then the split sheet opens on it.
-  const [splitting, setSplitting] = useState(false);
   const [side, setSide] = useState(0);
   const { trip, dongQuote } = useTravel();
   const money = useMoneyFormat();
@@ -153,14 +152,6 @@ export default function QuickAdd() {
     setCalcError(false);
   };
 
-  const [note, setNote] = useState('');
-  const [wallet, setWallet] = useState(CASH_WALLET);
-  const wallets = useWalletOptions(wallet);
-  const selectedWallet = wallets.find(w => w.value === wallet);
-  const walletChoices = wallets.map(w => ({
-    key: w.value,
-    label: w.label,
-  }));
   // Opened from a jar's "Spend from it", that jar is already picked.
   const [fromPot, setFromPot] = useState<string | null>(() =>
     params.fromPot && snap.pots.some((p) => p.id === params.fromPot) ? params.fromPot : null,
@@ -170,18 +161,6 @@ export default function QuickAdd() {
   const savedSpend = useRef<string | null>(null);
   const [retryPhotos, setRetryPhotos] = useState(false);
   const { bottom: safeBottom } = useSafeAreaInsets();
-  // What the user taught 6pm: typing a merchant it knows picks that merchant's category.
-  const [rules, setRules] = useState<readonly MerchantRuleRow[]>([]);
-  useEffect(() => {
-    let live = true;
-    store.tables.rules
-      .all()
-      .then((rows) => live && setRules(rows))
-      .catch(() => undefined);
-    return () => {
-      live = false;
-    };
-  }, [store]);
   const likely = likelyCategoriesAt(hour).map((name) => name.toLowerCase());
   const ordered = [...snap.categories].sort(
     (a, b) => (likely.indexOf(a.id) + 1 || 9) - (likely.indexOf(b.id) + 1 || 9),
@@ -190,15 +169,10 @@ export default function QuickAdd() {
   const [likelyId] = useState(ordered[0]?.id ?? '');
   const [picked, setPicked] = useState<string | null>(null);
   // In the Lunar New Year season Quick add has a third mode: lì xì counted by the envelope.
-  const lixi = useLixiEntry({ saving, wallet, onKept: edge.dismiss });
+  const lixi = useLixiEntry({ saving, wallet: CASH_WALLET, onKept: edge.dismiss });
   const envelopesOn = lixi.on;
   const [mode, setMode] = useState<QuickMode>('keypad');
-  const learned = ruleCategoryFor(
-    ruleIndex(rules),
-    note,
-    new Set(snap.categories.map((c) => c.id)),
-  );
-  const categoryId = picked ?? learned ?? likelyId;
+  const categoryId = picked ?? likelyId;
   const category = snap.categories.find((c) => c.id === categoryId);
   const entry = useTravelEntry(keys);
   const { amount } = entry;
@@ -269,7 +243,11 @@ export default function QuickAdd() {
     // No photo goes with money in: one clipped on the other face is let go.
     waitingPhoto.drop();
     haptics.success();
-    showSaved();
+    showSaved(
+      amount,
+      snap.categories.find((c) => c.id === likelyId)?.name ?? '',
+      'in',
+    );
     edge.dismiss();
   };
 
@@ -283,11 +261,7 @@ export default function QuickAdd() {
 
     setRetryPhotos(false);
     haptics.success();
-    showSaved();
-    if (splitting) {
-      router.replace({ pathname: '/split', params: { spend: id } });
-      return;
-    }
+    showSaved(amount, category?.name ?? '', 'out');
     edge.dismiss();
   };
 
@@ -310,10 +284,10 @@ export default function QuickAdd() {
         day: selectedDay,
         at: selectedAt,
         categoryId: category.id,
-        merchant: note.trim() || category.name,
+        merchant: category.name,
         source: 'manual',
         status: 'kept',
-        wallet,
+        wallet: CASH_WALLET,
         foreignAmount: entry.foreignAmount,
         fromPot,
       });
@@ -423,24 +397,7 @@ export default function QuickAdd() {
       incoming={false}
       hint={spendHint}
       line={todayStays ?? entry.underneath ?? ''}
-      note={note}
-      placeholder={t('quick.what')}
-      onNote={setNote}
-      tile={
-        <CategoryTile
-          icon={
-            category && isSymbolName(category.icon)
-              ? category.icon
-              : 'payments'
-          }
-          hue={category?.hue ?? 80}
-          size={42}
-          radius={14}
-          glyph={23}
-        />
-      }
       onPhoto={waitingPhoto.photos.length > 0}
-      categoryLine={category?.name ?? ''}
     />
   );
   const inTicket = (
@@ -499,50 +456,6 @@ export default function QuickAdd() {
         </Text>
       ) : null}
     </View>
-  );
-
-  const walletPicker = (
-    <ChoiceMenu
-      label={selectedWallet?.label ?? wallet}
-      choices={walletChoices}
-      selected={wallet}
-      onSelect={(value) => {
-        haptics.tick();
-        setWallet(value);
-      }}
-    >
-      <View style={{
-        minHeight: 42,
-        borderRadius: 16,
-        paddingHorizontal: 14,
-        backgroundColor: palette.chipBg,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
-      }}>
-        <Symbol
-          name={selectedWallet?.icon ?? 'payments'}
-          size={20}
-          color={palette.ink}
-        />
-        <Text
-          numberOfLines={1}
-          style={{
-            ...body(14, 600),
-            color: palette.ink,
-            flex: 1,
-          }}
-        >
-          {selectedWallet?.label ?? wallet}
-        </Text>
-        <Text style={{
-          ...body(14),
-          color: palette.inkSoft,
-        }}>
-          ▾
-        </Text>
-      </View>
-    </ChoiceMenu>
   );
 
   const footerBottom = edge.drawn
@@ -622,7 +535,6 @@ export default function QuickAdd() {
       >
         {mode === 'envelopes' ? (
           <>
-            {walletPicker}
             <LixiMode
               given={lixi.lixi.given}
               count={lixi.lixi.count}
@@ -668,7 +580,6 @@ export default function QuickAdd() {
                 <TicketFlip face={face} out={spendTicket} into={inTicket} />
               </Animated.View>
             </TicketWithPrint>
-            {face === 'out' ? walletPicker : null}
             {pickingDate ? (
               <View style={{
                 backgroundColor: palette.chipBg,
@@ -713,8 +624,6 @@ export default function QuickAdd() {
                     onPick={(id) => setPicked(id)}
                   />
                     <QuickTools
-                      splitting={splitting}
-                      onSplit={setSplitting}
                       jars={jars}
                       saved={snap.potSaved}
                       fromPot={fromPot}

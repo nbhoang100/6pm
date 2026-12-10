@@ -5,7 +5,7 @@ import { parseColor } from '../../ui/sky/css-values';
 
 /**
  * SpendMate onboarding sky.
- * Five steps: welcome, income, fixed bills, theme and companion.
+ * Four steps: welcome, name, income and fixed bills.
  * Keep the original morning colours for income and fixed bills.
  */
 const SKY_STOPS: readonly (readonly [number, string, string, string])[] = [
@@ -22,7 +22,7 @@ const SKY_RGBA: readonly (readonly number[][])[] = SKY_STOPS.map(([, ...colours]
 
 const SKY_AT: readonly number[] = SKY_STOPS.map(([at]) => at);
 
-export const STEP_COUNT = 3;
+export const STEP_COUNT = 4;
 
 export const SUNRISE_STEP = 1;
 

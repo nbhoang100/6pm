@@ -50,15 +50,17 @@ import { STEP_COUNT } from './onboarding-palette';
  * SpendMate onboarding.
  *
  * 0 - Welcome
- * 1 - Income
- * 2 - Fixed bills
+ * 1 - Name
+ * 2 - Income
+ * 3 - Fixed bills
  */
 
 const START = { payday: 25 } as const;
 
 export const WELCOME_STEP = 0;
-export const MONEY_IN_STEP = 1;
-export const BILLS_STEP = 2;
+export const NAME_STEP = 1;
+export const MONEY_IN_STEP = 2;
+export const BILLS_STEP = 3;
 
 export const LAST_STEP = STEP_COUNT - 1;
 export const SHOWN_STEPS = STEP_COUNT;
@@ -81,6 +83,9 @@ export function useOnboarding(startStep = WELCOME_STEP) {
   );
 
   const [direction, setDirection] = useState<1 | -1>(1);
+
+  // The name SpendMate calls the person, for the home title.
+  const [name, setName] = useState('');
 
   // Income setup.
   const [income, setIncome] = useState<number>(() =>
@@ -269,6 +274,7 @@ export function useOnboarding(startStep = WELCOME_STEP) {
         {
           income: monthIncome,
           payday: planPayday,
+          name,
 
           // Savings are configured later in Settings.
           futureYou: 0,
@@ -430,7 +436,15 @@ export function useOnboarding(startStep = WELCOME_STEP) {
     next,
     back,
     skip: () => go(step + 1),
+    skipName: () => {
+      setName('');
+      go(step + 1);
+    },
     finish: () => void finish(),
+
+    // Name.
+    name,
+    setName,
 
     // Income.
     reach,

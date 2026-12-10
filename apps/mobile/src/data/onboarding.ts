@@ -29,6 +29,10 @@ export interface OnboardingAnswers {
   /** 'HH:MM', one of the close times the app offers. */
   readonly closeAt: string;
   /**
+   * The name SpendMate calls the person, for the home title. Absent when skipped or never asked.
+   */
+  readonly name?: string;
+  /**
    * Joining part-way through a pay cycle: what the person said they spent since payday, not
    * counting bills. Null when they left the estimate as it was.
    */
@@ -140,11 +144,13 @@ async function setUp(
     } = existing ?? DEFAULT_PLAN;
     const ways = answers.incomes;
     const answer = answers.spentSincePayday;
+    const displayName = answers.name?.replace(/\s+/g, ' ').trim().slice(0, 24) ?? '';
     await writePlan(db, {
       ...DEFAULT_PLAN,
       ...kept,
       ...(answer == null ? {} : { spentSincePayday: Math.max(0, Math.round(answer)) }),
       ...(answers.futureYouAtPayday === true ? { futureYouAtPayday: true } : {}),
+      ...(displayName ? { displayName } : {}),
       income: Math.max(0, Math.round(answers.income)),
       payday: answers.payday,
       futureYou: Math.max(0, Math.round(answers.futureYou)),

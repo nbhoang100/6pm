@@ -155,33 +155,36 @@ export function SpendingReport({
         )}
         style={{
           flexDirection: 'row',
+          height: 48,
           padding: 4,
-          backgroundColor: palette.cell,
-          borderRadius: 18,
+          backgroundColor: '#F1E9D7',
+          borderRadius: 14,
         }}
       >
-        <Animated.View
-          pointerEvents="none"
-          style={[{
-            position: 'absolute',
-            left: 4,
-            top: 4,
-            bottom: 4,
-            width: segmentWidth,
-            borderRadius: 14,
-            backgroundColor: '#FFFFFF', shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 3,
-          }, segmentMotion]}
-        />
+        {segmentWidth > 0 ? (
+          <Animated.View
+            pointerEvents="none"
+            style={[{
+              position: 'absolute',
+              left: 4,
+              top: 4,
+              bottom: 4,
+              width: segmentWidth,
+              borderRadius: 10,
+              backgroundColor: '#FFFFFF', shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 3,
+            }, segmentMotion]}
+          />
+        ) : null}
         {PERIODS.map((item, i) => (
           <Pressable key={item}
             accessibilityRole="button"
             accessibilityState={{ selected: period === item }}
             onPress={() => { setPeriod(item); setOffset(0); }}
-            style={{ flex: 1, padding: 12, borderRadius: 14,
+            style={{ flex: 1, height: 40, borderRadius: 10,
               backgroundColor: 'transparent',
-              alignItems: 'center' }}>
+              alignItems: 'center', justifyContent: 'center' }}>
             <Text style={{ color: palette.ink,
-              ...body(14, period === item ? 700 : 400) }}>
+              ...body(16, period === item ? 800 : 400) }}>
               {[t('report.week'), t('report.month'), t('report.year')][i]}
             </Text>
           </Pressable>

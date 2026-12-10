@@ -30,21 +30,16 @@ const FILL_MS = 220;
 const NOT_FROM_A_JAR = 'not-from-a-jar';
 
 /**
- * The tools under the categories, three labelled pills 8 pt apart: Photo (the camera or Photos;
- * the print on the ticket is its state), Split (the split sheet opens on the spend once it is
- * kept) and the jar it comes from (named, with what it holds, once picked).
+ * The tools under the categories: the jar it comes from (named, with what it holds, once
+ * picked), as labelled pills 8 pt apart.
  */
 export function QuickTools({
-  splitting,
-  onSplit,
   jars,
   saved,
   fromPot,
   onFromPot,
   amount,
 }: {
-  readonly splitting: boolean;
-  readonly onSplit: (on: boolean) => void;
   readonly jars: readonly PotRow[];
   readonly saved: Readonly<Record<string, number>>;
   readonly fromPot: string | null;
@@ -58,18 +53,6 @@ export function QuickTools({
   const jar = fromPot === null ? undefined : jars.find((j) => j.id === fromPot);
   return (
     <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-
-      <PressScale
-        accessibilityRole="switch"
-        accessibilityLabel={t('owed.quick.split')}
-        accessibilityState={{ checked: splitting }}
-        onPress={() => {
-          haptics.tap();
-          onSplit(!splitting);
-        }}
-      >
-        <Pill icon="content_cut" iconSize={17} label={t('quick.tool.split')} lit={splitting} />
-      </PressScale>
       {jars.length === 0 ? null : jar ? (
         <ChoiceMenu
           label={t('potsClose.fromJar')}

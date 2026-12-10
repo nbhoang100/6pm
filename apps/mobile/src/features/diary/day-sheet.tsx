@@ -27,7 +27,7 @@ import { easeInOut } from '../../ui/motion/curves';
 import { Symbol } from '../../ui/icons/symbol';
 import { PressScale } from '../../ui/primitives/press-scale';
 import { useTheme } from '../../ui/theme/theme';
-import { body, tabular } from '../../ui/type/fonts';
+import { body, mono, tabular } from '../../ui/type/fonts';
 import { useOfferUndo } from '../../ui/undo/undo-host';
 import { useRunAction } from '../companion/use-run-action';
 import { SpendRow } from '../today/spend-row';
@@ -63,7 +63,7 @@ export function DaySheet({ day }: { readonly day: LocalDate }) {
     index: number;
     from: PrintFrame;
   } | null>(null);
-  const tile = Math.max(1, Math.floor((screen.width - 48) / 3));
+  const tile = Math.max(1, Math.floor((screen.width - 56) / 4));
   const today = useMoneySelector(snap => snap.today);
   const money = useMoneyFormat();
   const dates = useDiaryDates();
@@ -99,6 +99,28 @@ export function DaySheet({ day }: { readonly day: LocalDate }) {
       key: `${row.id}:${name}`,
     })),
   );
+
+  // One grid tile per entry (its first photo as the cover, with a count when it has more);
+  // the viewer still swipes through every photo of the day, in entry order then photo order.
+  const entries = (() => {
+    const out: {
+      name: string;
+      row: (typeof photos)[number]['row'];
+      count: number;
+      key: string;
+      /** The flat photo index this entry's cover opens at. */
+      index: number;
+    }[] = [];
+    let index = 0;
+    for (const row of views?.rows ?? []) {
+      const names = data?.photosBySpend.get(row.id) ?? [];
+      const first = names[0];
+      if (first === undefined) continue;
+      out.push({ name: first, row, count: names.length, key: row.id, index });
+      index += names.length;
+    }
+    return out;
+  })();
 
   const selected = viewing ? photos[viewing.index] : undefined;
 
@@ -173,7 +195,7 @@ export function DaySheet({ day }: { readonly day: LocalDate }) {
   return (
     <View style={{
       flex: 1,
-      backgroundColor: palette.sheetSolid,
+      backgroundColor: '#FAF5EC',
       paddingTop: safe.top,
     }}>
       <View style={{
@@ -222,8 +244,8 @@ export function DaySheet({ day }: { readonly day: LocalDate }) {
         <FlatList
           key="day-photos"
           style={{ flex: 1 }}
-          data={photos}
-          numColumns={3}
+          data={entries}
+          numColumns={4}
           keyExtractor={item => item.key}
           initialNumToRender={9}
           maxToRenderPerBatch={9}
@@ -249,12 +271,12 @@ export function DaySheet({ day }: { readonly day: LocalDate }) {
               </Text>
             </View>
           ) : undefined}
-          renderItem={({ item, index }) => (
+          renderItem={({ item }) => (
             <Pressable
               accessibilityRole="imagebutton"
               accessibilityLabel={`${t('photo.open')}: ${item.row.name}`}
               onPress={() => setViewing({
-                index,
+                index: item.index,
                 from: {
                   x: (screen.width - tile) / 2,
                   y: (screen.height - tile) / 2,
@@ -265,45 +287,59 @@ export function DaySheet({ day }: { readonly day: LocalDate }) {
               })}
               style={{
                 width: tile,
-                height: tile,
-                borderRadius: 15,
+                backgroundColor: '#FFFDF6',
+                borderWidth: 1.5,
+                borderColor: '#E7DFCE',
+                borderRadius: 12,
                 overflow: 'hidden',
-                backgroundColor: palette.cell,
               }}
             >
-              <View style={{
-                position: 'absolute',
-                inset: 0,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}>
-                <Symbol name="photo_library" size={28} color={palette.inkSoft} />
+              <View style={{ width: '100%', aspectRatio: 1, backgroundColor: palette.cell }}>
+                <View style={{
+                  position: 'absolute',
+                  inset: 0,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}>
+                  <Symbol name="photo_library" size={28} color={palette.inkSoft} />
+                </View>
+                <SpendThumbnail
+                  name={item.name}
+                  pixels={256}
+                  resizeMode="cover"
+                  style={{ width: '100%', height: '100%' }}
+                />
+                {item.count > 1 ? (
+                  <View style={{
+                    position: 'absolute',
+                    top: 4,
+                    right: 4,
+                    backgroundColor: 'rgba(20,18,14,.78)',
+                    borderRadius: 7,
+                    paddingHorizontal: 6,
+                    paddingVertical: 2,
+                  }}>
+                    <Text style={{ ...body(10, 600), color: '#FFFFFF' }}>
+                      {item.count} {language === 'vi' ? 'ảnh' : 'photos'}
+                    </Text>
+                  </View>
+                ) : null}
               </View>
-              <SpendThumbnail
-                name={item.name}
-                pixels={256}
-                thumbnailOnly
-                resizeMode="cover"
-                style={{ width: tile, height: tile }}
-              />
               <View style={{
-                position: 'absolute',
-                bottom: 0,
-                left: 0,
-                right: 0,
-                padding: 7,
-                backgroundColor: 'rgba(0,0,0,.65)',
+                backgroundColor: '#2E2A24',
+                paddingHorizontal: 7,
+                paddingTop: 5,
+                paddingBottom: 6,
               }}>
                 <Text numberOfLines={1} style={{
-                  ...body(11, 600),
-                  color: '#fff',
+                  ...body(11, 500),
+                  color: '#FFFFFF',
                 }}>
                   {item.row.name}
                 </Text>
                 <Text numberOfLines={1} adjustsFontSizeToFit style={{
-                  ...body(14, 700),
-                  ...tabular,
-                  color: '#fff',
+                  ...mono(12, 700),
+                  color: '#FFFFFF',
                 }}>
                   {item.row.amount}
                 </Text>

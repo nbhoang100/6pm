@@ -27,6 +27,7 @@ import { deviceMaxChannel } from '../features/purchases/max-codes/device-max-cha
 import { useCompanionSettingsStore } from '../features/companion/companion-settings-provider';
 import { useLookSettingsStore } from '../features/looks/look-settings-provider';
 import { SettingRow, SettingsSection } from '../features/settings/setting-rows';
+import { NamePrompt } from '../features/profile/name-prompt';
 import { useI18n } from '../i18n/i18n';
 import { homeCurrencyOf, useMoneyFormat } from '../money/use-money-format';
 import { haptics } from '../ui/haptics';
@@ -180,6 +181,7 @@ export function SettingsContent({
   const deleteBackup = useDeleteBackup();
   const [armed, setArmed] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [namePrompt, setNamePrompt] = useState(false);
   const reminders = useReminderPermission();
   const notif = useNotificationSettings();
   const notifRequesting = useRef(false);
@@ -430,7 +432,7 @@ export function SettingsContent({
         />
       </SettingsSection>
 
-      <SettingsSection title={language === 'vi' ? 'Cài đặt chung' : 'General'} number="03" note={count(2, false)}>
+      <SettingsSection title={language === 'vi' ? 'Cài đặt chung' : 'General'} number="03" note={count(3, false)}>
         <SettingRow
           first
           icon="category"
@@ -444,6 +446,13 @@ export function SettingsContent({
           label={t('settings.language')}
           value={t('settings.languageName')}
           onPress={() => router.push('/language')}
+        />
+        <SettingRow
+          icon="person"
+          label={vi ? 'Tên của bạn' : 'Your name'}
+          sub={vi ? 'Hiện trên trang chính' : 'Shown on the home screen'}
+          value={snap.plan?.displayName ?? (vi ? 'Chưa đặt' : 'Not set')}
+          onPress={() => setNamePrompt(true)}
         />
       </SettingsSection>
 
@@ -562,6 +571,12 @@ export function SettingsContent({
       </View>
 
     </Animated.ScrollView>
+      <NamePrompt
+        visible={namePrompt}
+        initialName={snap.plan?.displayName ?? ''}
+        allowSkip={false}
+        onClose={() => setNamePrompt(false)}
+      />
     </View>
   );
 }

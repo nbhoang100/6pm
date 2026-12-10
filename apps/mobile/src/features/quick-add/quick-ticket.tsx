@@ -1,5 +1,5 @@
-import { useEffect, type ComponentRef, type ReactNode, type RefObject } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { useEffect } from 'react';
+import { Pressable, Text, View } from 'react-native';
 import Animated, {
   ReduceMotion,
   useAnimatedStyle,
@@ -10,30 +10,21 @@ import Animated, {
 import type { MoneyParts } from '@6pm/domain';
 import { moneyInInk } from '@6pm/theme';
 
-import { ChoiceMenu, type MenuChoice } from '../../ui/primitives/choice-menu';
 import { DashedRule } from '../../ui/dashed-rule';
 import { FitWidth } from '../../ui/layout/fit-width';
 import { easeOut } from '../../ui/motion/curves';
 import { useTheme } from '../../ui/theme/theme';
-import { body, display, leading, mono, tabular } from '../../ui/type/fonts';
+import { display, leading, mono, tabular } from '../../ui/type/fonts';
 import { AmountText } from './amount-text';
 
 export const TICKET_PAPER = '#fbf7ef';
 /** The hint leaves as the first digit lands. */
 const HINT_OUT_MS = 120;
 
-/** The category line's menu: which wallet paid, or which the money came into. */
-export interface TicketLineMenu {
-  readonly label: string;
-  readonly choices: readonly MenuChoice[];
-  readonly selected: string;
-  readonly onSelect: (key: string) => void;
-}
-
 /**
  * One face of the ticket at the top of Quick add: a little receipt being written as you type —
- * number and time on one line, the amount, a mono line under it, and what it was (or who it was
- * from) with its category or where it goes and the wallet.
+ * number and time on one line, the amount and a mono line under it. The category is picked
+ * from the icon row below the ticket, not on it.
  */
 export function QuickTicket({
   heading,
@@ -43,19 +34,9 @@ export function QuickTicket({
   typed,
   hint,
   line,
-  note,
-  placeholder,
-  onNote,
-  tile,
-  categoryLine,
   incoming = false,
-  badge = null,
-  lineMenu,
-  inputRef,
   onPhoto = false,
 }: {
-  /** The field the ticket's words are typed in, to focus it from outside. */
-  readonly inputRef?: RefObject<ComponentRef<typeof TextInput> | null>;
   readonly onPhoto?: boolean;
   readonly heading: string;
   readonly stamp: string;
@@ -67,17 +48,8 @@ export function QuickTicket({
   readonly hint: string;
   /** Under the amount once something is typed. */
   readonly line: string;
-  readonly note: string;
-  readonly placeholder: string;
-  readonly onNote: (text: string) => void;
-  /** The category's tile, or the sender's avatar. */
-  readonly tile: ReactNode;
-  readonly categoryLine: string;
   /** Money in: the amount prints green, with its "+". */
   readonly incoming?: boolean;
-  /** Inked at the right of the bottom row (the WORK stamp). */
-  readonly badge?: ReactNode;
-  readonly lineMenu?: TicketLineMenu;
 }) {
   const { palette } = useTheme();
   const INK = onPhoto ? '#ffffff' : palette.ink;
@@ -95,11 +67,6 @@ export function QuickTicket({
     );
   }, [typing, hinted]);
   const hintStyle = useAnimatedStyle(() => ({ opacity: hinted.get() }));
-  const sub = (
-    <Text numberOfLines={1} style={{ ...body(12.5), color: LINE }}>
-      {categoryLine}
-    </Text>
-  );
   const mono11 = { ...mono(11.5), color: LINE, textAlign: 'center' as const };
 
   return (
@@ -176,33 +143,6 @@ export function QuickTicket({
           </View>
         </View>
         <DashedRule color={onPhoto ? "#ffffff44" : "rgba(35,26,36,.18)"} width={1.5} />
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 }}>
-          {tile}
-          <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
-            <TextInput
-              ref={inputRef}
-              value={note}
-              onChangeText={onNote}
-              placeholder={placeholder}
-              placeholderTextColor={SOFT}
-              returnKeyType="done"
-              style={{ fontSize: 17, fontWeight: '600', color: INK, padding: 0 }}
-            />
-            {lineMenu ? (
-              <ChoiceMenu
-                label={lineMenu.label}
-                choices={lineMenu.choices}
-                selected={lineMenu.selected}
-                onSelect={lineMenu.onSelect}
-              >
-                {sub}
-              </ChoiceMenu>
-            ) : (
-              sub
-            )}
-          </View>
-          {badge}
-        </View>
       </View>
     </View>
   );

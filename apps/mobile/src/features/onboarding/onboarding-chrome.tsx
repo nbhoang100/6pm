@@ -9,33 +9,30 @@ import { Symbol } from '../../ui/icons/symbol';
 import type { SymbolName } from '../../ui/icons/symbols.generated';
 import { PressScale } from '../../ui/primitives/press-scale';
 import { body } from '../../ui/type/fonts';
-import { ease } from './onboarding-motion';
 import type { OnboardingPalette } from './onboarding-palette';
 import { shownIndex, SHOWN_STEPS } from './use-onboarding';
 
-function Segment({ filled, pal }: { readonly filled: boolean; readonly pal: OnboardingPalette }) {
-  const fill = useAnimatedStyle(() => ({
-    width: withTiming(filled ? '100%' : '0%', { duration: 500, easing: ease.enter }),
-    backgroundColor: pal.ink,
+function Dot({
+  current,
+  filled,
+  pal,
+}: {
+  readonly current: boolean;
+  readonly filled: boolean;
+  readonly pal: OnboardingPalette;
+}) {
+  const dot = useAnimatedStyle(() => ({
+    width: withTiming(current ? 20 : 7, { duration: 250 }),
+    backgroundColor: withTiming(filled ? pal.ink : '#D8CFBA', {
+      duration: 250,
+    }),
   }));
-  return (
-    <View
-      style={{
-        flex: 1,
-        height: 4,
-        borderRadius: 4,
-        backgroundColor: pal.track,
-        overflow: 'hidden',
-      }}
-    >
-      <Animated.View style={[{ height: '100%', borderRadius: 4 }, fill]} />
-    </View>
-  );
+  return <Animated.View style={[{ height: 7, borderRadius: 999 }, dot]} />;
 }
 
 /**
- * Back, a dash per step and Skip, in one 44 pt row. Hidden controls keep their place. `ahead`
- * fills that many more dashes (the first catch landing fills the next step's).
+ * Back, a dot per step and Skip, in one 44 pt row. Hidden controls keep their place. `ahead`
+ * fills that many more dots (the first catch landing fills the next step's).
  */
 export function OnboardingHeader({
   step,
@@ -72,8 +69,9 @@ export function OnboardingHeader({
             width: 44,
             height: 44,
             borderRadius: 22,
-            backgroundColor: pal.cell,
-            boxShadow: pal.cardShadow,
+            backgroundColor: '#FFFDF6',
+            borderWidth: 1,
+            borderColor: '#E7DDC8',
             alignItems: 'center',
             justifyContent: 'center',
           }}
@@ -88,10 +86,21 @@ export function OnboardingHeader({
           step: shownIndex(step) + 1,
           total: SHOWN_STEPS,
         })}
-        style={{ flex: 1, flexDirection: 'row', gap: 4 }}
+        style={{
+          flex: 1,
+          flexDirection: 'row',
+          gap: 8,
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
       >
         {Array.from({ length: SHOWN_STEPS }, (_, k) => (
-          <Segment key={k} filled={k <= shownIndex(step) + ahead} pal={pal} />
+          <Dot
+            key={k}
+            current={k === shownIndex(step)}
+            filled={k <= shownIndex(step) + ahead}
+            pal={pal}
+          />
         ))}
       </View>
       <Animated.View style={skip} pointerEvents={showSkip ? 'auto' : 'none'}>

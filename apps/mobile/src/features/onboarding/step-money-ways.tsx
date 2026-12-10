@@ -12,8 +12,9 @@ import Animated, {
 import { useI18n } from '../../i18n/i18n';
 import { haptics } from '../../ui/haptics';
 import { Symbol } from '../../ui/icons/symbol';
+import { PaperEdge } from '../../ui/paper-edge';
 import { PressScale } from '../../ui/primitives/press-scale';
-import { body } from '../../ui/type/fonts';
+import { body, mono } from '../../ui/type/fonts';
 import { MONEY_WAYS, type MoneyWay } from './money-ways';
 import { riseEntering } from './onboarding-motion';
 import type { OnboardingPalette } from './onboarding-palette';
@@ -53,66 +54,119 @@ const POP = { duration: 300, easing: Easing.bezier(0.3, 1.4, 0.5, 1) };
 const BARS_HEIGHT = 41;
 /** How many days' width each bar takes to rise as the sweep passes. */
 const SWEEP = 4;
-/** The step's side padding, which the cards' scroller reaches into so their shadows are not cut. */
-const CARD_SHADOW_ROOM = 20;
 
 /**
- * "How does money reach you?": four cards, as many picked as fit, each drawing its month of money
- * as bars. A picked card takes the accent outline and check that a picked bank tile does, and its
+ * "How does money reach you?": four rows in one receipt ticket, as many picked as fit, each drawing
+ * its month of money as bars. A picked row takes the green check and dark-green name, and its
  * bars grow again from the left.
  */
 export function StepMoneyWays({
   pal,
   ways,
   onToggle,
+  stepLabel,
 }: {
   readonly pal: OnboardingPalette;
   readonly ways: readonly MoneyWay[];
   readonly onToggle: (way: MoneyWay) => void;
+  /** The receipt head's step line (e.g. "Bước 3 / 4"). Absent in the standalone re-ask. */
+  readonly stepLabel?: string;
 }) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const vi = language === 'vi';
   return (
     <View style={{ flex: 1, minHeight: 0, gap: 14 }}>
       <StepHeading title={t('onboarding.reach.title')} sub={t('onboarding.reach.sub')} pal={pal} />
-      {/* On a short screen the last card would sit under Continue, so the cards scroll. The
-          scroller reaches the step's edges and pads back in, which keeps the cards' shadows whole. */}
-      <ScrollView
-        style={{ flex: 1, marginHorizontal: -CARD_SHADOW_ROOM }}
-        contentContainerStyle={{
-          gap: 10,
-          paddingTop: 4,
-          paddingHorizontal: CARD_SHADOW_ROOM,
-          paddingBottom: 24,
-        }}
-        showsVerticalScrollIndicator={false}
-      >
-        {MONEY_WAYS.map((way, i) => (
-          <WayCard
-            key={way}
-            way={way}
-            index={i}
-            on={ways.includes(way)}
-            pal={pal}
-            onPress={() => {
-              haptics.tap();
-              onToggle(way);
+      <View style={{ flex: 1, minHeight: 0 }}>
+        <View
+          style={{
+            flex: 1,
+            minHeight: 0,
+            backgroundColor: '#FFFDF6',
+            borderWidth: 1,
+            borderColor: '#E9DFC9',
+            borderRadius: 6,
+            paddingTop: 6,
+            paddingHorizontal: 16,
+            paddingBottom: 10,
+            boxShadow: '0 2px 10px rgba(60,48,20,0.06)',
+          }}
+        >
+          <View
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              top: -13,
+              left: '50%',
+              marginLeft: -59,
+              width: 118,
+              height: 24,
+              backgroundColor: 'rgba(246,220,141,0.75)',
+              transform: [{ rotate: '-1.6deg' }],
             }}
           />
-        ))}
-      </ScrollView>
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              paddingTop: 10,
+              paddingBottom: 6,
+            }}
+          >
+            <Text style={{ ...mono(11, 500, 0.14), color: '#8A8172' }}>SPENDMATE</Text>
+            {stepLabel ? (
+              <Text style={{ ...mono(11, 500, 0.14), color: '#8A8172' }}>
+                {stepLabel.toUpperCase()}
+              </Text>
+            ) : null}
+          </View>
+          <ScrollView style={{ flex: 1, minHeight: 0 }} showsVerticalScrollIndicator={false}>
+            {MONEY_WAYS.map((way, i) => (
+              <WayRow
+                key={way}
+                way={way}
+                index={i}
+                first={i === 0}
+                on={ways.includes(way)}
+                pal={pal}
+                onPress={() => {
+                  haptics.tap();
+                  onToggle(way);
+                }}
+              />
+            ))}
+          </ScrollView>
+          <Text
+            style={{
+              ...mono(12, 500),
+              color: '#171717',
+              borderTopWidth: 2,
+              borderTopColor: '#191713',
+              paddingTop: 10,
+              marginTop: 6,
+            }}
+          >
+            {vi ? `Đã chọn — ${ways.length} cách` : `Chosen — ${ways.length} ways`}
+          </Text>
+        </View>
+        <PaperEdge color="#FFFDF6" height={9} step={14} />
+      </View>
     </View>
   );
 }
 
-function WayCard({
+function WayRow({
   way,
   index,
+  first,
   on,
   pal,
   onPress,
 }: {
   readonly way: MoneyWay;
   readonly index: number;
+  readonly first: boolean;
   readonly on: boolean;
   readonly pal: OnboardingPalette;
   readonly onPress: () => void;
@@ -125,9 +179,6 @@ function WayCard({
     grow.value = 0;
     grow.value = withTiming(1, { duration: GROW_MS, easing: Easing.out(Easing.cubic) });
   }, [on, reduceMotion, grow]);
-  const outline = useAnimatedStyle(() => ({
-    borderColor: withTiming(on ? pal.accent : pal.accentClear, { duration: 200 }),
-  }));
   const [title, sub] = COPY[way];
   return (
     <Animated.View entering={riseEntering(450, index * 90, reduceMotion, 12)}>
@@ -138,29 +189,32 @@ function WayCard({
         accessibilityState={{ checked: on }}
         accessibilityLabel={`${t(title)}, ${t(sub)}`}
       >
-        <Animated.View
-          style={[
-            {
-              borderRadius: 24,
-              borderWidth: 2,
-              backgroundColor: pal.cell,
-              boxShadow: pal.cardShadow,
-              paddingVertical: 13,
-              paddingLeft: 13,
-              paddingRight: 14,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 13,
-            },
-            outline,
-          ]}
+        <View
+          style={{
+            ...(first
+              ? {}
+              : {
+                  borderTopWidth: 1.5,
+                  borderTopColor: '#DDD2BA',
+                  borderStyle: 'dashed',
+                }),
+            paddingVertical: 14,
+            paddingHorizontal: 2,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 13,
+          }}
         >
           <MonthBars bars={MONTHS[way]} grow={grow} pal={pal} />
           <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
             {/* Two lines fit beside the month's 64 pt, so a long title wraps instead of clipping. */}
             <Text
               numberOfLines={2}
-              style={{ ...body(17, 650, -0.02), lineHeight: 20.4, color: pal.ink }}
+              style={{
+                ...body(17, 650, -0.02),
+                lineHeight: 20.4,
+                color: on ? '#14532D' : pal.ink,
+              }}
             >
               {t(title)}
             </Text>
@@ -169,7 +223,7 @@ function WayCard({
             </Text>
           </View>
           <Check on={on} pal={pal} />
-        </Animated.View>
+        </View>
       </PressScale>
     </Animated.View>
   );
@@ -190,8 +244,10 @@ function MonthBars({
       style={{
         width: 88,
         height: 64,
-        borderRadius: 16,
-        backgroundColor: pal.chipBg,
+        borderRadius: 12,
+        backgroundColor: '#F4ECD9',
+        borderWidth: 1,
+        borderColor: '#E7DCC2',
         paddingTop: 11,
         paddingHorizontal: 8,
         paddingBottom: 12,
@@ -243,8 +299,8 @@ function DayBar({
 /** The round check: an empty ring, or the accent with a tick that pops in. */
 function Check({ on, pal }: { readonly on: boolean; readonly pal: OnboardingPalette }) {
   const fill = useAnimatedStyle(() => ({
-    backgroundColor: withTiming(on ? pal.accent : pal.accentClear, { duration: 200 }),
-    borderColor: withTiming(on ? pal.accent : pal.ring, { duration: 200 }),
+    backgroundColor: withTiming(on ? '#1E7A46' : 'transparent', { duration: 200 }),
+    borderColor: withTiming(on ? '#1E7A46' : '#C9BDA0', { duration: 200 }),
   }));
   const tick = useAnimatedStyle(() => ({
     opacity: withTiming(on ? 1 : 0, { duration: 150 }),
@@ -257,7 +313,7 @@ function Check({ on, pal }: { readonly on: boolean; readonly pal: OnboardingPale
           width: 26,
           height: 26,
           borderRadius: 13,
-          borderWidth: 1.5,
+          borderWidth: 2,
           alignItems: 'center',
           justifyContent: 'center',
         },

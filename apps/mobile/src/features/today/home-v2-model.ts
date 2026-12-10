@@ -1,0 +1,209 @@
+import type { CategoryRow, SpendRow } from '@6pm/domain';
+
+import type { SymbolName } from '../../ui/icons/symbols.generated';
+
+export interface V2CategorySpec {
+  readonly key: string;
+  readonly ids: readonly string[];
+  readonly aliases: readonly string[];
+  readonly label: string;
+  readonly icon: SymbolName;
+  readonly lightBg: string;
+  readonly lightFg: string;
+  readonly darkBg: string;
+  readonly darkFg: string;
+  readonly hue: number;
+}
+
+/** The eight expense categories of the approved item 1 sketch, in sketch order. */
+export const V2_CATEGORIES: readonly V2CategorySpec[] = [
+  {
+    key: 'food',
+    ids: ['food'],
+    aliases: ['ăn uống'],
+    label: 'Ăn uống',
+    icon: 'restaurant',
+    lightBg: '#FDE8D7',
+    lightFg: '#C75B12',
+    darkBg: '#3D2712',
+    darkFg: '#F2A65A',
+    hue: 45,
+  },
+  {
+    key: 'home',
+    ids: ['home'],
+    aliases: ['nhà cửa'],
+    label: 'Nhà cửa',
+    icon: 'home',
+    lightBg: '#DFF2E2',
+    lightFg: '#2E7D46',
+    darkBg: '#17301F',
+    darkFg: '#8FD3A4',
+    hue: 140,
+  },
+  {
+    key: 'transport',
+    ids: ['transport'],
+    aliases: ['di chuyển', 'đi lại'],
+    label: 'Di chuyển',
+    icon: 'directions_car',
+    lightBg: '#DCEFF7',
+    lightFg: '#1E7FA8',
+    darkBg: '#14303E',
+    darkFg: '#7CC4E4',
+    hue: 245,
+  },
+  {
+    key: 'shopping',
+    ids: ['shopping'],
+    aliases: ['mua sắm'],
+    label: 'Mua sắm',
+    icon: 'shopping_bag',
+    lightBg: '#FBE0E6',
+    lightFg: '#B83A5E',
+    darkBg: '#3A1E28',
+    darkFg: '#F19AB4',
+    hue: 300,
+  },
+  {
+    key: 'fun',
+    ids: ['fun'],
+    aliases: ['giải trí'],
+    label: 'Giải trí',
+    icon: 'music_note',
+    lightBg: '#E9E2F7',
+    lightFg: '#6D4FA1',
+    darkBg: '#2B2140',
+    darkFg: '#C0AEE8',
+    hue: 85,
+  },
+  {
+    key: 'health',
+    ids: ['health'],
+    aliases: ['sức khỏe'],
+    label: 'Sức khỏe',
+    icon: 'favorite',
+    lightBg: '#D9F2EE',
+    lightFg: '#12836F',
+    darkBg: '#12332E',
+    darkFg: '#7ED3C0',
+    hue: 175,
+  },
+  {
+    key: 'bills',
+    ids: ['bills', 'bill'],
+    aliases: ['hóa đơn', 'hoá đơn'],
+    label: 'Hóa đơn',
+    icon: 'receipt_long',
+    lightBg: '#FBF0C8',
+    lightFg: '#9A7200',
+    darkBg: '#38300F',
+    darkFg: '#E8C95A',
+    hue: 50,
+  },
+  {
+    key: 'other',
+    ids: ['other'],
+    aliases: ['khác'],
+    label: 'Khác',
+    icon: 'grid_view',
+    lightBg: '#ECE8DF',
+    lightFg: '#6B6252',
+    darkBg: '#2E2A22',
+    darkFg: '#C9BFA9',
+    hue: 200,
+  },
+];
+
+export interface ResolvedV2Category {
+  readonly spec: V2CategorySpec;
+  readonly row: CategoryRow;
+  /** Set when the row does not exist yet and saving must create it first. */
+  readonly makeCategory?: CategoryRow;
+}
+
+const fold = (value: string) => value.trim().toLocaleLowerCase('vi-VN');
+
+/**
+ * Maps each sketch category onto the person's real categories without renaming or deleting
+ * anything they already have. Hóa đơn / Khác are created on first save when missing.
+ */
+export function resolveV2Categories(categories: readonly CategoryRow[]): ResolvedV2Category[] {
+  const live = categories.filter((category) => category.archivedAt === null);
+  const nextSort = categories.reduce((max, category) => Math.max(max, category.sort + 1), 0);
+  return V2_CATEGORIES.map((spec, index) => {
+    const found =
+      live.find((category) => spec.ids.includes(category.id)) ??
+      live.find((category) => spec.aliases.includes(fold(category.name)));
+    if (found) return { spec, row: found };
+    const row: CategoryRow = {
+      id: spec.key,
+      name: spec.label,
+      icon: spec.icon,
+      hue: spec.hue,
+      countsDaily: true,
+      sort: nextSort + index,
+      archivedAt: null,
+    };
+    return { spec, row, makeCategory: row };
+  });
+}
+
+export function specForCategory(category: CategoryRow | undefined): V2CategorySpec | undefined {
+  if (!category) return undefined;
+  return V2_CATEGORIES.find(
+    (spec) => spec.ids.includes(category.id) || spec.aliases.includes(fold(category.name)),
+  );
+}
+
+/** Sketch label for the eight known categories; a person's own renamed category keeps its name. */
+export function displayCategoryName(category: CategoryRow | undefined): string {
+  if (!category) return 'Khác';
+  const spec = specForCategory(category);
+  if (!spec) return category.name;
+  return spec.aliases.includes(fold(category.name)) ? spec.label : category.name;
+}
+
+export const isExpense = (spend: SpendRow) => spend.direction !== 'in';
+export const isKeptExpense = (spend: SpendRow) => isExpense(spend) && spend.status === 'kept';
+
+export function monthExpenseTotal(spends: readonly SpendRow[], monthKey: string): number {
+  return spends.reduce(
+    (sum, spend) =>
+      isKeptExpense(spend) && spend.day.startsWith(monthKey) ? sum + Math.abs(spend.amount) : sum,
+    0,
+  );
+}
+
+/** The compact chip under the analysis card: 1.367.444 -> "1,4M tháng này". */
+export function shortTotalChip(total: number): string {
+  if (total >= 1_000_000) {
+    const millions = total / 1_000_000;
+    const text = millions
+      .toFixed(millions >= 10 ? 0 : 1)
+      .replace(/\.0$/, '')
+      .replace('.', ',');
+    return `${text}M tháng này`;
+  }
+  if (total >= 1_000) return `${Math.round(total / 1_000)}k tháng này`;
+  return `${total}đ tháng này`;
+}
+
+export type AmountKey = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '000' | 'back';
+
+/** The sketch keypad: digits, 000 and backspace only. Amounts stay whole đồng. */
+export function pressAmountKey(digits: string, key: AmountKey): string {
+  if (key === 'back') return digits.slice(0, -1);
+  const next = (digits === '0' ? '' : digits) + key;
+  const trimmed = next.replace(/^0+(?=\d)/, '');
+  return trimmed.slice(0, 12);
+}
+
+export function amountOfDigits(digits: string): number {
+  const amount = Number(digits || '0');
+  return Number.isSafeInteger(amount) ? amount : 0;
+}
+
+export function digitsOfAmount(amount: number): string {
+  return amount > 0 ? String(Math.trunc(amount)) : '';
+}

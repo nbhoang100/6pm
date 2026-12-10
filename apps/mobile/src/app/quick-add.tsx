@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,7 +11,7 @@ import {
   toMinor,
 } from '@6pm/domain';
 
-import { useMoney, useMoneyActions, useMoneyStore } from '../data/money-provider';
+import { useMoney, useMoneyActions } from '../data/money-provider';
 import { useRunAction } from '../features/companion/use-run-action';
 import { jarChoiceOf } from '../features/close/jar-choice-of';
 import { WhenPicker } from '../features/details/when-picker';
@@ -36,6 +36,7 @@ import { useLixiEntry } from '../features/quick-add/use-lixi-entry';
 import { useMoneyInFace } from '../features/quick-add/use-money-in-face';
 import { CASH_WALLET } from '../features/quick-add/wallet-options';
 import { useTravel } from '../features/travel/travel-provider';
+import { AddExpenseV2 } from '../features/today/add-expense-v2';
 import { initialKeypad, useTravelEntry } from '../features/travel/use-travel-entry';
 import { useI18n } from '../i18n/i18n';
 import { useToast } from '../ui/toast/toast-host';
@@ -56,7 +57,7 @@ const HEADER_TEXT_MOST = 1.6;
  * header's "Spent · Got paid" turns the ticket over to money that came in, from someone, placed at
  * once (`face: 'in'` opens it that way).
  */
-export default function QuickAdd() {
+function QuickAddLegacy() {
   const { palette } = useTheme();
   const { t, language } = useI18n();
   const toast = useToast();
@@ -75,9 +76,7 @@ export default function QuickAdd() {
   const { now, hour } = useClock();
   const snap = useMoney();
   const actions = useMoneyActions();
-  const store = useMoneyStore();
   const run = useRunAction();
-  const router = useRouter();
   const edge = useEdgeSheet();
   const params = useLocalSearchParams<{
     day?: string;
@@ -666,4 +665,21 @@ export default function QuickAdd() {
       ) : null}
     </EdgeSheet>
   );
+}
+
+export default function QuickAdd() {
+  const params = useLocalSearchParams<{
+    v2?: string;
+    day?: string;
+    waitingPhoto?: string;
+  }>();
+  if (params.v2 === '1') {
+    return (
+      <AddExpenseV2
+        {...(params.day ? { day: params.day } : {})}
+        {...(params.waitingPhoto ? { waitingPhoto: params.waitingPhoto } : {})}
+      />
+    );
+  }
+  return <QuickAddLegacy />;
 }

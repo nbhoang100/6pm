@@ -229,8 +229,9 @@ export default function Scan() {
           payee={phase.payee}
           categoryId={phase.categoryId}
           options={scan.options}
-          onPay={(amount, bank) => {
-            scan.pay(phase, amount, bank).catch(() => {
+          onCancel={scan.retry}
+          onPay={(amount, bank, categoryId, note, makeCategory) => {
+            scan.pay(phase, amount, bank, categoryId, note, makeCategory).catch(() => {
               toast(t('scan.error.pay'));
             });
           }}

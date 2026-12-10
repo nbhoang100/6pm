@@ -34,7 +34,8 @@ SpendMate là ứng dụng quản lý tài chính cá nhân dành cho iPhone, đ
 Tiến độ hiện tại:
 
 - ✅ **Mục mở đầu đã xong:** xin quyền thông báo thật, màn hình chào mừng với mèo cam, bước “Bạn tên gì?”, bước Hóa đơn cố định đang cập nhật và màn hình Sẵn sàng.
-- 🚧 **Đang làm lần lượt từng mục còn lại:** Hôm nay (gồm chi tiết ngày), Báo cáo, Nhật ký và Cài đặt.
+- ✅ **Mục 1 Hôm nay đã xong trên nhánh phát triển:** thẻ mèo cam thả trái tim, lịch chi tiêu với ảnh chồng, chi tiết ngày Danh sách/Timeline, thẻ phân tích tháng, menu + (Quét QR / Chụp ảnh / Chọn ảnh / Thêm chi tiêu) và sheet Thêm chi tiêu 8 danh mục.
+- 🚧 **Đang làm lần lượt từng mục còn lại:** Báo cáo, Nhật ký và Cài đặt.
 - ⏳ Khi đủ cả 6 mục, SpendMate sẽ build và phát hành **6.0.0**. Lúc đó, bản 5.0.5 đang cài sẽ hiện màn hình bắt cập nhật lên bản mới.
 
 Các tính năng của những mục chưa hoàn thành chưa có trong bản phát hành 5.0.5.

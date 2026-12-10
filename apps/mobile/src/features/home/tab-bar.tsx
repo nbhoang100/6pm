@@ -2,6 +2,7 @@ import { memo, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { BlurView } from 'expo-blur';
 
+import { useHomeDark } from '../../data/home-theme';
 import { useI18n } from '../../i18n/i18n';
 import { Symbol } from '../../ui/icons/symbol';
 import { haptics } from '../../ui/haptics';
@@ -17,20 +18,30 @@ export const TabBar = memo(function TabBar({
   readonly onReselect: () => void;
 }) {
   const { t } = useI18n();
+  const dark = useHomeDark();
 
   return (
-    <View style={styles.shadow}>
-      <View style={styles.glass}>
-        <BlurView
-          intensity={70}
-          tint="light"
-          style={StyleSheet.absoluteFill}
+    <View
+      style={[
+        styles.shadow,
+        {
+          backgroundColor: dark ? 'rgba(36,26,13,0.92)' : 'rgba(255,253,246,0.92)',
+          shadowColor: dark ? '#000000' : '#5A4614',
+        },
+      ]}
+    >
+      <View style={[styles.glass, { borderColor: dark ? '#3A2C15' : '#EADFC6' }]}>
+        <BlurView intensity={70} tint={dark ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />
+        <View
+          style={[
+            styles.tint,
+            { backgroundColor: dark ? 'rgba(36,26,13,0.72)' : 'rgba(255,253,246,0.72)' },
+          ]}
         />
-        <View style={styles.tint} />
         <View style={styles.tabs}>
           {HOME_TABS.map((tab) => {
             const selected = tab === active;
-            const color = selected ? '#007AFF' : '#636366';
+            const color = selected ? (dark ? '#f6bd60' : '#b96e04') : dark ? '#C4A97A' : '#7A6748';
             const label = tab === 'plan'
               ? t('tabs.report')
               : t(TAB_META[tab].label);
@@ -51,7 +62,7 @@ export const TabBar = memo(function TabBar({
                 }}
                 style={({ pressed }) => [
                   styles.tab,
-                  selected && styles.selected,
+                  selected && { backgroundColor: dark ? '#3A2A10' : '#FCEFD2' },
                   pressed && { opacity: 0.7 },
                 ]}
               >

@@ -22,9 +22,9 @@ export interface ThemeTokens {
 export const THEMES = {
   white: {
     dark: false,
-    background: '#FFFFFF',
-    surface: '#F5F5F7',
-    elevated: '#FFFFFF',
+    background: '#FAF5EC',
+    surface: '#FFFDF6',
+    elevated: '#FFFDF6',
     text: '#171717',
     muted: '#636366',
     border: '#E5E5EA',

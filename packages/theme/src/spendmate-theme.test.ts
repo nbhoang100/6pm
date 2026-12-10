@@ -37,7 +37,7 @@ describe('SpendMate Clean White', () => {
   it('always uses a light appearance', () => {
     const t = themeTokens(DEFAULT_THEME);
     expect(t.dark).toBe(false);
-    expect(t.background).toBe('#FFFFFF');
+    expect(t.background).toBe('#FAF5EC');
     expect(t.text).toBe('#171717');
   });
 

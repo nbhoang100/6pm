@@ -1,3 +1,10 @@
+# SpendMate 5.0.4
+
+- Màn hình chào sửa lại thẻ tổng quan: thẻ rộng gần hết màn hình, hai nhãn lương và hóa đơn điện đặt rõ ngoài thẻ, 7 cột biểu đồ sóng đều, không còn cột xanh cao vượt trội.
+- Nhật ký bỏ hẳn khung xám: ô tìm kiếm và các chip lọc đứng riêng trên nền giấy ấm; màn hình trống mới có hình hóa đơn, lời mời và nút thêm giao dịch đầu tiên.
+- Màn hình chính thành một tờ hóa đơn duy nhất: tiền vào, tiền ra, hóa đơn sắp tới, còn lại và hạn mức mỗi ngày; lịch trắng trên nền giấy, ngày hôm nay màu hổ phách, chấm thu/chi và mục ghi gần nhất.
+- Cài đặt thành phiếu hóa đơn trên nền giấy ấm: từng nhóm là một phiếu có băng dính và cạnh xé, tiêu đề đánh số, hàng mục có dòng mô tả, hũ tiết kiệm hiện tiến độ và thông báo gạt ngay tại hàng.
+
 # SpendMate 5.0.3
 
 - Màn hình chào có thẻ tổng quan tuần với biểu đồ cột, nhãn lương và tiền điện nổi trên thẻ.

@@ -68,7 +68,7 @@ function Screens() {
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: palette.sheetSolid },
+          contentStyle: { backgroundColor: palette.st[0] },
         }}
       >
         <Stack.Screen name="index" />

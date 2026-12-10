@@ -8,7 +8,7 @@
 
 Personal Finance Companion for iPhone
 
-![Version](https://img.shields.io/badge/Version-5.0.3-005548)
+![Version](https://img.shields.io/badge/Version-5.0.4-005548)
 ![Platform](https://img.shields.io/badge/Platform-iOS-black)
 ![License](https://img.shields.io/badge/License-Apache%202.0-orange)
 
@@ -39,6 +39,13 @@ SpendMate is a customized personal finance companion for iPhone, based on the op
 - Data backup and restoration.
 - In-app version checking.
 - Eleven visual themes and ten languages.
+
+## Version 5.0.4
+
+- The welcome overview card is fixed: nearly full-width, salary and electricity labels clearly outside the card, seven evenly waved bars with no towering green bar.
+- The diary drops the grey panel: the search box and filter chips stand separately on warm paper, and the empty state has a receipt illustration, an invitation and a first-transaction button.
+- The home screen becomes a single receipt: money in, money out, the next bill, what's left and a per-day limit; a white calendar on warm paper, today in amber, income/expense dots and a recent-entries section.
+- Settings becomes receipt tickets on warm paper: each group is its own taped, torn-edge ticket with numbered headings, descriptive rows, savings-pot progress inline and a notification toggle right on the row.
 
 ## Version 5.0.3
 

@@ -23,7 +23,7 @@ export function TodayPage(_: {
       paddingBottom: bottom(110),
       paddingHorizontal: 16,
     }}>
-      <HomeCalendar targetHeight={0} />
+      <HomeCalendar targetHeight={0} onOpenDiary={onOpenDiary} />
     </View>
   );
 }

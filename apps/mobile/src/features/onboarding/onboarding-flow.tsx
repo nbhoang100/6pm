@@ -211,7 +211,7 @@ export function OnboardingFlow({
   const showSkip = false;
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#FFFFFF" }}>
+    <View style={{ flex: 1, backgroundColor: "#FAF5EC" }}>
       <SystemBars dark={pal.dark} />
 
 

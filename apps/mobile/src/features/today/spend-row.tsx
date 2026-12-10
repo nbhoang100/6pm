@@ -102,7 +102,7 @@ export function SpendRow({
           alignItems: 'center',
           gap: 12,
           paddingHorizontal: diary ? 4 : 16,
-          backgroundColor: diary ? '#FFFFFF' : palette.cell,
+          backgroundColor: diary ? '#FFFDF6' : palette.cell,
           opacity: row.skipped ? 0.45 : 1,
         },
         front,

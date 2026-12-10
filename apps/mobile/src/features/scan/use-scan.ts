@@ -19,7 +19,7 @@ import { haptics } from '../../ui/haptics';
 import { useClock } from '../../ui/theme/clock';
 import { useTravel } from '../travel/travel-provider';
 import { handOff, type Handoff } from './bank-handoff';
-import { payeeName, receiverDetail, titleCase } from './pay-options';
+import { payeeName, receiverDetail, titleCase, type PayOptions } from './pay-options';
 import { dongInHome, pricedInHome } from './priced-spend';
 
 /** A payment on its way out: saved as pending the moment the bank app is asked to open. */
@@ -96,7 +96,7 @@ export function useScan() {
   return {
     phase,
     /** How the scanned code can be paid: always the manual bank-app path now. */
-    options: phase.kind === 'preview' ? { mode: 'bankApp', bank: null } : null,
+    options: phase.kind === 'preview' ? { mode: 'bankApp', bank: null } satisfies PayOptions : null,
     read: (data: string) => {
       if (reading.current) return;
       reading.current = true;

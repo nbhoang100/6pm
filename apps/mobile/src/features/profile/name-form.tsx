@@ -79,6 +79,16 @@ export function NameForm({
     transform: [{ scale: bump.value }],
   }));
 
+  // The input's font, picked key by key (see the TextInput style below):
+  // spreading body() wholesale widens the style literal with web CSS props
+  // (backdropFilter, animationDelay, …) that TextInput's style prop
+  // (___TextStyleProp_Internal) does not accept. body() can only set these
+  // six keys (see ui/type/fonts), so picking them keeps the exact same look.
+  // Conditional spreads: body() omits fontFamily / fontVariationSettings on
+  // the iOS system face, and exactOptionalPropertyTypes forbids passing
+  // explicit undefined.
+  const inputFont = body(18, 600);
+
   return (
     <View style={{ gap: 12 }}>
       <Animated.View
@@ -127,7 +137,24 @@ export function NameForm({
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           style={{
-            ...body(18, 600),
+            ...(inputFont.fontFamily !== undefined
+              ? { fontFamily: inputFont.fontFamily }
+              : {}),
+            ...(inputFont.fontSize !== undefined
+              ? { fontSize: inputFont.fontSize }
+              : {}),
+            ...(inputFont.fontWeight !== undefined
+              ? { fontWeight: inputFont.fontWeight }
+              : {}),
+            ...(inputFont.fontVariationSettings !== undefined
+              ? { fontVariationSettings: inputFont.fontVariationSettings }
+              : {}),
+            ...(inputFont.includeFontPadding !== undefined
+              ? { includeFontPadding: inputFont.includeFontPadding }
+              : {}),
+            ...(inputFont.letterSpacing !== undefined
+              ? { letterSpacing: inputFont.letterSpacing }
+              : {}),
             color: '#171717',
             backgroundColor: '#FFFFFF',
             borderWidth: 1.5,

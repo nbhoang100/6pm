@@ -3,15 +3,12 @@ import { randomUUID } from 'expo-crypto';
 import {
   addDays,
   currencyOf,
-  moneyFormat,
-  moneyLocale,
   parts,
   splitEqually,
-  vndLocale,
   type LocalDate,
   type SpendRow,
 } from '@6pm/domain';
-import { t, type Language } from '@6pm/i18n';
+import { type Language } from '@6pm/i18n';
 
 import type { MoneyStore } from '../../data/money-store';
 import { readPlan } from '../../data/plan-settings';
@@ -40,9 +37,6 @@ export async function seedDesignOwed(
   const names = SEED_NAMES[language].owed;
   const total = seedPricesIn(currency).owedDinner;
   const split = splitEqually(total, 4, currency);
-  const money = moneyFormat(
-    currency.code === 'VND' ? vndLocale(language) : moneyLocale(currency, language),
-  );
   const iso = new Date().toISOString();
   const at = (day: LocalDate, time: string) => {
     const [h = 0, m = 0] = time.split(':').map(Number);
@@ -72,7 +66,6 @@ export async function seedDesignOwed(
         at: at(day, '19:40'),
         amount: split.mine,
         merchant: names.dinner,
-        note: t(language, 'scan.receipt.splitNote', { count: 4, total: money.full(total) }),
         source: 'manual',
         status: 'kept',
       });

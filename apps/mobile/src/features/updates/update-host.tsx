@@ -247,7 +247,7 @@ export function UpdateHost({
                         color: '#8A8172',
                         flex: 1,
                       }}>
-                        {label.toUpperCase()}
+                        {(label ?? '').toUpperCase()}
                       </Text>
                       <Text style={{
                         ...mono(13, 600),
@@ -258,7 +258,7 @@ export function UpdateHost({
                     </View>
                   ))}
                   <Text style={{
-                    ...mono(11.5, 700, 0.08),
+                    ...mono(11.5, 600, 0.08),
                     color: palette.ink,
                     paddingTop: 10,
                   }}>

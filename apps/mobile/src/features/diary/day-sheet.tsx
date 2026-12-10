@@ -338,7 +338,7 @@ export function DaySheet({ day }: { readonly day: LocalDate }) {
                   {item.row.name}
                 </Text>
                 <Text numberOfLines={1} adjustsFontSizeToFit style={{
-                  ...mono(12, 700),
+                  ...mono(12, 600),
                   color: '#FFFFFF',
                 }}>
                   {item.row.amount}

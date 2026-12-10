@@ -175,18 +175,15 @@ describe('pendingPayState', () => {
     expect(serious.title).toBe('45.000₫ cho Phở Hòa');
   });
 
-  it('names the bank the payment went to, when the scan chose one', () => {
-    const state = pendingPayState(
-      { ...newer, wallet: 'MB Bank' },
-      {
-        t: (key, ...params) => translate('en', key, ...params),
-        format: moneyFormat(moneyLocale(VND, 'en')),
-        palette: spendmatePalette('white'),
-        serious: false,
-      },
-    );
-    expect(state.detail).toBe('to Phở Hòa · opened MB Bank');
-    expect(state.bankCaption).toBe('Waiting · MB Bank');
+  it('never names a bank in the waiting payment', () => {
+    const state = pendingPayState(newer, {
+      t: (key, ...params) => translate('en', key, ...params),
+      format: moneyFormat(moneyLocale(VND, 'en')),
+      palette: spendmatePalette('white'),
+      serious: false,
+    });
+    expect(state.detail).toBe('to Phở Hòa');
+    expect(state.bankCaption).toBe('Waiting · tap when paid');
   });
 
   it('writes a large waiting payment the short way of the app’s language', () => {

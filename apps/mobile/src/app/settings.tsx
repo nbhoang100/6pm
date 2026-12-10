@@ -221,7 +221,7 @@ export function SettingsContent({
           if (after !== 'granted') return;
         }
         if (notif.settings !== null) {
-          notif.update({ on: { payday: true, capture: true, reminders: true } });
+          notif.update({ on: { payday: true, capture: true, close: true, reminders: true } });
         }
         toast(vi ? 'Đã bật thông báo' : 'Notifications on');
       } catch {
@@ -243,7 +243,7 @@ export function SettingsContent({
       }
     } else {
       if (notif.settings !== null) {
-        notif.update({ on: { payday: false, capture: false, reminders: false } });
+        notif.update({ on: { payday: false, capture: false, close: false, reminders: false } });
       }
       toast(vi ? 'Đã tắt thông báo' : 'Notifications off');
     }
@@ -252,8 +252,8 @@ export function SettingsContent({
   /** The savings pots' fill, for the rows that show it: all own jars, and the Tết jar alone. */
   const jars = useMemo(() => planJarsOf(snap), [snap]);
   const tetPot = newYearJarOf(snap.pots);
-  const tetJar = jars.jars.find((j) => tetPot !== undefined && j.pot.id === tetPot.id) ?? null;
-  const savingsJars = jars.jars.filter((j) => tetPot === undefined || j.pot.id !== tetPot.id);
+  const tetJar = jars.jars.find((j) => tetPot !== null && j.pot.id === tetPot.id) ?? null;
+  const savingsJars = jars.jars.filter((j) => tetPot === null || j.pot.id !== tetPot.id);
   const savingsSaved = savingsJars.reduce((sum, j) => sum + j.saved, 0);
   const savingsGoal = savingsJars.reduce((sum, j) => sum + j.pot.goal, 0);
   const savingsRatio = savingsGoal > 0 ? Math.min(1, savingsSaved / savingsGoal) : 0;
@@ -405,35 +405,27 @@ export function SettingsContent({
           first
           icon="savings"
           label={t('settings.group.jars')}
-          sub={
-            savingsGoal > 0
-              ? `${money.full(savingsSaved)} / ${money.full(savingsGoal)}`
-              : undefined
-          }
+          {...(savingsGoal > 0
+            ? {
+                sub: `${money.full(savingsSaved)} / ${money.full(savingsGoal)}`,
+                value: `${Math.round(savingsRatio * 100)}%`,
+                progress: { ratio: savingsRatio, color: '#1A9E54' },
+              }
+            : {})}
           subMono={savingsGoal > 0}
-          value={savingsGoal > 0 ? `${Math.round(savingsRatio * 100)}%` : undefined}
-          progress={savingsGoal > 0 ? { ratio: savingsRatio, color: '#1A9E54' } : undefined}
           onPress={() => router.push('/pots')}
         />
         <SettingRow
           icon="celebration"
           label={t('settings.group.newYear')}
-          sub={
-            tetJar !== null && tetJar.pot.goal > 0
-              ? `${money.full(tetJar.saved)} / ${money.full(tetJar.pot.goal)}`
-              : undefined
-          }
+          {...(tetJar !== null && tetJar.pot.goal > 0
+            ? {
+                sub: `${money.full(tetJar.saved)} / ${money.full(tetJar.pot.goal)}`,
+                value: `${Math.round(tetRatio * 100)}%`,
+                progress: { ratio: tetRatio, color: '#D93A3A' },
+              }
+            : {})}
           subMono={tetJar !== null && tetJar.pot.goal > 0}
-          value={
-            tetJar !== null && tetJar.pot.goal > 0
-              ? `${Math.round(tetRatio * 100)}%`
-              : undefined
-          }
-          progress={
-            tetJar !== null && tetJar.pot.goal > 0
-              ? { ratio: tetRatio, color: '#D93A3A' }
-              : undefined
-          }
           onPress={() => router.push('/new-year-jar')}
         />
       </SettingsSection>

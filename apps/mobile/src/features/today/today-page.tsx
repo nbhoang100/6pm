@@ -25,7 +25,7 @@ export function TodayPage({
       paddingBottom: bottom(110),
       paddingHorizontal: 16,
     }}>
-      <HomeCalendar targetHeight={0} onOpenDiary={onOpenDiary} />
+      <HomeCalendar targetHeight={0} {...(onOpenDiary ? { onOpenDiary } : {})} />
     </View>
   );
 }

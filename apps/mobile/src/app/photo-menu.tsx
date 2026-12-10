@@ -3,6 +3,9 @@ import { useRef } from 'react';
 import { Text, View } from 'react-native';
 import { useI18n } from '../i18n/i18n';
 import { Symbol } from '../ui/icons/symbol';
+import { DashedRule } from '../ui/dashed-rule';
+import { PaperEdge } from '../ui/paper-edge';
+import { dropWaitingPhoto, photoInto, waitingPhotoUri } from '../features/details/photo-sources';
 import { haptics } from '../ui/haptics';
 import { SheetScreen } from '../ui/navigation/sheet-screen';
 import { PressScale } from '../ui/primitives/press-scale';
@@ -36,6 +39,37 @@ export default function PhotoMenu() {
     },
   ] as const;
 
+  /**
+   * Photo first: open the camera or the library straight away, then carry the picked photo
+   * into Quick add, where the amount comes after the shot. Nothing taken means staying on
+   * this sheet; a failure falls back to Quick add, which shows it and lets the person retry.
+   */
+  const pickFirst = async (key: 'camera' | 'photos') => {
+    if (opening.current) return;
+    opening.current = true;
+    haptics.tap();
+    const uri = waitingPhotoUri();
+    try {
+      const got = await photoInto(key, uri);
+      if (!got) {
+        dropWaitingPhoto(uri);
+        opening.current = false;
+        return;
+      }
+    } catch {
+      opening.current = false;
+      router.replace({
+        pathname: '/quick-add',
+        params: { face: 'out', photoSource: key },
+      });
+      return;
+    }
+    router.replace({
+      pathname: '/quick-add',
+      params: { face: 'out', waitingPhoto: uri },
+    });
+  };
+
   return (
     <SheetScreen
       fit
@@ -51,8 +85,10 @@ export default function PhotoMenu() {
       </Text>
 
       <View style={{
-        backgroundColor: palette.cell,
-        borderRadius: 26,
+        backgroundColor: '#FFFDF6',
+        borderRadius: 20,
+        borderWidth: 1,
+        borderColor: '#EADFC6',
         boxShadow: palette.cardShadow,
         overflow: 'hidden',
       }}>
@@ -62,19 +98,13 @@ export default function PhotoMenu() {
             accessibilityRole="button"
             highlight
             onPress={() => {
-              if (opening.current) return;
-              opening.current = true;
-              haptics.tap();
               if (item.key === 'qr') {
+                if (opening.current) return;
+                opening.current = true;
+                haptics.tap();
                 router.replace('/scan');
               } else {
-                router.replace({
-                  pathname: '/quick-add',
-                  params: {
-                    face: 'out',
-                    photoSource: item.key,
-                  },
-                });
+                void pickFirst(item.key);
               }
             }}
             style={{
@@ -82,10 +112,14 @@ export default function PhotoMenu() {
               alignItems: 'center',
               gap: 12,
               padding: 16,
-              borderTopWidth: index === 0 ? 0 : 0.5,
-              borderTopColor: palette.hair,
             }}
           >
+            {index > 0 ? (
+              <DashedRule
+                color="#E7DCC3"
+                style={{ position: 'absolute', top: 0, left: 16, right: 16 }}
+              />
+            ) : null}
             <View style={{
               width: 44,
               height: 44,
@@ -112,6 +146,7 @@ export default function PhotoMenu() {
           </PressScale>
         ))}
       </View>
+      <PaperEdge color="#FFFDF6" />
 
       <PressScale
         accessibilityRole="button"

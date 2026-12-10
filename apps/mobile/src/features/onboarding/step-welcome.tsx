@@ -3,7 +3,6 @@ import { Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion } from 'react-native-reanimated';
 
 import { useI18n } from '../../i18n/i18n';
-import { Companion } from '../../ui/companion/companion';
 import { Symbol } from '../../ui/icons/symbol';
 import type { SymbolName } from '../../ui/icons/symbols.generated';
 import { PressScale } from '../../ui/primitives/press-scale';
@@ -83,8 +82,93 @@ export function StepWelcome({
 
         <Animated.View
           entering={popEntering(800, 200, reduceMotion, ease.popIn)}
+          style={{ width: '100%', alignItems: 'center' }}
         >
-          <Companion size={150} mood="wave" />
+          {/* Sample figures for the welcome illustration, not real data. */}
+          <View style={{ width: 264 }}>
+            <View
+              style={{
+                backgroundColor: '#FFFFFF',
+                borderRadius: 20,
+                borderWidth: 1,
+                borderColor: '#EDEBE6',
+                padding: 14,
+                gap: 10,
+                shadowColor: '#171717',
+                shadowOpacity: 0.08,
+                shadowRadius: 12,
+                shadowOffset: { width: 0, height: 4 },
+                elevation: 3,
+              }}
+            >
+              <Text style={{ ...body(12, 600), color: '#8E8E93' }}>
+                {language === 'vi' ? 'Tuần này' : 'This week'}
+              </Text>
+              <Text style={{ ...body(26, 700), color: '#171717' }}>
+                2.450.000₫
+              </Text>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'flex-end',
+                  gap: 5,
+                  height: 44,
+                }}
+              >
+                {[12, 20, 16, 28, 22, 40, 26].map((h, i) => (
+                  <View
+                    key={i}
+                    style={{
+                      flex: 1,
+                      height: h,
+                      borderRadius: 3,
+                      backgroundColor: i === 5 ? '#16A34A' : '#DCEBDF',
+                    }}
+                  />
+                ))}
+              </View>
+            </View>
+            <View
+              style={{
+                position: 'absolute',
+                top: -12,
+                right: -6,
+                backgroundColor: '#E8F7ED',
+                borderRadius: 99,
+                paddingHorizontal: 10,
+                paddingVertical: 6,
+                shadowColor: '#171717',
+                shadowOpacity: 0.08,
+                shadowRadius: 6,
+                shadowOffset: { width: 0, height: 2 },
+                elevation: 2,
+              }}
+            >
+              <Text style={{ ...body(12, 700), color: '#16A34A' }}>
+                {language === 'vi' ? 'Lương +15.000.000₫' : 'Salary +15,000,000₫'}
+              </Text>
+            </View>
+            <View
+              style={{
+                position: 'absolute',
+                bottom: -12,
+                left: -6,
+                backgroundColor: '#FDF3E3',
+                borderRadius: 99,
+                paddingHorizontal: 10,
+                paddingVertical: 6,
+                shadowColor: '#171717',
+                shadowOpacity: 0.08,
+                shadowRadius: 6,
+                shadowOffset: { width: 0, height: 2 },
+                elevation: 2,
+              }}
+            >
+              <Text style={{ ...body(12, 700), color: '#B45309' }}>
+                {language === 'vi' ? 'Tiền điện · 850.000₫' : 'Electricity · 850,000₫'}
+              </Text>
+            </View>
+          </View>
         </Animated.View>
       </View>
 

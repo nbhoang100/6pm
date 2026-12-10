@@ -26,13 +26,12 @@ describe('How does money reach you?', () => {
   it('asks each follow-up in turn, the ways that only land sharing one page', () => {
     expect(moneyPages(answers({ ways: [] }))).toEqual(['ways']);
     expect(moneyPages(answers({ ways: ['salary', 'weekly'] }))).toEqual(['ways', 'salary', 'pay']);
-    expect(moneyPages(answers({ ways: ['landed', 'sell'] }))).toEqual(['ways', 'asItComes']);
-    expect(moneyPages(answers({ ways: ['sell'] }))).toEqual(['ways', 'asItComes']);
-    // "It varies" on the salary's strip leads to "Make it last until".
+    expect(moneyPages(answers({ ways: ['landed', 'sell'] }))).toEqual(['ways']);
+    expect(moneyPages(answers({ ways: ['sell'] }))).toEqual(['ways']);
+    // "It varies" on the salary's strip asks for no "Make it last until": it lasts to month end.
     expect(moneyPages(answers({ ways: ['salary'], payday: { kind: 'varies' } }))).toEqual([
       'ways',
       'salary',
-      'asItComes',
     ]);
   });
 });
@@ -180,6 +179,6 @@ describe('the answers a plan already stands on', () => {
       income: 12_000_000,
       payday: { kind: 'varies' },
     });
-    expect(moneyPages(again)).toEqual(['ways', 'salary', 'asItComes']);
+    expect(moneyPages(again)).toEqual(['ways', 'salary']);
   });
 });

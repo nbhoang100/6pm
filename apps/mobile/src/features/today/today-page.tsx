@@ -18,7 +18,7 @@ export function TodayPage(_: {
   return (
     <View style={{
       flex: 1,
-      backgroundColor: '#FFFFFF',
+      backgroundColor: '#FAF5EC',
       paddingTop: top(68),
       paddingBottom: bottom(110),
       paddingHorizontal: 16,

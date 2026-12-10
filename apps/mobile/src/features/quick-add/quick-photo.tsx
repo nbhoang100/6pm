@@ -18,12 +18,14 @@ import {
 export function useWaitingPhoto(
   saving: RefObject<boolean>,
   savedSpend: RefObject<string | null>,
+  /** A photo already taken before Quick add opened (photo first): it waits with the rest. */
+  initialPhoto?: string | null,
 ) {
   const { t } = useI18n();
   const toast = useToast();
   const actions = useMoneyActions();
-  const [photos, setPhotos] = useState<string[]>([]);
-  const waiting = useRef<string[]>([]);
+  const [photos, setPhotos] = useState<string[]>(initialPhoto ? [initialPhoto] : []);
+  const waiting = useRef<string[]>(initialPhoto ? [initialPhoto] : []);
   const picking = useRef(false);
   const mounted = useRef(true);
 

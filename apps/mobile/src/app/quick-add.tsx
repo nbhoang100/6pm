@@ -82,6 +82,8 @@ export default function QuickAdd() {
     day?: string;
     fromPot?: string;
     photoSource?: string;
+    /** A photo taken before Quick add opened (photo first): it waits on the ticket. */
+    waitingPhoto?: string;
     face?: string;
     /** Opened from the close's "It landed": the pay's amount, and the income it is the pay of. */
     amount?: string;
@@ -233,7 +235,7 @@ export default function QuickAdd() {
     : null;
 
   // A photo clipped on the ticket waits until Keep it gives it to the spend.
-  const waitingPhoto = useWaitingPhoto(saving, savedSpend);
+  const waitingPhoto = useWaitingPhoto(saving, savedSpend, params.waitingPhoto ?? null);
   const openedPhoto = useRef(false);
 
   const initialPhotoPick = useRef(waitingPhoto.pick);

@@ -272,7 +272,7 @@ export function DiaryPage({ scrollRef }: {
 
       {showWork ? <View /> : (
       <View style={{
-        gap: 10,
+        gap: 12,
         backgroundColor: palette.sheetSolid,
         paddingTop: 6,
         paddingBottom: 10,
@@ -291,12 +291,19 @@ export function DiaryPage({ scrollRef }: {
       <View style={{
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: palette.cell,
+        backgroundColor: '#FFFFFF',
+        borderWidth: 1,
+        borderColor: '#E5E5EA',
         borderRadius: 18,
         paddingHorizontal: 14,
         minHeight: 48,
         flexShrink: 0,
         gap: 8,
+        shadowColor: '#000000',
+        shadowOpacity: 0.06,
+        shadowRadius: 6,
+        shadowOffset: { width: 0, height: 2 },
+        elevation: 2,
       }}>
         <Symbol
           name="search"
@@ -352,6 +359,13 @@ export function DiaryPage({ scrollRef }: {
           overflow: 'hidden',
           flexShrink: 0,
           backgroundColor: palette.cell,
+          borderWidth: 1,
+          borderColor: '#E5E5EA',
+          shadowColor: '#000000',
+          shadowOpacity: 0.05,
+          shadowRadius: 5,
+          shadowOffset: { width: 0, height: 2 },
+          elevation: 2,
         }}
       >
         <Animated.View

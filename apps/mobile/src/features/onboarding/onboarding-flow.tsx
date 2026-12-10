@@ -39,7 +39,6 @@ import { onboardingPalette } from './onboarding-palette';
 import { StepWelcome } from './step-welcome';
 import { StepMoneyWays } from './step-money-ways';
 import { StepEachPay } from './step-each-pay';
-import { StepAsItComes } from './step-as-it-comes';
 import { StepMoneyIn } from './step-money-in';
 import { StepBills } from './step-bills';
 
@@ -164,17 +163,6 @@ export function OnboardingFlow({
                 onWeekday={o.setWeekday}
                 onFortnightAfter={o.setFortnightAfter}
                 onTwiceDays={o.setTwiceDays}
-              />
-            );
-
-          case 'asItComes':
-            return (
-              <StepAsItComes
-                pal={pal}
-                lastFor={o.reach.lastFor}
-                today={o.today}
-                lastsTo={o.lastsTo}
-                onLastFor={o.setLastFor}
               />
             );
 

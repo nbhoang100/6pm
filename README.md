@@ -8,7 +8,7 @@
 
 Personal Finance Companion for iPhone
 
-![Version](https://img.shields.io/badge/Version-5.0.2-005548)
+![Version](https://img.shields.io/badge/Version-5.0.3-005548)
 ![Platform](https://img.shields.io/badge/Platform-iOS-black)
 ![iOS](https://img.shields.io/badge/iOS-17%2B-blue)
 ![License](https://img.shields.io/badge/License-Apache%202.0-orange)
@@ -26,6 +26,16 @@ Personal Finance Companion for iPhone
 ## Giới thiệu
 
 SpendMate là ứng dụng quản lý tài chính cá nhân dành cho iPhone, được phát triển dựa trên dự án mã nguồn mở 6pm.
+
+## SpendMate 5.0.3
+
+- Màn hình chào có thẻ tổng quan tuần với biểu đồ cột, nhãn lương và tiền điện nổi trên thẻ.
+- Bỏ màn hình "Khi có thì có": thu nhập bất thường đi thẳng sang hóa đơn cố định, chu kỳ mặc định đến cuối tháng.
+- Màn hình chính kiểu hóa đơn giấy: nền giấy ấm, thẻ lịch và tổng thu chi dạng phiếu.
+- Ô tìm kiếm Nhật ký thành hộp riêng có viền, tách khỏi hàng lọc Tất cả/Thu/Chi/Có ảnh.
+- Báo cáo kiểu hóa đơn tổng kết: phiếu giấy, đường đứt nét và mã vạch, giữ nguyên chuyển kỳ và biểu đồ danh mục.
+- Lịch hiển thị tối đa 3 ảnh nhỏ ở góc ô ngày, nhiều hơn thì dấu +N, bấm vào xem hết ảnh của ngày.
+- Bảng chọn chụp ảnh kiểu hóa đơn; chọn chụp ảnh mở camera ngay, chụp xong mới nhập số tiền.
 
 ## SpendMate 5.0.2
 

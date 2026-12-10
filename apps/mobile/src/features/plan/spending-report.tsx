@@ -20,8 +20,10 @@ import { readSpendsBetween, useStoreQuery } from '../../data/diary-queries';
 import { useMoney } from '../../data/money-provider';
 import type { MoneyStore } from '../../data/money-store';
 import { useMoneyFormat } from '../../money/use-money-format';
-import { body } from '../../ui/type/fonts';
+import { body, mono } from '../../ui/type/fonts';
 import { Symbol } from '../../ui/icons/symbol';
+import { DashedRule } from '../../ui/dashed-rule';
+import { PaperEdge } from '../../ui/paper-edge';
 import { useTheme } from '../../ui/theme/theme';
 
 import { reportRange, reportTotals, type Period } from './report-view';
@@ -122,7 +124,7 @@ export function SpendingReport({
       year: 'numeric',
     }).format(new Date(day + 'T12:00:00'));
 
-  const card = { backgroundColor: '#FFFFFF', borderRadius: 18, padding: 14, borderWidth: 1, borderColor: '#E8EBEF' };
+  const card = { backgroundColor: '#FFFDF6', borderRadius: 16, padding: 14, borderWidth: 1, borderColor: '#EADFC6' };
 
   const sections = [
       <Animated.View key="title"
@@ -141,8 +143,10 @@ export function SpendingReport({
 
       <View key="controls" style={{
         gap: 12,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: '#FFFDF6',
         borderRadius: 20,
+        borderWidth: 1,
+        borderColor: '#EADFC6',
         paddingVertical: 8,
       }}>
       <View
@@ -215,15 +219,17 @@ export function SpendingReport({
       <View style={{ ...card, gap: 10 }}>
         <Text style={{ color: palette.inkSoft }}>{net < 0
           ? (language === 'vi' ? 'Chi vượt thu' : 'Expenses over income') : t('report.net')}</Text>
-        <Text numberOfLines={1} adjustsFontSizeToFit style={{ ...body(28, 700), color: palette.ink }}>
+        <Text numberOfLines={1} adjustsFontSizeToFit style={{ ...mono(28, 600), color: palette.ink }}>
           {data ? money.full(Math.abs(net)) : '—'}
         </Text>
         {net >= 0 && savingsRate !== null && <Text style={{ color: palette.inkSoft }}>{t('report.savings')}{savingsRate}%</Text>}
+        <DashedRule color="#E7DCC3" />
         {[
           { label: t('report.income'), amount: income, before: oldIncome, color: GREEN },
           { label: t('report.expense'), amount: expense, before: oldExpense, color: RED },
-        ].map(({label, amount, before, color}) => (
+        ].map(({label, amount, before, color}, i) => (
           <View key={label} style={{gap: 6}}>
+            {i > 0 ? <DashedRule color="#E7DCC3" /> : null}
             <View style={{flexDirection:'row', alignItems:'center', gap:8}}>
               <Text style={{color:palette.inkSoft}}>{label}</Text>
               <Text numberOfLines={1} adjustsFontSizeToFit style={{flex:1,textAlign:'right',color:palette.ink,...body(17,650)}}>
@@ -237,11 +243,13 @@ export function SpendingReport({
           </View>
         ))}
       </View>
+      <PaperEdge color="#FFFDF6" />
 
       <View style={{ ...card, gap: 16 }}>
         <Text style={{ color: palette.ink, ...body(19, 700) }}>
           {t('report.categories')}
         </Text>
+        <DashedRule color="#E7DCC3" />
 
         <View style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:12}}>
         {expense > 0 ? (
@@ -283,7 +291,13 @@ export function SpendingReport({
         ))}
         </View>
         </View>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 2, height: 28, marginTop: 4 }}>
+          {[3, 1, 2, 1, 3, 2, 1, 2, 3, 1, 1, 2, 3, 2, 1, 3, 1, 2, 2, 1, 3, 1, 2, 3].map((w, i) => (
+            <View key={i} style={{ width: w, height: 28 - (i % 3) * 4, backgroundColor: '#171717' }} />
+          ))}
+        </View>
       </View>
+      <PaperEdge color="#FFFDF6" />
       </Animated.View>,
   ];
 

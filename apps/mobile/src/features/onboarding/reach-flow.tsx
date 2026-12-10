@@ -21,7 +21,6 @@ import { body, display } from '../../ui/type/fonts';
 import { useRunAction } from '../companion/use-run-action';
 import {
   answersOfPlan,
-  lastsTo,
   moneyPages,
   planOfAnswers,
   startingWays,
@@ -37,7 +36,6 @@ import { pageExiting, stepEntering } from './onboarding-motion';
 import { reachPaletteOf } from './reach-palette';
 import { onboardingPalette } from './onboarding-palette';
 import { OnboardingSky } from './onboarding-sky';
-import { StepAsItComes } from './step-as-it-comes';
 import { StepEachPay } from './step-each-pay';
 import { StepMoneyIn } from './step-money-in';
 import { StepMoneyWays } from './step-money-ways';
@@ -94,7 +92,7 @@ export function ReachFlow({
   const [weekday, setWeekday] = useState<MoneyWaysAnswers['weekday']>(first.weekday);
   const [fortnightAfter, setFortnightAfter] = useState(first.fortnightAfter);
   const [twiceDays, setTwiceDays] = useState<MoneyWaysAnswers['twiceDays']>(first.twiceDays);
-  const [lastFor, setLastFor] = useState<LastFor>(first.lastFor);
+  const [lastFor] = useState<LastFor>(first.lastFor);
   const [at, setAt] = useState(0);
   const [direction, setDirection] = useState<1 | -1>(1);
   const busy = useRef(false);
@@ -192,16 +190,6 @@ export function ReachFlow({
             onWeekday={setWeekday}
             onFortnightAfter={setFortnightAfter}
             onTwiceDays={setTwiceDays}
-          />
-        );
-      case 'asItComes':
-        return (
-          <StepAsItComes
-            pal={pal}
-            lastFor={lastFor}
-            today={snap.today}
-            lastsTo={lastsTo(lastFor, snap.today, plan?.payday ?? made.payday, incomes)}
-            onLastFor={setLastFor}
           />
         );
       case 'compare':

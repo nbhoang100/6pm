@@ -8,6 +8,7 @@ import { useI18n } from '../../i18n/i18n';
 import { useScreenActive } from '../../ui/sky/screen-activity';
 import { useMoneyFormat } from '../../money/use-money-format';
 import { Symbol } from '../../ui/icons/symbol';
+import { DashedRule } from '../../ui/dashed-rule';
 
 const EMPTY: Awaited<ReturnType<typeof readSpendsBetween>> = [];
 const IN = '#16A34A';
@@ -18,6 +19,8 @@ const CELL = '#F5F5F7';
 const BLUE = '#007AFF';
 const IN_BG = '#E8F7ED';
 const OUT_BG = '#FDECEC';
+const PAPER = '#FFFDF6';
+const PAPER_EDGE = '#E9DFC8';
 
 function dateOf(day: string) {
   return new Date(day + 'T12:00:00');
@@ -91,17 +94,20 @@ export function HomeCalendar(_: {
     const map = new Map<string, {
       income: number;
       expense: number;
-      photo?: { name: string; spendId: string };
+      photos: { name: string; spendId: string }[];
       photoCount: number;
     }>();
     for (const spend of spends) {
       if (spend.status !== 'kept') continue;
-      const row = map.get(spend.day) ?? { income: 0, expense: 0, photoCount: 0 };
+      const row = map.get(spend.day) ?? { income: 0, expense: 0, photos: [], photoCount: 0 };
       const names = photosBySpend.get(spend.id) ?? [];
-      const name = spend.photo || names[0];
-      if (name) {
-        row.photo = { name, spendId: spend.id };
-        row.photoCount += new Set([name, ...names]).size;
+      // Up to three photos pop in the corner of the day cell; the count keeps them all.
+      const distinct = [...new Set([spend.photo, ...names].filter((n): n is string => Boolean(n)))];
+      row.photoCount += distinct.length;
+      for (const name of distinct) {
+        if (row.photos.length >= 3) break;
+        if (row.photos.some((p) => p.name === name)) continue;
+        row.photos.push({ name, spendId: spend.id });
       }
       if (spend.direction === 'in') row.income += Math.abs(spend.amount);
       else row.expense += Math.abs(spend.amount);
@@ -111,7 +117,7 @@ export function HomeCalendar(_: {
   }, [rangeKey, result, spends]);
 
   const selectedTotals = totals.get(selected) ?? {
-    income: 0, expense: 0,
+    income: 0, expense: 0, photos: [], photoCount: 0,
   };
 
   const vi = language === 'vi';
@@ -178,7 +184,9 @@ export function HomeCalendar(_: {
             flex: 1,
             minWidth: 0,
             borderRadius: 12,
-            backgroundColor: item.color === IN ? IN_BG : OUT_BG,
+            backgroundColor: PAPER,
+            borderWidth: 1,
+            borderColor: PAPER_EDGE,
             padding: 10,
             gap: 5,
           }}>
@@ -193,7 +201,17 @@ export function HomeCalendar(_: {
         ))}
       </View>
 
-      <View style={{ flex: 1, minHeight: 0, gap: 6, justifyContent: 'center' }}>
+      <View style={{
+        flex: 1,
+        minHeight: 0,
+        gap: 6,
+        justifyContent: 'center',
+        backgroundColor: PAPER,
+        borderRadius: 18,
+        borderWidth: 1,
+        borderColor: PAPER_EDGE,
+        padding: 12,
+      }}>
         <View style={{
           flexDirection: 'row',
           alignItems: 'center',
@@ -208,6 +226,8 @@ export function HomeCalendar(_: {
             </Pressable>
           ))}
         </View>
+
+        <DashedRule color={PAPER_EDGE} />
 
         <View style={{ flexDirection: 'row' }}>
           {weekdays.map((label, i) => (
@@ -229,9 +249,10 @@ export function HomeCalendar(_: {
                 const inMonth = date.getMonth() === anchor.getMonth();
                 const chosen = day === selected;
                 const total = totals.get(day);
-                const photo = total?.photo;
+                const photos = total?.photos ?? [];
+                const photo = photos[0];
                 const photoCount = total?.photoCount ?? 0;
-                const fg = photo ? '#FFFFFF' : chosen ? BLUE : INK;
+                const fg = chosen ? BLUE : INK;
 
                 return (
                   <Pressable
@@ -262,17 +283,48 @@ export function HomeCalendar(_: {
                       gap: 2,
                     }}
                   >
-                    {photo ? (
-                      <>
-                        <Image
-                          source={{ uri: photoUri(photo.name) }}
-                          resizeMode="cover"
-                          style={{ position: 'absolute', width: '100%', height: '100%' }}
-                        />
-                        <View style={{
-                          position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)',
-                        }} />
-                      </>
+                    {photos.length > 0 ? (
+                      <View style={{
+                        position: 'absolute',
+                        right: 3,
+                        bottom: 3,
+                        flexDirection: 'row',
+                        alignItems: 'flex-end',
+                      }}>
+                        {photos.map((p, i) => (
+                          <Image
+                            key={p.name}
+                            source={{ uri: photoUri(p.name) }}
+                            resizeMode="cover"
+                            style={{
+                              width: 16,
+                              height: 16,
+                              borderRadius: 6,
+                              borderWidth: 1.5,
+                              borderColor: '#FFFFFF',
+                              marginLeft: i === 0 ? 0 : -8,
+                            }}
+                          />
+                        ))}
+                        {photoCount > 3 ? (
+                          <Pressable
+                            accessibilityRole="button"
+                            accessibilityLabel={vi ? `Xem hết ${photoCount} ảnh` : `See all ${photoCount} photos`}
+                            onPress={() => router.push({ pathname: '/day', params: { day } })}
+                            style={{
+                              marginLeft: -8,
+                              backgroundColor: 'rgba(23,23,23,0.75)',
+                              borderRadius: 8,
+                              paddingHorizontal: 3,
+                              paddingVertical: 1,
+                              borderWidth: 1.5,
+                              borderColor: '#FFFFFF',
+                            }}
+                          >
+                            <Text style={{ color: '#FFFFFF', fontSize: 8, fontWeight: '700' }}>+{photoCount - 3}</Text>
+                          </Pressable>
+                        ) : null}
+                      </View>
                     ) : null}
                     <Text style={{
                       color: fg,
@@ -285,12 +337,6 @@ export function HomeCalendar(_: {
                         {total.income > 0 && <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: IN }} />}
                         {total.expense > 0 && <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: OUT }} />}
                       </View>
-                    ) : null}
-                    {photo && photoCount > 1 ? (
-                      <Text style={{
-                        position: 'absolute', bottom: 1, right: 2,
-                        color: '#FFFFFF', fontSize: 8, fontWeight: '700',
-                      }}>+{photoCount - 1}</Text>
                     ) : null}
                   </Pressable>
                 );

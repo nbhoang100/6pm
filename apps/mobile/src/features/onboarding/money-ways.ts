@@ -18,7 +18,7 @@ export const MONEY_WAYS = ['salary', 'weekly', 'landed', 'sell'] as const;
 export type MoneyWay = (typeof MONEY_WAYS)[number];
 
 /** A follow-up page of the step, after the question itself. */
-export type MoneyPage = 'ways' | 'salary' | 'pay' | 'asItComes';
+export type MoneyPage = 'ways' | 'salary' | 'pay';
 
 /** How often the pay of "every week or two" comes. */
 export type PayEvery = 'weekly' | 'everyTwoWeeks' | 'twiceMonthly';
@@ -71,16 +71,14 @@ export function toggleWay(ways: readonly MoneyWay[], way: MoneyWay): MoneyWay[] 
 
 /**
  * The step's pages: the question, then a follow-up for each answer in the cards' order. Money that
- * comes when it comes and selling share one ("Make it last until"), and so does a salary whose
- * payday varies: nobody is asked for a figure they cannot know.
+ * comes when it comes and selling get no page of their own: each landing lasts until the end of
+ * the month, so nobody is asked for a figure they cannot know.
  */
 export function moneyPages(answers: Pick<MoneyWaysAnswers, 'ways' | 'payday'>): MoneyPage[] {
   const { ways } = answers;
   const pages: MoneyPage[] = ['ways'];
   if (ways.includes('salary')) pages.push('salary');
   if (ways.includes('weekly')) pages.push('pay');
-  const varies = ways.includes('salary') && answers.payday.kind === 'varies';
-  if (ways.includes('landed') || ways.includes('sell') || varies) pages.push('asItComes');
   return pages;
 }
 

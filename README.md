@@ -27,6 +27,18 @@ Personal Finance Companion for iPhone
 
 SpendMate là ứng dụng quản lý tài chính cá nhân dành cho iPhone, được phát triển dựa trên dự án mã nguồn mở 6pm.
 
+## 🚧 Big Update V2 — 6.0.0 (đang phát triển)
+
+> **Bản phát hành hiện tại vẫn là 5.0.5.** Big Update V2 **6.0.0 chưa được phát hành** và đang được phát triển trên nhánh [`big-update-v2`](https://github.com/nbhoang100/SpendMate/tree/big-update-v2).
+
+Tiến độ hiện tại:
+
+- ✅ **Mục mở đầu đã xong:** xin quyền thông báo thật, màn hình chào mừng với mèo cam, bước “Bạn tên gì?”, bước Hóa đơn cố định đang cập nhật và màn hình Sẵn sàng.
+- 🚧 **Đang làm lần lượt từng mục còn lại:** Hôm nay (gồm chi tiết ngày), Báo cáo, Nhật ký và Cài đặt.
+- ⏳ Khi đủ cả 6 mục, SpendMate sẽ build và phát hành **6.0.0**. Lúc đó, bản 5.0.5 đang cài sẽ hiện màn hình bắt cập nhật lên bản mới.
+
+Các tính năng của những mục chưa hoàn thành chưa có trong bản phát hành 5.0.5.
+
 ## SpendMate 5.0.5
 
 - Mục ghi gần nhất nằm trong khung cố định cao đúng 3 dòng, cuộn riêng bên trong; lịch giữ nguyên kích thước, không còn bị ép nhỏ khi nhiều khoản chi.
@@ -173,7 +185,7 @@ Yêu cầu Node.js 24, pnpm 12 và Xcode tương thích.
 
 Build IPA bằng [GitHub Actions](https://github.com/nbhoang100/SpendMate/actions/workflows/build-ipa.yml).
 
-Nhánh phát triển: spendmate-v3.0.0.
+Nhánh phát hành hiện tại: `spendmate`. Nhánh Big Update V2 đang phát triển: `big-update-v2`.
 
 ## Nguồn gốc và giấy phép
 

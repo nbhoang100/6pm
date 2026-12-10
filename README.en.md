@@ -22,6 +22,18 @@ Personal Finance Companion for iPhone
 
 SpendMate is a customized personal finance companion for iPhone, based on the open-source 6pm project.
 
+## 🚧 Big Update V2 — 6.0.0 (in development)
+
+> **The current release is still 5.0.5.** Big Update V2 **6.0.0 has not been released yet** and is being developed on the [`big-update-v2`](https://github.com/nbhoang100/SpendMate/tree/big-update-v2) branch.
+
+Current progress:
+
+- ✅ **Opening flow completed:** real notification-permission request, orange-cat welcome screen, “What's your name?” step, fixed-bills “coming soon” step and Ready screen.
+- 🚧 **Remaining sections are being built one by one:** Today (including day details), Reports, Journal and Settings.
+- ⏳ Once all six items are complete, SpendMate will build and release **6.0.0**. Installed 5.0.5 copies will then show the mandatory update screen.
+
+Features from unfinished sections are not included in the current 5.0.5 release.
+
 ## Features
 
 - Monthly transaction calendar.
@@ -113,7 +125,7 @@ Built with Expo, React Native, TypeScript, Swift, SQLite, Reanimated and Skia.
 
 [GitHub Actions](https://github.com/nbhoang100/SpendMate/actions/workflows/build-ipa.yml).
 
-Release branch: spendmate-v3.0.0.
+Current release branch: `spendmate`. Big Update V2 development branch: `big-update-v2`.
 
 ## Credits and license
 

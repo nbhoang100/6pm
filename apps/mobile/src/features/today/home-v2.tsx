@@ -15,6 +15,7 @@ import type { CategoryRow, SpendRow } from '@6pm/domain';
 
 import { readSpendsBetween, useStoreQuery } from '../../data/diary-queries';
 import { photoUri } from '../../data/device-photo-files';
+import { homeMonthOf, setHomeMonth, useHomeMonth } from '../../data/home-month';
 import { setHomeDark, useHomeDark } from '../../data/home-theme';
 import { useMoney } from '../../data/money-provider';
 import type { MoneyStore } from '../../data/money-store';
@@ -118,10 +119,14 @@ export function HomeV2() {
   const pal = v2Pal(dark);
   const { bottom, insets } = useDesignInsets();
   const { width: windowWidth } = useWindowDimensions();
-  const todayDate = dateOfDay(snap.today);
-  const [anchor, setAnchor] = useState(
-    () => new Date(todayDate.getFullYear(), todayDate.getMonth(), 1, 12),
-  );
+  // The month is shared state (item 3's Reports reads the same one); the anchor date the
+  // calendar math below uses is derived from its YYYY-MM key.
+  const monthKey = useHomeMonth();
+  const anchor = new Date(Number(monthKey.slice(0, 4)), Number(monthKey.slice(5, 7)) - 1, 1, 12);
+  const setAnchor = (date: Date) => {
+    const key = homeMonthOf(date);
+    if (key !== null) setHomeMonth(key);
+  };
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [monthPickerOpen, setMonthPickerOpen] = useState(false);
@@ -147,7 +152,6 @@ export function HomeV2() {
   const from = dayKeyOf(first);
   const to = dayKeyOf(last);
   const rangeKey = `${from}:${to}`;
-  const monthKey = `${anchor.getFullYear()}-${pad(anchor.getMonth() + 1)}`;
   const gridHeight = weeks * 56 + (weeks - 1) * 6;
 
   const query = useCallback(

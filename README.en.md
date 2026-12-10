@@ -29,7 +29,9 @@ SpendMate is a customized personal finance companion for iPhone, based on the op
 Current progress:
 
 - ✅ **Opening flow completed:** real notification-permission request, orange-cat welcome screen, “What's your name?” step, fixed-bills “coming soon” step and Ready screen.
-- 🚧 **Remaining sections are being built one by one:** Today (including day details), Reports, Journal and Settings.
+- ✅ **Item 1 Today completed on the development branch:** orange-cat card, expense calendar with stacked photos, day details, monthly analysis, the + menu and the 8-category Add Expense sheet.
+- ✅ **Item 3 Reports completed on the development branch:** spending donut, daily average, top category, category search, per-category limits, Excel export and expense-only 6-month/full-year trends.
+- 🚧 **Remaining sections are being built one by one:** Journal and Settings.
 - ⏳ Once all six items are complete, SpendMate will build and release **6.0.0**. Installed 5.0.5 copies will then show the mandatory update screen.
 
 Features from unfinished sections are not included in the current 5.0.5 release.

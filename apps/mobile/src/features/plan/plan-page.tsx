@@ -1,48 +1,14 @@
-import Animated, {
-  type AnimatedRef,
-} from 'react-native-reanimated';
+import type Animated from 'react-native-reanimated';
+import type { AnimatedRef } from 'react-native-reanimated';
 
-import { useDesignInsets } from '../../ui/layout/design-insets';
-import { useHomePageScroll } from '../home/home-scroll';
-import { SpendingReport } from './spending-report';
-import { View } from 'react-native';
-import { useTheme } from '../../ui/theme/theme';
+import { ReportV2 } from './report-v2';
 
 export interface PlanPageProps {
   readonly scrollRef: AnimatedRef<Animated.ScrollView>;
   readonly active?: boolean;
 }
 
+/** Big Update V2 item 3: the expense-only Reports screen from its separate sketch. */
 export function PlanPage({ scrollRef, active = true }: PlanPageProps) {
-  const { top, bottom } = useDesignInsets();
-  const { palette } = useTheme();
-  const onScroll = useHomePageScroll('plan');
-
-  return (
-    <View style={{ flex: 1 }}>
-      <View pointerEvents="none" style={{
-        height: Math.max(0, top(62)),
-        backgroundColor: palette.st[0],
-      }} />
-      <SpendingReport renderSections={(sections) => (
-    <Animated.ScrollView
-      ref={scrollRef}
-      onScroll={onScroll}
-      scrollEventThrottle={16}
-      stickyHeaderIndices={[1]}
-      scrollsToTop={active}
-      contentInsetAdjustmentBehavior="never"
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={{
-        paddingTop: 6,
-        paddingHorizontal: 16,
-        paddingBottom: bottom(124),
-        gap: 14,
-      }}
-    >
-      {sections}
-    </Animated.ScrollView>
-      )} />
-    </View>
-  );
+  return <ReportV2 scrollRef={scrollRef} active={active} />;
 }

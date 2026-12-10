@@ -6,7 +6,9 @@ import { useDesignInsets } from '../../ui/layout/design-insets';
 import { HomeCalendar } from './home-calendar';
 import { useFirstCatchRating } from '../rating/use-first-catch-rating';
 
-export function TodayPage(_: {
+export function TodayPage({
+  onOpenDiary,
+}: {
   readonly day: DailyNumber;
   readonly scrollRef: AnimatedRef<Animated.ScrollView>;
   readonly onQuickAdd: () => void;

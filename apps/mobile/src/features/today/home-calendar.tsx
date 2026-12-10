@@ -318,12 +318,12 @@ export function HomeCalendar({
           <ReceiptRow
             label={vi ? 'TIỀN VÀO' : 'INCOME'}
             value={hasMonthData ? `+ ${money.full(monthTotals.income)}` : (vi ? 'CHƯA CÓ' : 'NONE YET')}
-            color={hasMonthData ? RCPT_GREEN : undefined}
+            {...(hasMonthData ? { color: RCPT_GREEN } : {})}
           />
           <ReceiptRow
             label={vi ? 'TIỀN RA' : 'EXPENSES'}
             value={hasMonthData ? `− ${money.full(monthTotals.expense)}` : (vi ? 'CHƯA CÓ' : 'NONE YET')}
-            color={hasMonthData ? RCPT_RED : undefined}
+            {...(hasMonthData ? { color: RCPT_RED } : {})}
           />
           <ReceiptRow
             label={vi ? 'HOÁ ĐƠN SẮP TỚI' : 'NEXT BILL'}

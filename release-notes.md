@@ -1,7 +1,5 @@
-# SpendMate 5.0.1 — Giao diện và ảnh giao dịch
+# SpendMate 5.0.2
 
-- Lịch Hôm nay hiển thị ảnh gần nhất và số ảnh bổ sung trong ngày. Chọn ngày để xem tổng thu chi, rồi chạm lại ô có ảnh để mở giao dịch.
-- Nhật ký có bộ lọc Có ảnh cùng tìm kiếm và tổng thu chi theo ngày.
-- Báo cáo bổ sung biểu đồ so sánh thu chi theo kỳ và thẻ tổng màu pastel.
-- Cài đặt hiển thị phiên bản ứng dụng.
-- Thông báo lưu giao dịch chuyển sang Toast hai giây. Widget và Live Activity cho QR chờ thanh toán và chuyến đi tiếp tục hoạt động.
+- Lịch gọn hơn, hiển thị ảnh theo ngày và tổng thu chi của ngày được chọn. Nút chụp ảnh nằm giữa hai nút thêm thu và thêm chi.
+- Báo cáo hiển thị số tiền chi vượt thu, thanh so sánh thu chi và biểu đồ danh mục. Chạm vào danh mục để xem các khoản chi trong kỳ.
+- Nhật ký hiển thị ảnh thu nhỏ và tổng ròng theo ngày của các giao dịch đã xác nhận khớp bộ lọc.

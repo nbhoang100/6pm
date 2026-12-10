@@ -1,3 +1,4 @@
+import { selectReportFilter, useReportFilter } from '../today/diary-request';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
@@ -91,6 +92,15 @@ export function DiaryPage({ scrollRef }: {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [limit, setLimit] = useState(60);
+  const report = useReportFilter();
+  useEffect(() => {
+    if (!report) return;
+    setWork(false);
+    setSearch('');
+    setFilter('out');
+    setLimit(60);
+    scrollRef.current?.scrollTo({y:0,animated:false});
+  }, [report, scrollRef]);
   const measure = useHeaderMeasure('diary', HEADER);
   const { pageY } = useHomeScroll();
   const y = pageY[2];
@@ -116,8 +126,8 @@ export function DiaryPage({ scrollRef }: {
 
   const read = useCallback(
     (store: MoneyStore) =>
-      readSpendsBetween(store, '1900-01-01', snap.today),
-    [snap.today],
+      readSpendsBetween(store, report?.from ?? '1900-01-01', report?.to ?? snap.today),
+    [snap.today, report],
   );
 
   const active = useScreenActive();
@@ -144,6 +154,8 @@ export function DiaryPage({ scrollRef }: {
   );
 
   const rows = allRows
+    .filter(s => !report || (s.status === 'kept' && s.direction !== 'in' &&
+      s.categoryId === report.categoryId && s.day >= report.from && s.day <= report.to))
     .filter(s =>
       filter === 'all' ||
       (filter === 'photo' && Boolean(s.photo)) ||
@@ -177,7 +189,7 @@ export function DiaryPage({ scrollRef }: {
 
   const totals = new Map<string, { income: number; expense: number }>();
 
-  for (const s of allRows) {
+  for (const s of rows) {
     if (s.status !== 'kept') continue;
 
     const total = totals.get(s.day) ?? {
@@ -267,6 +279,15 @@ export function DiaryPage({ scrollRef }: {
         flexShrink: 0,
       }}>
 
+      {report && (
+        <Pressable accessibilityRole="button" onPress={() => {
+          selectReportFilter(null);
+          setFilter('all');
+          setLimit(60);
+        }} style={{backgroundColor:'#EDF5FF',padding:10,borderRadius:12}}>
+          <Text style={{color:'#096AD4'}}>{categoryNames.get(report.categoryId) ?? t('report.other')} · {report.from} – {report.to}  ×</Text>
+        </Pressable>
+      )}
       <View style={{
         flexDirection: 'row',
         alignItems: 'center',
@@ -342,7 +363,7 @@ export function DiaryPage({ scrollRef }: {
             bottom: 4,
             width: segmentWidth,
             borderRadius: 14,
-            backgroundColor: palette.btnBg,
+            backgroundColor: '#FFFFFF',
           }, segmentMotion]}
         />
         {FILTERS.map((item, i) => (
@@ -352,6 +373,7 @@ export function DiaryPage({ scrollRef }: {
             accessibilityState={{ selected: filter === item }}
             onPress={() => {
               if (filter !== item) haptics.tap();
+              if (report && (item === 'all' || item === 'in')) selectReportFilter(null);
               setFilter(item);
               setLimit(60);
             }}
@@ -366,7 +388,7 @@ export function DiaryPage({ scrollRef }: {
           >
             <Text numberOfLines={1} adjustsFontSizeToFit style={{
               color: filter === item
-                ? palette.btnFg
+                ? '#171717'
                 : item === 'in'
                   ? '#16A34A'
                   : item === 'out'
@@ -376,8 +398,8 @@ export function DiaryPage({ scrollRef }: {
             }}>
               {[
                 t('diary.list.all'),
-                t('diary.list.income'),
-                t('diary.list.expense'),
+                t('diary.list.in'),
+                t('diary.list.out'),
                 language === 'vi' ? 'Có ảnh' : 'With photos',
               ][i]}
             </Text>
@@ -424,60 +446,26 @@ export function DiaryPage({ scrollRef }: {
         return (
           <View key={day} style={{
             gap: 10,
-            backgroundColor: '#F5F5F7',
-            borderRadius: 20,
-            padding: 12,
+            backgroundColor: '#FFFFFF',
           }}>
-            <View style={{ gap: 8 }}>
-              <View style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 8,
-              }}>
-                <Text style={{
-                  flex: 1,
-                  color: palette.ink,
-                  ...body(15, 700),
-                }}>
-                  {day === snap.today
-                    ? t('diary.list.today')
-                    : dateLabel}
-                </Text>
-
-
-              </View>
-
-              <View style={{
-                flexDirection: 'row',
-                flexWrap: 'wrap',
-                gap: 12,
-              }}>
-                <Text style={{
-                  color: '#16A34A',
-                  ...body(12, 600),
-                }}>
-                  {t('diary.list.in')} +{money.full(total.income)}
-                </Text>
-
-                <Text style={{
-                  color: '#DC2626',
-                  ...body(12, 600),
-                }}>
-                  {t('diary.list.out')} −{money.full(total.expense)}
-                </Text>
-              </View>
+            <View style={{flexDirection:'row',alignItems:'center',gap:6}}>
+              <Text style={{flex:1,color:palette.inkSoft,...body(13,600)}}>
+                {day === snap.today ? t('diary.list.today') : dateLabel}
+              </Text>
+              <Text numberOfLines={1} adjustsFontSizeToFit style={{maxWidth:'52%',color:palette.ink,...body(14,600)}}>
+                {total.income > total.expense ? '+' : ''}{money.full(total.income-total.expense)}
+              </Text>
             </View>
-
             <View style={{
               backgroundColor: '#FFFFFF',
               borderRadius: 14,
               overflow: 'hidden',
             }}>
-              {views.map(row => (
+              {views.map((row, index) => (
                 <SpendRow
                   key={row.id}
                   row={row}
+                  diaryDirection={dayRows[index]?.direction === 'in' ? 'in' : 'out'}
                   confirmLabel={t('today.row.confirm')}
                   deleteLabel={t('today.row.delete')}
                   editLabel={t('details.edit')}

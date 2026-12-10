@@ -1,4 +1,5 @@
-import { Text, View } from 'react-native';
+import { useState } from 'react';
+import { Image, Text, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 
@@ -42,6 +43,7 @@ export function SpendRow({
   deleteLabel,
   editLabel,
   photoLabel,
+  diaryDirection,
   onConfirm,
   onDelete,
   onOpen,
@@ -53,6 +55,7 @@ export function SpendRow({
   readonly editLabel: string;
   /** "Photo kept", read out for a row with a clip. */
   readonly photoLabel: string;
+  readonly diaryDirection?: 'in' | 'out';
   readonly onConfirm: (id: string) => void;
   readonly onDelete: (id: string) => void;
   readonly onOpen: (id: string) => void;
@@ -60,6 +63,9 @@ export function SpendRow({
   readonly still?: boolean;
 }) {
   const { palette } = useTheme();
+  const diary = diaryDirection !== undefined;
+  const amount = diaryDirection === 'out' ? '−' + row.amount : row.amount;
+  const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
   const warn = palette.dark ? '#ffbe8a' : '#b8622a';
   const { id, reviewable } = row;
   const { x, gesture, front, deleteAway, act } = useRowSwipe(id, reviewable, {
@@ -80,7 +86,7 @@ export function SpendRow({
     <Animated.View
       accessible
       accessibilityRole={still ? 'text' : 'button'}
-      accessibilityLabel={[row.name, row.amount, row.meta, row.tag, row.photo ? photoLabel : null]
+      accessibilityLabel={[row.name, amount, row.meta, row.tag, row.photo ? photoLabel : null]
         .filter(Boolean)
         .join(', ')}
       accessibilityActions={accessibilityActions}
@@ -95,18 +101,20 @@ export function SpendRow({
           flexDirection: 'row',
           alignItems: 'center',
           gap: 12,
-          paddingHorizontal: 16,
-          backgroundColor: palette.cell,
+          paddingHorizontal: diary ? 4 : 16,
+          backgroundColor: diary ? '#FFFFFF' : palette.cell,
           opacity: row.skipped ? 0.45 : 1,
         },
         front,
       ]}
     >
-      <TileWithPhoto
-        icon={row.icon}
-        hue={row.hue}
-        photo={row.photo === null ? null : photoUri(row.photo)}
-      />
+      {diary && row.photo && row.photo !== failedPhoto ? (
+        <Image source={{uri:photoUri(row.photo)}} style={{width:44,height:44,borderRadius:12}}
+          onError={() => setFailedPhoto(row.photo)} />
+      ) : (
+        <TileWithPhoto icon={row.icon} hue={row.hue}
+          photo={diary || row.photo === null ? null : photoUri(row.photo)} />
+      )}
       <View
         style={{
           flex: 1,
@@ -134,16 +142,18 @@ export function SpendRow({
             {row.meta}
           </Text>
         </View>
-        <View style={{ alignItems: 'flex-end', gap: 3 }}>
+        <View style={{ alignItems: 'flex-end', gap: 3, maxWidth: diary ? '49%' : undefined }}>
           <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
             style={{
-              ...body(16, 600),
+              ...body(diary ? 15 : 16, 600),
               ...tabular,
-              color: palette.ink,
+              color: diaryDirection === 'in' ? '#147751' : palette.ink,
               textDecorationLine: row.skipped ? 'line-through' : 'none',
             }}
           >
-            {row.amount}
+            {amount}
           </Text>
           {row.tag ? (
             <Text

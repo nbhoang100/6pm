@@ -1,3 +1,4 @@
+import { selectReportFilter } from '../today/diary-request';
 import { ReportDonut } from './report-donut';
 import { useI18n } from '../../i18n/i18n';
 import {
@@ -40,8 +41,8 @@ const MOTION = {
   reduceMotion: ReduceMotion.System,
 } as const;
 
-const GREEN = '#34C759';
-const RED = '#FF3B30';
+const GREEN = '#27AD79';
+const RED = '#EE8374';
 const COLORS = ['#5398d6', '#df9861', '#64aa85', '#a68ad3', '#d77999', '#b4a254'];
 
 export function SpendingReport({
@@ -121,7 +122,7 @@ export function SpendingReport({
       year: 'numeric',
     }).format(new Date(day + 'T12:00:00'));
 
-  const card = { backgroundColor: palette.cell, borderRadius: 20, padding: 16 };
+  const card = { backgroundColor: '#FFFFFF', borderRadius: 18, padding: 14, borderWidth: 1, borderColor: '#E8EBEF' };
 
   const sections = [
       <Animated.View key="title"
@@ -140,7 +141,7 @@ export function SpendingReport({
 
       <View key="controls" style={{
         gap: 12,
-        backgroundColor: palette.sheetSolid,
+        backgroundColor: '#FFFFFF',
         borderRadius: 20,
         paddingVertical: 8,
       }}>
@@ -164,7 +165,7 @@ export function SpendingReport({
             bottom: 4,
             width: segmentWidth,
             borderRadius: 14,
-            backgroundColor: palette.glass,
+            backgroundColor: '#FFFFFF', shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 3,
           }, segmentMotion]}
         />
         {PERIODS.map((item, i) => (
@@ -192,7 +193,9 @@ export function SpendingReport({
         </Pressable>
         <Pressable onPress={() => setOffset(0)}>
           <Text style={{ color: palette.ink, ...body(14, 600) }}>
-            {dateLabel(current.from)} – {dateLabel(current.to)}
+            {period === 'year' ? current.from.slice(0,4) : period === 'month'
+              ? new Intl.DateTimeFormat(language, { month: 'long', year: 'numeric' }).format(new Date(current.from + 'T12:00:00'))
+              : dateLabel(current.from) + ' – ' + dateLabel(current.to)}
           </Text>
         </Pressable>
         <Pressable accessibilityRole="button" hitSlop={12} disabled={offset === 0} onPress={() => setOffset(v => Math.min(0, v + 1))}>
@@ -209,65 +212,38 @@ export function SpendingReport({
         entering={FadeIn.duration(220).reduceMotion(ReduceMotion.System)}
         style={{ gap: 12 }}
       >
-      <View style={{ flexDirection: 'row', gap: 10 }}>
+      <View style={{ ...card, gap: 10 }}>
+        <Text style={{ color: palette.inkSoft }}>{net < 0
+          ? (language === 'vi' ? 'Chi vượt thu' : 'Expenses over income') : t('report.net')}</Text>
+        <Text numberOfLines={1} adjustsFontSizeToFit style={{ ...body(28, 700), color: palette.ink }}>
+          {data ? money.full(Math.abs(net)) : '—'}
+        </Text>
+        {net >= 0 && savingsRate !== null && <Text style={{ color: palette.inkSoft }}>{t('report.savings')}{savingsRate}%</Text>}
         {[
-          [t('report.income'), income, GREEN, oldIncome],
-          [t('report.expense'), expense, RED, oldExpense],
-        ].map(([label, amount, color, before]) => (
-          <View key={String(label)} style={{ ...card, flex: 1, gap: 8, backgroundColor: color === GREEN ? '#E8F7ED' : '#FDECEC' }}>
-            <Text style={{ color: palette.inkSoft }}>{label}</Text>
-            <Text numberOfLines={1} adjustsFontSizeToFit
-              style={{ color: String(color), ...body(23, 700) }}>
-              {data === null ? '—' : money.full(Number(amount))}
-            </Text>
-            <Text style={{ color: palette.inkSoft, fontSize: 11 }}>
-              {data === null ? t('report.loading') : change(Number(amount), Number(before))}
-            </Text>
+          { label: t('report.income'), amount: income, before: oldIncome, color: GREEN },
+          { label: t('report.expense'), amount: expense, before: oldExpense, color: RED },
+        ].map(({label, amount, before, color}) => (
+          <View key={label} style={{gap: 6}}>
+            <View style={{flexDirection:'row', alignItems:'center', gap:8}}>
+              <Text style={{color:palette.inkSoft}}>{label}</Text>
+              <Text numberOfLines={1} adjustsFontSizeToFit style={{flex:1,textAlign:'right',color:palette.ink,...body(17,650)}}>
+                {data ? money.full(amount) : '—'}
+              </Text>
+            </View>
+            <View style={{height:8,borderRadius:4,backgroundColor:'#EFF1F4'}}>
+              <View style={{height:8,borderRadius:4,backgroundColor:color,width:volume ? `${100*amount/volume}%` : '0%'}} />
+            </View>
+            {before > 0 && <Text style={{color:palette.inkSoft,fontSize:12}}>{change(amount,before)}</Text>}
           </View>
         ))}
       </View>
-
-      <View style={{ ...card, gap: 8 }}>
-        <Text style={{ color: palette.inkSoft }}>{t('report.net')}</Text>
-        <Text style={{ ...body(28, 700),
-          color: net >= 0 ? GREEN : RED }}>
-          {data === null ? '—' : money.full(net)}
-        </Text>
-        <Text style={{ color: palette.inkSoft }}>
-          {data === null ? t('report.loading') : savingsRate !== null
-            ? t('report.savings') + savingsRate + '%'
-            : t('report.noIncome')}
-        </Text>
-
-      </View>
-
-      {data && volume > 0 ? (
-        <View style={{ ...card, gap: 12 }}>
-          <Text style={{ color: palette.ink, ...body(19, 700) }}>
-            {language === 'vi' ? 'So sánh thu chi' : 'Income and expenses'}
-          </Text>
-          <View style={{ flexDirection: 'row', gap: 12 }}>
-            {[
-              { label: t('report.income'), value: income, color: '#8AD6A3' },
-              { label: t('report.expense'), value: expense, color: '#F3A6A6' },
-            ].map(({ label, value, color }) => (
-              <View key={label} style={{ flex: 1, alignItems: 'center', gap: 6 }}
-                accessible accessibilityLabel={`${label}: ${money.full(value)}`}>
-                <View style={{ height: 92, width: '75%', justifyContent: 'flex-end' }}>
-                  <View style={{ height: 92 * value / volume, borderRadius: 6, backgroundColor: color }} />
-                </View>
-                <Text style={{ color: palette.inkSoft, ...body(13, 600) }}>{label}</Text>
-              </View>
-            ))}
-          </View>
-        </View>
-      ) : null}
 
       <View style={{ ...card, gap: 16 }}>
         <Text style={{ color: palette.ink, ...body(19, 700) }}>
           {t('report.categories')}
         </Text>
 
+        <View style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:12}}>
         {expense > 0 ? (
           <ReportDonut
             total={expense}
@@ -290,23 +266,23 @@ export function SpendingReport({
           </Text>
         )}
 
+        <View style={{flex:1,minWidth:126}}>
         {categories.map(([id, amount], i) => (
-          <View key={id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <View style={{ width: 12, height: 12, borderRadius: 6,
-              backgroundColor: COLORS[i % COLORS.length] }} />
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: palette.ink }}>
-                {snap.categories.find(c => c.id === id)?.name ?? t('report.other')}
+          <Pressable key={id} accessibilityRole="button"
+            onPress={() => selectReportFilter({categoryId:id, from:current.from, to:current.to})}
+            style={{paddingVertical:8,gap:3}}>
+            <View style={{flexDirection:'row',alignItems:'center',gap:5}}>
+              <View style={{width:9,height:9,borderRadius:5,backgroundColor:COLORS[i % COLORS.length]}} />
+              <Text numberOfLines={1} style={{flex:1,color:palette.ink,...body(13,600)}}>
+                {snap.categories.find(c=>c.id===id)?.name ?? t('report.other')}
               </Text>
-              <Text style={{ color: palette.inkSoft, fontSize: 12 }}>
-                {expense ? Math.round(amount / expense * 100) : 0}%
-              </Text>
+              <Text style={{color:palette.inkSoft,fontSize:12}}>{expense ? Math.round(amount/expense*1000)/10 : 0}% ›</Text>
             </View>
-            <Text style={{ color: palette.ink, ...body(14, 600) }}>
-              {money.full(amount)}
-            </Text>
-          </View>
+            <Text numberOfLines={1} adjustsFontSizeToFit style={{marginLeft:14,color:palette.inkSoft,fontSize:12}}>{money.full(amount)}</Text>
+          </Pressable>
         ))}
+        </View>
+        </View>
       </View>
       </Animated.View>,
   ];

@@ -19,8 +19,8 @@ export function TodayPage(_: {
     <View style={{
       flex: 1,
       backgroundColor: '#FFFFFF',
-      paddingTop: top(54),
-      paddingBottom: bottom(94),
+      paddingTop: top(68),
+      paddingBottom: bottom(110),
       paddingHorizontal: 16,
     }}>
       <HomeCalendar targetHeight={0} />

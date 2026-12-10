@@ -118,10 +118,10 @@ export function HomeCalendar(_: {
   const weekday = new Intl.DateTimeFormat(language, {
     weekday: 'long',
   }).format(base);
-  const dateLabel = new Intl.DateTimeFormat(language, {
-    day: 'numeric', month: 'long', year: 'numeric',
+  const dateLabel = vi ? `${base.getDate()} tháng ${base.getMonth()+1}` : new Intl.DateTimeFormat(language, {
+    day: 'numeric', month: 'long',
   }).format(base);
-  const monthLabel = new Intl.DateTimeFormat(language, {
+  const monthLabel = vi ? `Tháng ${anchor.getMonth()+1}, ${anchor.getFullYear()}` : new Intl.DateTimeFormat(language, {
     month: 'long', year: 'numeric',
   }).format(anchor);
 
@@ -144,13 +144,19 @@ export function HomeCalendar(_: {
 
   return (
     <View style={{ flex: 1, gap: 10 }}>
-      <View style={{ alignItems: 'center', gap: 3 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <View style={{ flex: 1, gap: 3 }}>
         <Text style={{
           color: MUTED, fontSize: 13, fontWeight: '500',
         }}>{weekday}</Text>
-        <Text style={{
-          color: INK, fontSize: 22, fontWeight: '700',
+        <Text numberOfLines={1} adjustsFontSizeToFit style={{
+          color: INK, fontSize: 24, fontWeight: '700',
         }}>{dateLabel}</Text>
+        </View>
+        <Pressable onPress={() => setPicked(null)} accessibilityRole="button"
+          style={{ backgroundColor: '#EDF5FF', borderRadius: 20, padding: 10 }}>
+          <Text style={{ color: '#096AD4', fontWeight: '600' }}>{t('diary.list.today')}</Text>
+        </Pressable>
       </View>
 
       <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -187,35 +193,18 @@ export function HomeCalendar(_: {
         ))}
       </View>
 
-      <View style={{ flex: 1, minHeight: 0, gap: 6 }}>
+      <View style={{ flex: 1, minHeight: 0, gap: 6, justifyContent: 'center' }}>
         <View style={{
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
         }}>
-          {[-1, 0, 1].map(by => (
-            <Pressable
-              key={by}
-              accessibilityRole="button"
-              accessibilityLabel={by === 0
-                ? (vi ? 'Về hôm nay' : 'Back to today')
-                : by < 0
-                  ? (vi ? 'Tháng trước' : 'Previous month')
-                  : (vi ? 'Tháng sau' : 'Next month')}
-              onPress={() => by === 0
-                ? setPicked(null) : moveMonth(by)}
-              style={{
-                minWidth: 36, height: 36,
-                borderRadius: 18,
-                backgroundColor: by === 0 ? '#FFFFFF' : CELL,
-                justifyContent: 'center', alignItems: 'center',
-              }}
-            >
-              <Text style={{
-                color: INK,
-                fontSize: by === 0 ? 16 : 25,
-                fontWeight: '600',
-              }}>{by === 0 ? monthLabel : by < 0 ? '‹' : '›'}</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit style={{ flex: 1, color: INK, fontSize: 17, fontWeight: '600' }}>{monthLabel}</Text>
+          {[-1, 1].map(by => (
+            <Pressable key={by} onPress={() => moveMonth(by)} accessibilityRole="button"
+              accessibilityLabel={by < 0 ? (vi ? 'Tháng trước' : 'Previous month') : (vi ? 'Tháng sau' : 'Next month')}
+              style={{ width: 42, height: 38, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ color: INK, fontSize: 25 }}>{by < 0 ? '‹' : '›'}</Text>
             </Pressable>
           ))}
         </View>
@@ -229,10 +218,10 @@ export function HomeCalendar(_: {
           ))}
         </View>
 
-        <View style={{ flex: 1, gap: 3 }}>
+        <View style={{ flex: 1, gap: 5, maxHeight: weeks * 65 }}>
           {Array.from({ length: weeks }, (_, w) => (
             <View key={w} style={{
-              flex: 1, flexDirection: 'row', gap: 3,
+              flex: 1, flexDirection: 'row', gap: 5,
             }}>
               {Array.from({ length: 7 }, (_, i) => {
                 const date = addDays(first, w * 7 + i);
@@ -262,13 +251,13 @@ export function HomeCalendar(_: {
                     }}
                     style={{
                       flex: 1, minWidth: 0,
-                      borderRadius: 8,
+                      borderRadius: 11,
                       alignItems: 'center',
                       justifyContent: 'center',
-                      backgroundColor: CELL,
+                      backgroundColor: chosen ? '#EBF4FF' : CELL,
                       overflow: 'hidden',
-                      borderWidth: chosen ? 1.5 : 0,
-                      borderColor: BLUE,
+                      borderWidth: 1.5,
+                      borderColor: chosen ? BLUE : 'transparent',
                       opacity: inMonth ? 1 : 0,
                       gap: 2,
                     }}
@@ -291,24 +280,15 @@ export function HomeCalendar(_: {
                       fontWeight: chosen ? '700' : '500',
                     }}>{date.getDate()}</Text>
 
-                    {total?.income ? (
-                      <Text numberOfLines={1} adjustsFontSizeToFit
-                        style={{
-                          color: photo ? '#FFFFFF' : IN,
-                          fontSize: 9, fontWeight: '600',
-                        }}>+{money.short(total.income)}</Text>
-                    ) : null}
-
-                    {total?.expense ? (
-                      <Text numberOfLines={1} adjustsFontSizeToFit
-                        style={{
-                          color: photo ? '#FFFFFF' : OUT,
-                          fontSize: 9, fontWeight: '600',
-                        }}>{money.short(total.expense)}</Text>
+                    {!photo && total && (total.income || total.expense) ? (
+                      <View style={{ flexDirection: 'row', gap: 3 }}>
+                        {total.income > 0 && <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: IN }} />}
+                        {total.expense > 0 && <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: OUT }} />}
+                      </View>
                     ) : null}
                     {photo && photoCount > 1 ? (
                       <Text style={{
-                        position: 'absolute', top: 1, right: 2,
+                        position: 'absolute', bottom: 1, right: 2,
                         color: '#FFFFFF', fontSize: 8, fontWeight: '700',
                       }}>+{photoCount - 1}</Text>
                     ) : null}
@@ -329,16 +309,16 @@ export function HomeCalendar(_: {
             face: 'in',
           },
           {
-            label: t('home.quick.expense'),
-            icon: 'remove',
-            color: OUT,
-            face: 'out',
-          },
-          {
             label: t('home.quick.photo'),
             icon: 'photo_camera',
             color: INK,
             face: 'photo',
+          },
+          {
+            label: t('home.quick.expense'),
+            icon: 'remove',
+            color: OUT,
+            face: 'out',
           },
         ] as const).map(item => (
           <Pressable
@@ -357,7 +337,7 @@ export function HomeCalendar(_: {
             }}
             style={({ pressed }) => ({
               flex: 1,
-              minHeight: 62,
+              minHeight: 56,
               backgroundColor: item.face === 'photo'
                 ? INK : item.face === 'in' ? IN_BG : OUT_BG,
               borderRadius: 15,

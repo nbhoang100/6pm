@@ -29,10 +29,10 @@ export function ReportDonut({
   readonly formatted: string;
 }) {
   const { palette } = useTheme();
-  const size = 208;
+  const size = 116;
   const center = size / 2;
-  const radius = 82;
-  const stroke = 27;
+  const radius = 47;
+  const stroke = 16;
   let angle = -90;
   const progress = useSharedValue(0);
   const signature = slices.map(s => `${s.amount}:${s.color}`).join('|');
@@ -87,7 +87,7 @@ export function ReportDonut({
         })}
       </Canvas>
       <View pointerEvents="none" style={{
-        width: 132,
+        width: 74,
         alignItems: 'center',
         gap: 5,
       }}>
@@ -96,7 +96,7 @@ export function ReportDonut({
         </Text>
         <Text numberOfLines={1} adjustsFontSizeToFit style={{
           color: palette.ink,
-          ...body(23, 700),
+          ...body(16, 700),
         }}>
           {formatted}
         </Text>

@@ -44,3 +44,27 @@ export function onDiaryTabRequest(listener: () => void): () => void {
   tabListeners.add(listener);
   return () => tabListeners.delete(listener);
 }
+
+export interface ReportFilter {
+  readonly categoryId: string;
+  readonly from: LocalDate;
+  readonly to: LocalDate;
+}
+
+let reportFilter: ReportFilter | null = null;
+const reportListeners = new Set<() => void>();
+
+export function selectReportFilter(filter: ReportFilter | null) {
+  reportFilter = filter;
+  for (const listener of reportListeners) listener();
+  if (filter) requestDiaryTab();
+}
+
+function subscribeReport(listener: () => void) {
+  reportListeners.add(listener);
+  return () => reportListeners.delete(listener);
+}
+
+export function useReportFilter() {
+  return useSyncExternalStore(subscribeReport, () => reportFilter);
+}

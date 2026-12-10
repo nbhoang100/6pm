@@ -1,0 +1,271 @@
+import { useState } from 'react';
+import { Text, TextInput, View } from 'react-native';
+
+import type { CategoryInput } from '../../data/category-actions';
+import { haptics } from '../../ui/haptics';
+import { Symbol } from '../../ui/icons/symbol';
+import { PressScale } from '../../ui/primitives/press-scale';
+import { body } from '../../ui/type/fonts';
+import { useToast } from '../../ui/toast/toast-host';
+import { CancelSaveRow, type V2Pal } from '../today/spendmate-v2-ui';
+import {
+  V2_CATEGORY_ICONS,
+  iconOptionById,
+  iconOptionBySymbol,
+  normalizeCategoryName,
+  pastelForIcon,
+  validateCategoryName,
+  type SettingsCategoryCell,
+  type V2CategoryIconOption,
+} from './settings-v2-model';
+import { SheetHead, SheetHint, SheetShell } from './settings-v2-sheets';
+
+export type CategorySheetMode =
+  | { readonly kind: 'add' }
+  | { readonly kind: 'edit'; readonly cell: SettingsCategoryCell };
+
+/**
+ * Add / edit a category: a live preview (icon + the name as typed), a 24-icon picker
+ * in six columns, Hủy / Lưu, and "Xóa danh mục" while editing (never for "Khác").
+ */
+export function CategorySheet({
+  pal,
+  dark,
+  bottomPadding,
+  mode,
+  liveCategories,
+  onClose,
+  onSave,
+  onDelete,
+}: {
+  readonly pal: V2Pal;
+  readonly dark: boolean;
+  readonly bottomPadding: number;
+  readonly mode: CategorySheetMode;
+  readonly liveCategories: readonly { readonly id: string; readonly name: string }[];
+  readonly onClose: () => void;
+  readonly onSave: (input: CategoryInput, id?: string) => Promise<boolean>;
+  readonly onDelete: () => Promise<boolean>;
+}) {
+  const toast = useToast();
+  const isNew = mode.kind === 'add';
+  const editing = isNew ? null : mode.cell;
+  const initialOption: V2CategoryIconOption = editing
+    ? (iconOptionBySymbol(editing.row.icon) ?? iconOptionById('tag'))
+    : iconOptionById('tag');
+  const [name, setName] = useState(editing ? editing.row.name : '');
+  const [picked, setPicked] = useState<V2CategoryIconOption>(initialOption);
+  const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const busy = saving || deleting;
+
+  const previewPair = pastelForIcon(picked.symbol, dark);
+  const previewName = normalizeCategoryName(name) || 'Tên danh mục';
+  const deletable = !isNew && editing !== null && editing.row.id !== 'other' && editing.exists;
+
+  const save = async () => {
+    if (busy) return;
+    const value = normalizeCategoryName(name);
+    const error = validateCategoryName(
+      value,
+      liveCategories,
+      editing ? editing.row.id : undefined,
+    );
+    if (error === 'empty') {
+      toast('Tên danh mục không được để trống');
+      return;
+    }
+    if (error === 'duplicate') {
+      toast(`Danh mục “${value}” đã có rồi`);
+      return;
+    }
+    setSaving(true);
+    try {
+      const ok = await onSave(
+        {
+          name: value,
+          icon: picked.symbol,
+          hue: picked.hue,
+          countsDaily: editing ? editing.row.countsDaily : true,
+        },
+        editing ? editing.row.id : undefined,
+      );
+      if (ok) onClose();
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const remove = async () => {
+    if (busy || !deletable) return;
+    haptics.tap();
+    setDeleting(true);
+    try {
+      const ok = await onDelete();
+      if (ok) onClose();
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <SheetShell pal={pal} dark={dark} bottomPadding={bottomPadding} onClose={onClose}>
+      <SheetHead pal={pal} title={isNew ? 'Thêm danh mục' : 'Sửa danh mục'} onClose={onClose} />
+      <SheetHint
+        pal={pal}
+        text={
+          isNew
+            ? 'Danh mục mới sẽ hiện khi bạn thêm chi tiêu.'
+            : `Đổi tên hoặc icon của danh mục “${editing?.row.name ?? ''}”.`
+        }
+      />
+      <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
+        <View
+          style={{
+            width: 74,
+            borderWidth: 1.5,
+            borderColor: pal.amber,
+            backgroundColor: pal.amberSoft,
+            borderRadius: 16,
+            paddingHorizontal: 4,
+            paddingVertical: 7,
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 3,
+          }}
+        >
+          <View
+            style={{
+              width: 34,
+              height: 34,
+              borderRadius: 12,
+              backgroundColor: previewPair.bg,
+              alignItems: 'center',
+              justifyContent: 'center',
+              boxShadow: `0 0 0 1.5px ${pal.amber2}`,
+            }}
+          >
+            <Symbol name={picked.symbol} size={19} color={previewPair.fg} />
+          </View>
+          <Text
+            numberOfLines={2}
+            style={{ ...body(10.5, 700), color: pal.amberDeep, textAlign: 'center' }}
+          >
+            {previewName}
+          </Text>
+        </View>
+        <TextInput
+          autoFocus={isNew}
+          value={name}
+          onChangeText={setName}
+          onSubmitEditing={() => void save()}
+          returnKeyType="done"
+          maxLength={30}
+          placeholder="Tên danh mục"
+          placeholderTextColor={pal.ink3}
+          style={{
+            flex: 1,
+            minWidth: 0,
+            borderWidth: 1.5,
+            borderColor: pal.line,
+            borderRadius: 16,
+            backgroundColor: pal.surface3,
+            paddingHorizontal: 16,
+            fontSize: 16,
+            fontWeight: '700',
+            color: pal.ink,
+          }}
+        />
+      </View>
+      <View
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'baseline',
+          marginTop: 16,
+          marginBottom: 8,
+        }}
+      >
+        <Text style={{ ...body(13.5, 800), color: pal.ink }}>Chọn icon</Text>
+        <Text style={{ ...body(12, 700), color: pal.ink2 }}>{picked.label}</Text>
+      </View>
+      <View style={{ gap: 7 }}>
+        {[0, 1, 2, 3].map((rowIndex) => (
+          <View key={rowIndex} style={{ flexDirection: 'row', gap: 7 }}>
+            {V2_CATEGORY_ICONS.slice(rowIndex * 6, rowIndex * 6 + 6).map((option) => {
+              const on = option.id === picked.id;
+              const pair = pastelForIcon(option.symbol, dark);
+              return (
+                <PressScale
+                  key={option.id}
+                  scaleTo={0.92}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: on }}
+                  accessibilityLabel={`Icon ${option.label}`}
+                  onPress={() => {
+                    haptics.tick();
+                    setPicked(option);
+                  }}
+                  style={{
+                    flex: 1,
+                    aspectRatio: 1,
+                    borderWidth: 1.5,
+                    borderColor: on ? pal.amber : pal.line,
+                    backgroundColor: on ? pal.amberSoft : pal.surface3,
+                    borderRadius: 15,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <View
+                    style={{
+                      width: 36,
+                      height: 36,
+                      borderRadius: 12,
+                      backgroundColor: pair.bg,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      boxShadow: on ? `0 0 0 1.5px ${pal.amber2}` : 'none',
+                    }}
+                  >
+                    <Symbol name={option.symbol} size={20} color={pair.fg} />
+                  </View>
+                </PressScale>
+              );
+            })}
+          </View>
+        ))}
+      </View>
+      <View style={{ marginTop: 16 }}>
+        <CancelSaveRow
+          pal={pal}
+          saveLabel={saving ? 'Đang lưu…' : 'Lưu'}
+          saveDisabled={busy}
+          onCancel={onClose}
+          onSave={() => void save()}
+        />
+      </View>
+      {deletable ? (
+        <PressScale
+          scaleTo={0.97}
+          disabled={busy}
+          accessibilityRole="button"
+          onPress={() => void remove()}
+          style={{
+            marginTop: 10,
+            height: 50,
+            borderRadius: 16,
+            backgroundColor: dark ? '#3A1C1C' : '#FDE8E8',
+            alignItems: 'center',
+            justifyContent: 'center',
+            opacity: busy ? 0.5 : 1,
+          }}
+        >
+          <Text style={{ ...body(15, 800), color: pal.red }}>
+            {deleting ? 'Đang xóa…' : 'Xóa danh mục'}
+          </Text>
+        </PressScale>
+      ) : null}
+    </SheetShell>
+  );
+}

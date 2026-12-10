@@ -293,7 +293,15 @@ export function moneyActions(
         return row;
       }),
     /** `addSpend`, also saying whether the payment merged into one already there. */
-    captureSpend: (input: NewSpend) => inTurn(() => ingestNow(input)),
+    captureSpend: (input: NewSpend) =>
+      inTurn(async () => {
+        const made = input.makeCategory;
+        if (made && !store.getSnapshot().categories.some((c) => c.id === made.id)) {
+          await tables.categories.insertMissing(made);
+          await store.loadInTurn(store.getSnapshot().today);
+        }
+        return ingestNow(input);
+      }),
     /**
      * The one way in for a capture read from a message (an inbox file, a forwarded mail): the
      * repeat checks, the matcher, the own transfer; says which step decided.

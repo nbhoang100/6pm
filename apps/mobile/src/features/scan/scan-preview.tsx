@@ -1,139 +1,219 @@
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { ScrollView, Text, TextInput, View } from 'react-native';
 
-import {
-  homeKeypad,
-  keypadHomeMinor,
-  pressKey,
-  VND,
-  type BankInfo,
-  type VietQR,
-} from '@6pm/domain';
+import type { BankInfo, CategoryRow, VietQR } from '@6pm/domain';
 
+import { useHomeDark } from '../../data/home-theme';
 import { useMoney } from '../../data/money-provider';
 import { useI18n } from '../../i18n/i18n';
 import { moneyFormatFor, useMoneyFormat } from '../../money/use-money-format';
-import { CategoryTile } from '../../ui/category-tile';
+import { VND } from '@6pm/domain';
 import { haptics } from '../../ui/haptics';
-import { isSymbolName } from '../../ui/icons/symbol';
-import { Keypad } from '../../ui/keypad';
-import { FitWidth } from '../../ui/layout/fit-width';
-import { useTheme } from '../../ui/theme/theme';
+import { Symbol } from '../../ui/icons/symbol';
+import { PressScale } from '../../ui/primitives/press-scale';
+import { body } from '../../ui/type/fonts';
 import { useTravel } from '../travel/travel-provider';
-import { body, display, leading, tabular } from '../../ui/type/fonts';
+import {
+  amountOfDigits,
+  digitsOfAmount,
+  displayCategoryName,
+  pressAmountKey,
+  resolveV2Categories,
+  type AmountKey,
+} from '../today/home-v2-model';
+import { CancelSaveRow, CategoryBadge, NumericKeypad, v2Pal } from '../today/spendmate-v2-ui';
 import { receiverDetail, type PayOptions } from './pay-options';
 import { dongInHome } from './priced-spend';
-import { CardButton, ScanCard } from './scan-card';
-import { scanColours as c } from './scan-colours';
+import { ScanCard } from './scan-card';
 
 /**
- * The scanned QR as a payment: who it goes to, the amount (typed here when the QR leaves it
- * open), the note the payee wrote, and the button that hands off to the bank app.
+ * The scanned QR as the sketch's Thanh toán QR sheet: recipient, editable amount on the
+ * compact numeric keypad, the eight categories, an optional note, Hủy left / Lưu Chi tiêu
+ * right. Hủy returns to the scanner without saving; Lưu hands off to the bank app through
+ * the existing real payment flow (pending spend first, kept once payment is confirmed).
  */
 export function ScanPreview({
   qr,
   payee,
   categoryId,
-  options,
+  options: _options,
   onPay,
+  onCancel,
 }: {
   readonly qr: VietQR;
   readonly payee: string;
   readonly categoryId: string;
   readonly options: PayOptions;
-  readonly onPay: (amount: number, bank: BankInfo | null) => void;
+  readonly onPay: (
+    amount: number,
+    bank: BankInfo | null,
+    categoryId: string,
+    note: string | null,
+    makeCategory?: CategoryRow,
+  ) => void;
+  readonly onCancel: () => void;
 }) {
-  const { t, language } = useI18n();
+  const { language } = useI18n();
   const { categories } = useMoney();
   const money = useMoneyFormat();
-  const { palette } = useTheme();
+  const dark = useHomeDark();
+  const pal = v2Pal(dark);
   const { dongQuote } = useTravel();
-  // A VietQR is đồng, whatever the home currency: typed, shown and paid in đồng.
   const dong = moneyFormatFor(VND, language);
-  const category = categories.find((x) => x.id === categoryId);
-  const [keys, setKeys] = useState(() => homeKeypad(VND));
-  const amount = qr.amount ?? keypadHomeMinor(keys);
-  const parts = dong.parts(amount);
-  // Away from a đồng home, what it comes to at home, under the đồng.
+  const resolved = resolveV2Categories(categories);
+  const initial = resolved.find((category) => category.row.id === categoryId) ?? resolved[0];
+  const [categoryKey, setCategoryKey] = useState(initial?.spec.key ?? 'food');
+  const chosen = resolved.find((category) => category.spec.key === categoryKey) ?? initial;
+  const [digits, setDigits] = useState(() => digitsOfAmount(qr.amount ?? 0));
+  const [note, setNote] = useState(qr.note ?? '');
+  const amount = amountOfDigits(digits);
   const inHome =
     money.currency.code === VND.code || amount <= 0
       ? null
       : dongInHome(amount, money.currency, dongQuote);
 
   return (
-    <ScanCard>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <CategoryTile
-          icon={category && isSymbolName(category.icon) ? category.icon : 'payments'}
-          hue={category?.hue ?? 45}
-          size={48}
-          radius={16}
-          glyph={27}
-        />
-        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-          <Text numberOfLines={1} style={{ ...body(18, 650, -0.02), color: c.cardInk }}>
+    <ScanCard dark={dark}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        style={{ maxHeight: 620 }}
+        contentContainerStyle={{ gap: 12 }}
+      >
+        <View style={{ alignItems: 'center', gap: 3 }}>
+          <Text style={{ ...body(17, 800), fontWeight: '900', color: pal.ink }}>Thanh toán QR</Text>
+          <Text numberOfLines={1} style={{ ...body(13, 600), color: pal.ink2 }}>
             {payee}
+            {receiverDetail(qr) ? ` · ${receiverDetail(qr)}` : ''}
           </Text>
-          <Text numberOfLines={1} style={{ ...body(13), color: c.cardSoft }}>
-            {[receiverDetail(qr), category?.name].filter(Boolean).join(' · ')}
-          </Text>
-        </View>
-      </View>
-      <View style={{ gap: 4 }}>
-        <FitWidth height={64}>
-          <View
-            accessible
-            accessibilityLabel={dong.full(amount)}
-            style={{ flexDirection: 'row', alignItems: 'baseline' }}
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            style={{
+              ...body(38, 800),
+              fontWeight: '900',
+              letterSpacing: -0.8,
+              color: amount > 0 ? pal.red : pal.ink3,
+              marginTop: 4,
+            }}
           >
-            <Text
-              style={{
-                ...leading(display(64 * palette.numK, 500, -0.02), 64 * palette.numK, true),
-                ...tabular,
-                color: c.cardInk,
-              }}
-            >
-              {parts.number}
-            </Text>
-            <Text style={{ ...display(29, 500), marginLeft: 4, opacity: 0.6, color: c.cardInk }}>
-              {parts.suffix}
-            </Text>
-          </View>
-        </FitWidth>
-        {inHome !== null && inHome.amount > 0 ? (
-          <Text style={{ ...body(14), ...tabular, color: c.cardSoft }}>
-            {t('inbox.inDong', { amount: money.full(inHome.amount) })}
+            {dong.full(amount)}
           </Text>
-        ) : null}
-        {qr.amount === null ? (
-          <Text style={{ ...body(14), color: c.cardSoft }}>{t('scan.howMuch')}</Text>
-        ) : null}
-        {qr.note ? (
-          <Text numberOfLines={2} style={{ ...body(14), color: c.cardSoft }}>
-            {t('scan.note', { note: qr.note })}
-          </Text>
-        ) : null}
-      </View>
-      {qr.amount === null ? (
-        <Keypad
-          onPress={(key) => setKeys((k) => pressKey(k, key))}
-          ink={c.cardInk}
-          keyBg={c.keyBg}
-        />
-      ) : null}
-      <Text style={{ ...body(14), color: c.cardSoft }}>{t('scan.merchantHint')}</Text>
-      <View style={{ opacity: amount > 0 ? 1 : 0.4 }}>
-        <CardButton
-          solid
-          height={56}
-          label={t('scan.payInBank')}
-          onPress={() => {
-            if (amount <= 0) return;
-            haptics.tap();
-            onPay(amount, null);
+          {inHome !== null && inHome.amount > 0 ? (
+            <Text style={{ ...body(13, 600), color: pal.ink2 }}>≈ {money.full(inHome.amount)}</Text>
+          ) : null}
+        </View>
+
+        <View style={{ gap: 8 }}>
+          {[0, 1].map((rowIndex) => (
+            <View key={rowIndex} style={{ flexDirection: 'row', gap: 8 }}>
+              {resolved.slice(rowIndex * 4, rowIndex * 4 + 4).map((category) => {
+                const selected = category.spec.key === categoryKey;
+                return (
+                  <PressScale
+                    key={category.spec.key}
+                    scaleTo={0.96}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    accessibilityLabel={category.spec.label}
+                    onPress={() => {
+                      haptics.tick();
+                      setCategoryKey(category.spec.key);
+                    }}
+                    style={{
+                      flex: 1,
+                      minHeight: 66,
+                      borderRadius: 17,
+                      paddingVertical: 8,
+                      paddingHorizontal: 3,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 5,
+                      backgroundColor: selected ? pal.amberSoft : pal.surface,
+                      borderWidth: selected ? 1.5 : 1,
+                      borderColor: selected ? pal.amber : pal.line,
+                    }}
+                  >
+                    <CategoryBadge spec={category.spec} dark={dark} size={36} />
+                    <Text
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      style={{
+                        ...body(11.5, selected ? 800 : 700),
+                        color: selected ? pal.amberDeep : pal.ink,
+                        textAlign: 'center',
+                      }}
+                    >
+                      {category.spec.label}
+                    </Text>
+                  </PressScale>
+                );
+              })}
+            </View>
+          ))}
+        </View>
+
+        <View
+          style={{
+            minHeight: 50,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 11,
+            paddingHorizontal: 14,
+            backgroundColor: pal.surface,
+            borderWidth: 1,
+            borderColor: pal.line,
+            borderRadius: 18,
+          }}
+        >
+          <Symbol name="note" size={20} color={pal.ink2} />
+          <TextInput
+            value={note}
+            onChangeText={setNote}
+            maxLength={80}
+            returnKeyType="done"
+            accessibilityLabel="Thêm ghi chú"
+            placeholder="Thêm ghi chú"
+            placeholderTextColor={pal.ink3}
+            style={{
+              flex: 1,
+              minHeight: 50,
+              color: pal.ink,
+              fontSize: 14.5,
+              fontWeight: '600',
+            }}
+          />
+        </View>
+
+        <NumericKeypad
+          pal={pal}
+          onKey={(key: AmountKey) => {
+            haptics.tick();
+            setDigits((current) => pressAmountKey(current, key));
           }}
         />
-      </View>
+        <Text style={{ ...body(12, 600), color: pal.ink2, textAlign: 'center' }}>
+          {chosen ? displayCategoryName(chosen.row) : ''} · Lưu sẽ mở ứng dụng ngân hàng để thanh
+          toán
+        </Text>
+        <CancelSaveRow
+          pal={pal}
+          saveLabel="Lưu Chi tiêu"
+          saveDisabled={amount <= 0 || !chosen}
+          onCancel={onCancel}
+          onSave={() => {
+            if (amount <= 0 || !chosen) return;
+            haptics.tap();
+            onPay(
+              amount,
+              null,
+              chosen.row.id,
+              note.trim() ? note.trim() : null,
+              chosen.makeCategory,
+            );
+          }}
+        />
+      </ScrollView>
     </ScanCard>
   );
 }

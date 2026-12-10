@@ -33,9 +33,11 @@ export function sheetUp(values: EntryAnimationsValues): LayoutAnimation {
 export function ScanCard({
   children,
   onLayout,
+  dark = false,
 }: {
   readonly children: ReactNode;
   readonly onLayout?: (event: LayoutChangeEvent) => void;
+  readonly dark?: boolean;
 }) {
   const { bottom } = useDesignInsets();
   return (
@@ -51,10 +53,10 @@ export function ScanCard({
         overflow: 'hidden',
       }}
     >
-      <BlurView intensity={60} tint="light" style={StyleSheet.absoluteFill} />
+      <BlurView intensity={60} tint={dark ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />
       <View
         style={{
-          backgroundColor: c.card,
+          backgroundColor: dark ? '#241A0D' : c.card,
           paddingTop: 22,
           paddingHorizontal: 20,
           paddingBottom: 20,

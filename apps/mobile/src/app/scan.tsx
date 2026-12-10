@@ -101,7 +101,8 @@ export default function Scan() {
   const cameraOff = permission !== null && !permission.granted && !permission.canAskAgain;
   const looking = phase.kind === 'camera' && !cameraOff;
   const busy = phase.kind === 'handoff' || phase.kind === 'return';
-  const typeIt = () => router.replace('/quick-add');
+  const typeIt = () =>
+    router.replace({ pathname: '/quick-add', params: { v2: '1', face: 'out' } });
 
   useEffect(() => {
     quad.set(rest);
@@ -229,8 +230,9 @@ export default function Scan() {
           payee={phase.payee}
           categoryId={phase.categoryId}
           options={scan.options}
-          onPay={(amount, bank) => {
-            scan.pay(phase, amount, bank).catch(() => {
+          onCancel={scan.retry}
+          onPay={(amount, bank, categoryId, note, makeCategory) => {
+            scan.pay(phase, amount, bank, categoryId, note, makeCategory).catch(() => {
               toast(t('scan.error.pay'));
             });
           }}

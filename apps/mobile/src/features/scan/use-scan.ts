@@ -13,6 +13,7 @@ import {
 } from '@6pm/domain';
 
 import type { Capture } from '../../data/money-actions';
+import type { CategoryRow } from '@6pm/domain';
 import { useMoney, useMoneyActions } from '../../data/money-provider';
 import { useHomeCurrency } from '../../money/use-money-format';
 import { haptics } from '../../ui/haptics';
@@ -138,9 +139,12 @@ export function useScan() {
      * the spend could not be saved.
      */
     pay: async (
-      { qr, payee, categoryId }: Pick<Payment, 'qr' | 'payee' | 'categoryId'>,
+      { qr, payee }: Pick<Payment, 'qr' | 'payee' | 'categoryId'>,
       amount: number,
       bank: BankInfo | null,
+      categoryId: string,
+      note: string | null,
+      makeCategory?: CategoryRow,
     ) => {
       if (paying.current) return;
       paying.current = true;
@@ -148,12 +152,13 @@ export function useScan() {
         const capture = await actions.captureSpend({
           ...dongInHome(amount, home, quote),
           categoryId,
-          merchant: payee,
+          merchant: `Thanh toán QR · ${payee}`,
           source: 'qr',
           status: 'pending',
           wallet: null,
-          note: qr.note,
+          note,
           detail: receiverDetail(qr),
+          ...(makeCategory ? { makeCategory } : {}),
         });
         const payment: Payment = {
           qr,

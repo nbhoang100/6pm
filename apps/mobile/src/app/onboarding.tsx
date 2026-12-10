@@ -1,10 +1,10 @@
 import { useLocalSearchParams } from 'expo-router';
 
-import { OnboardingFlow } from '../features/onboarding/onboarding-flow';
+import { OpeningFlow } from '../features/onboarding/opening-flow';
 
-/** First launch: sets up the month, then hands over to Home. */
+/** Big Update V2 opening: permission, welcome, name, fixed bills (updating), ready. */
 export default function Onboarding() {
-  // Development builds can open a step directly (`/onboarding?step=5`) for headless screenshots.
+  // Development builds can open a step directly (`/onboarding?step=2`) for screenshots.
   const { step } = useLocalSearchParams<{ step?: string }>();
-  return <OnboardingFlow startStep={__DEV__ && step ? Number(step) : 0} />;
+  return <OpeningFlow startStep={__DEV__ && step ? Number(step) : 0} />;
 }

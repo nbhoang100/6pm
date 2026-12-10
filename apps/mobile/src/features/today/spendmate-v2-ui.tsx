@@ -79,9 +79,15 @@ function pathOf(d: string) {
 export function V2Cat({
   width,
   burstKey = 0,
+  openEyes = false,
+  crowned = false,
 }: {
   readonly width: number;
   readonly burstKey?: number;
+  /** Open eyes (the Pro banner cat) instead of the usual closed happy eyes. */
+  readonly openEyes?: boolean;
+  /** The gold crown with pink/teal/purple gems, worn tilted (the Pro banner cat). */
+  readonly crowned?: boolean;
 }) {
   const reduce = useReducedMotion();
   const bob = useSharedValue(0);
@@ -134,13 +140,24 @@ export function V2Cat({
           />
           <Oval x={32} y={61} width={16} height={10} color="rgba(255,157,138,.8)" />
           <Oval x={80} y={61} width={16} height={10} color="rgba(255,157,138,.8)" />
-          <Path
-            path={pathOf('M42 54 q7 6 14 0 M72 54 q7 6 14 0')}
-            color="#59360a"
-            style="stroke"
-            strokeWidth={3.6}
-            strokeCap="round"
-          />
+          {openEyes ? (
+            <>
+              <Oval x={42.8} y={50.2} width={10.4} height={13.6} color="#2b1d08" />
+              <Oval x={74.8} y={50.2} width={10.4} height={13.6} color="#2b1d08" />
+              <Circle cx={49.8} cy={54.2} r={1.9} color="#ffffff" />
+              <Circle cx={81.8} cy={54.2} r={1.9} color="#ffffff" />
+              <Circle cx={46.4} cy={59.6} r={1} color="#ffffff" opacity={0.85} />
+              <Circle cx={78.4} cy={59.6} r={1} color="#ffffff" opacity={0.85} />
+            </>
+          ) : (
+            <Path
+              path={pathOf('M42 54 q7 6 14 0 M72 54 q7 6 14 0')}
+              color="#59360a"
+              style="stroke"
+              strokeWidth={3.6}
+              strokeCap="round"
+            />
+          )}
           <Path path={pathOf('M59 63 h10 l-5 6 Z')} color="#e86a7a" />
           <Path
             path={pathOf('M64 69 q0 6 -7 6 M64 69 q0 6 7 6')}
@@ -164,6 +181,66 @@ export function V2Cat({
           <SkiaText x={58} y={122} text="đ" font={font} color="#a86e00" />
           <Oval x={31} y={96} width={22} height={32} color="#ffd166" />
           <Oval x={75} y={96} width={22} height={32} color="#ffd166" />
+          {crowned ? (
+            <Group
+              transform={[
+                { translateX: 64 },
+                { translateY: 34 },
+                { rotate: -7 },
+                { translateX: -64 },
+                { translateY: -34 },
+              ]}
+            >
+              <Path
+                path={pathOf('M40 46 L36 17 L52 31 L64 9 L76 31 L92 17 L88 46 Q64 54 40 46Z')}
+                color="#fbbf24"
+              />
+              <Path
+                path={pathOf('M40 46 L36 17 L52 31 L64 9 L76 31 L92 17 L88 46 Q64 54 40 46Z')}
+                color="#b45309"
+                style="stroke"
+                strokeWidth={2.4}
+                strokeJoin="round"
+              />
+              <Path
+                path={pathOf('M64 9 L76 31 L88 46 Q76 50 64 50Z')}
+                color="#f59e0b"
+                opacity={0.55}
+              />
+              <Path
+                path={pathOf('M40 46 Q64 54 88 46 L87 52 Q64 60 41 52Z')}
+                color="#f59e0b"
+              />
+              <Path
+                path={pathOf('M40 46 Q64 54 88 46 L87 52 Q64 60 41 52Z')}
+                color="#b45309"
+                style="stroke"
+                strokeWidth={2.2}
+                strokeJoin="round"
+              />
+              <Circle cx={36} cy={14} r={4.2} color="#fde68a" />
+              <Circle cx={36} cy={14} r={4.2} color="#b45309" style="stroke" strokeWidth={2} />
+              <Circle cx={64} cy={6.5} r={4.8} color="#fde68a" />
+              <Circle cx={64} cy={6.5} r={4.8} color="#b45309" style="stroke" strokeWidth={2} />
+              <Circle cx={92} cy={14} r={4.2} color="#fde68a" />
+              <Circle cx={92} cy={14} r={4.2} color="#b45309" style="stroke" strokeWidth={2} />
+              <Path path={pathOf('M64 30 L70 38 L64 47 L58 38Z')} color="#ec4899" />
+              <Path
+                path={pathOf('M64 30 L70 38 L64 47 L58 38Z')}
+                color="#9d174d"
+                style="stroke"
+                strokeWidth={1.6}
+                strokeJoin="round"
+              />
+              <Circle cx={49} cy={42} r={3.6} color="#2dd4bf" />
+              <Circle cx={49} cy={42} r={3.6} color="#0f766e" style="stroke" strokeWidth={1.5} />
+              <Circle cx={79} cy={42} r={3.6} color="#a855f7" />
+              <Circle cx={79} cy={42} r={3.6} color="#6b21a8" style="stroke" strokeWidth={1.5} />
+              <Circle cx={64} cy={53.5} r={2.2} color="#fff7e6" />
+              <Circle cx={50} cy={51.5} r={1.7} color="#fff7e6" opacity={0.9} />
+              <Circle cx={78} cy={51.5} r={1.7} color="#fff7e6" opacity={0.9} />
+            </Group>
+          ) : null}
           <Path path={pathOf('M18 34 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z')} color="#f6bd60" />
           <Path
             path={pathOf(

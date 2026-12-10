@@ -32,7 +32,8 @@ Current progress:
 - ✅ **Item 1 Today completed on the development branch:** orange-cat card, expense calendar with stacked photos, day details, monthly analysis, the + menu and the 8-category Add Expense sheet.
 - ✅ **Item 3 Reports completed on the development branch:** spending donut, daily average, top category, category search, per-category limits, Excel export and expense-only 6-month/full-year trends.
 - ✅ **Item 4 Journal completed on the development branch:** accent-insensitive transaction search, Spent / With photos filters, expenses grouped by day, List/Timeline day view, transaction details and full-size photo viewing.
-- 🚧 **Remaining section:** Settings.
+- ✅ **Item 5 Settings completed on the development branch:** SpendMate Pro card, 6 settings groups, Categories screen (add/edit/delete, 24 icons), Language, light/dark appearance with 10 theme previews, Privacy & security with CSV/Sheets export, update check and delete-all-data.
+- ✅ **All six items are complete on the development branch — 6.0.0 has not been released yet, waiting on the next build step.**
 - ⏳ Once all six items are complete, SpendMate will build and release **6.0.0**. Installed 5.0.5 copies will then show the mandatory update screen.
 
 Features from unfinished sections are not included in the current 5.0.5 release.

@@ -32,7 +32,7 @@ export function installedVersion(): string {
   );
 }
 
-const UpdateContext = createContext<{
+export const UpdateContext = createContext<{
   check: () => void;
   checking: boolean;
 } | null>(null);

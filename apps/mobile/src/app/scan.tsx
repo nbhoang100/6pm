@@ -101,7 +101,8 @@ export default function Scan() {
   const cameraOff = permission !== null && !permission.granted && !permission.canAskAgain;
   const looking = phase.kind === 'camera' && !cameraOff;
   const busy = phase.kind === 'handoff' || phase.kind === 'return';
-  const typeIt = () => router.replace('/quick-add');
+  const typeIt = () =>
+    router.replace({ pathname: '/quick-add', params: { v2: '1', face: 'out' } });
 
   useEffect(() => {
     quad.set(rest);

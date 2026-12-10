@@ -346,8 +346,8 @@ export function DayDetail({
                       </Text>
                     </View>
                     {photos.length > 0 ? (
-                      <View style={{ flexDirection: 'row', gap: 7 }}>
-                        {photos.slice(0, 3).map((name, photoIndex) => (
+                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>
+                        {photos.map((name) => (
                           <PressScale
                             key={name}
                             scaleTo={0.96}
@@ -375,21 +375,6 @@ export function DayDetail({
                               resizeMode="cover"
                               style={{ width: '100%', height: '100%' }}
                             />
-                            {photoIndex === 2 && photos.length > 3 ? (
-                              <View
-                                style={{
-                                  position: 'absolute',
-                                  inset: 0,
-                                  backgroundColor: 'rgba(23,17,6,.58)',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                }}
-                              >
-                                <Text style={{ ...body(14, 800), color: '#FFFFFF' }}>
-                                  +{photos.length - 3}
-                                </Text>
-                              </View>
-                            ) : null}
                           </PressScale>
                         ))}
                       </View>

@@ -73,7 +73,7 @@ export function ScanPreview({
       : dongInHome(amount, money.currency, dongQuote);
 
   return (
-    <ScanCard>
+    <ScanCard dark={dark}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"

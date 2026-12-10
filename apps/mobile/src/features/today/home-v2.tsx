@@ -240,6 +240,8 @@ export function HomeV2() {
   };
 
   const openAdd = (day: string, waitingPhoto?: string) => {
+    const target = dateOfDay(day);
+    setAnchor(new Date(target.getFullYear(), target.getMonth(), 1, 12));
     setMenuOpen(false);
     setSelectedDay(null);
     router.push({

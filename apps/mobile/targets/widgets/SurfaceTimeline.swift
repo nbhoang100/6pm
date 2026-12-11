@@ -248,7 +248,7 @@ extension SurfaceSnapshot {
       hideAmounts: nil,
       jars: nil, streak: nil, month: nil, week: nil, receipt: nil,
       links: .init(
-        today: "/app", month: "/app", streak: nil,
+        today: "/app", month: "/app", streak: "/app",
         scan: "/app/scan", add: "/app/quick-add",
         widgetSettings: "/app?tab=settings&panel=widget"),
       widget: .sample(),

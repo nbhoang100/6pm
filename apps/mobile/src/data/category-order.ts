@@ -2,10 +2,10 @@ import * as SecureStore from 'expo-secure-store';
 import { useEffect, useSyncExternalStore } from 'react';
 
 /**
- * The order of the expense categories as the person arranged them (long-press drag in the
- * Add Expense sheet): category keys, first shown first. Persisted in SecureStore as one
- * JSON record; a key the record does not name keeps its sketch order after the named ones.
- * Categories added later are appended after the named ones, in sketch order.
+ * The order of the expense categories as the person arranged them: category keys, first
+ * shown first. Persisted in SecureStore as one JSON record; a key the record does not
+ * name keeps its sketch order after the named ones. Categories added later are appended
+ * after the named ones, in sketch order.
  */
 
 const KEY = 'spendmate.categoryOrder.v1';

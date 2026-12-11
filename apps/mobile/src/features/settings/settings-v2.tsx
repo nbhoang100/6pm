@@ -1,6 +1,6 @@
 import { getLocales } from 'expo-localization';
 import { useRouter } from 'expo-router';
-import { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Linking, Modal, Platform, Text, View } from 'react-native';
 import Animated, { type AnimatedRef } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -84,7 +84,6 @@ import {
   ThemeSheet,
 } from './settings-v2-sheets';
 
-type SettingsPanel = SettingsPanelRequest | null;
 type SettingsSheet = 'name' | 'currency' | 'theme' | 'delete' | 'export' | null;
 
 /**
@@ -126,15 +125,25 @@ export function SettingsContent({
   const exportSpends = useExportSpends();
   const update = useContext(UpdateContext);
 
-  const [panel, setPanel] = useState<SettingsPanel>(null);
+  // The open panels, as a stack: opening a panel from inside another one (QR thanh
+  // toán from inside Tiện ích SpendMate, for example) pushes on top instead of
+  // replacing it, so the panel underneath stays mounted and back returns to it.
+  const [panels, setPanels] = useState<SettingsPanelRequest[]>([]);
+  const pushPanel = useCallback(
+    (next: SettingsPanelRequest) =>
+      setPanels((current) => (current[current.length - 1] === next ? current : [...current, next])),
+    [],
+  );
+  const replacePanels = useCallback((next: SettingsPanelRequest[]) => setPanels(next), []);
+  const popPanel = useCallback(() => setPanels((current) => current.slice(0, -1)), []);
   const [sheet, setSheet] = useState<SettingsSheet>(null);
   // A widget's link to a panel reaches Settings as a request: take the one asked for
   // while this tab was away, and turn to any asked for while it is open.
   useEffect(() => {
     const pendingPanel = takePendingSettingsPanel();
-    if (pendingPanel !== null) setPanel(pendingPanel);
-    return onSettingsPanelRequest(setPanel);
-  }, []);
+    if (pendingPanel !== null) replacePanels([pendingPanel]);
+    return onSettingsPanelRequest((panel) => replacePanels([panel]));
+  }, [replacePanels]);
   const [catMode, setCatMode] = useState<CategorySheetMode | null>(null);
   const [langDraft, setLangDraft] = useState<V2LanguageChoice>(chosen);
   const [deleting, setDeleting] = useState(false);
@@ -267,7 +276,7 @@ export function SettingsContent({
         ? t('v2.settings.languageSavedPhone', { name: phoneOwnName })
         : t('v2.settings.languageSaved', { name: ownName(langDraft) }),
     );
-    setPanel(null);
+    popPanel();
   };
 
   const saveCategory = async (input: CategoryInput, id?: string): Promise<boolean> => {
@@ -322,10 +331,10 @@ export function SettingsContent({
       .finally(() => setDeleting(false));
   };
 
-  const openCategories = () => setPanel('categories');
+  const openCategories = () => pushPanel('categories');
   const openLanguage = () => {
     setLangDraft(chosen);
-    setPanel('language');
+    pushPanel('language');
   };
 
   return (
@@ -513,7 +522,7 @@ export function SettingsContent({
             label={t('v2.settings.analysisTitle')}
             sub={t('v2.settings.analysisSubtitle')}
             chip={analysisChip}
-            onPress={() => setPanel('analysis')}
+            onPress={() => pushPanel('analysis')}
           />
           <V2Row
             {...rowProps}
@@ -564,7 +573,7 @@ export function SettingsContent({
             label={t('settings.group.spendmateUtilities')}
             sub={t('v2.settings.utilitiesRowSub')}
             chip={t('v2.settings.countItems', { count: 5 })}
-            onPress={() => setPanel('utilities')}
+            onPress={() => pushPanel('utilities')}
           />
         </V2Group>
 
@@ -580,7 +589,7 @@ export function SettingsContent({
             icon="lock"
             label={t('settings.group.privacySecurity')}
             first
-            onPress={() => setPanel('privacy')}
+            onPress={() => pushPanel('privacy')}
           />
         </V2Group>
 
@@ -626,77 +635,85 @@ export function SettingsContent({
         <SettingsFooter pal={pal} version={version} />
       </Animated.ScrollView>
 
-      {panel === 'categories' ? (
-        <CategoriesPanel
-          {...rowProps}
-          cells={cells}
-          onBack={() => setPanel(null)}
-          onEdit={(cell) => setCatMode({ kind: 'edit', cell })}
-          onAdd={() => setCatMode({ kind: 'add' })}
-        />
-      ) : null}
-      {panel === 'language' ? (
-        <LanguagePanel
-          pal={pal}
-          draft={langDraft}
-          phoneOwnName={phoneOwnName}
-          ownName={ownName}
-          onPick={setLangDraft}
-          onBack={() => {
-            // Back keeps the saved language: the draft goes back with it, so the
-            // panel sliding out cannot show another language checked than the one
-            // sliding in next.
-            setLangDraft(chosen);
-            setPanel(null);
-          }}
-          onSave={saveLanguage}
-        />
-      ) : null}
-      {panel === 'privacy' ? (
-        <PrivacyPanel
-          {...rowProps}
-          onBack={() => setPanel(null)}
-          onBackup={() => soon(t('backup.title'))}
-          onHistory={() => soon(t('v2.settings.carryHistory'))}
-          onExport={() => setSheet('export')}
-        />
-      ) : null}
-      {panel === 'themes' ? (
-        <ThemesPanel
-          pal={pal}
-          onBack={() => {
-            setPanel(null);
-            setSheet('theme');
-          }}
-          onPick={(theme) => soon(t('v2.settings.themeComing', { name: t(theme.nameKey) }))}
-        />
-      ) : null}
-      {panel === 'analysis' ? (
-        <AnalysisPanel pal={pal} onBack={() => setPanel(null)} />
-      ) : null}
-      {panel === 'qrBanks' ? (
-        <QrBanksPanel pal={pal} onBack={() => setPanel(null)} />
-      ) : null}
-      {panel === 'utilities' ? (
-        <UtilitiesPanel
-          {...rowProps}
-          onBack={() => setPanel(null)}
-          onOpenQrBanks={() => setPanel('qrBanks')}
-          onOpenWidget={() => setPanel('widget')}
-          onOpenTheme={() => {
-            setPanel(null);
-            setSheet('theme');
-          }}
-          onOpenCurrency={() => {
-            setPanel(null);
-            setSheet('currency');
-          }}
-          onSoon={soon}
-        />
-      ) : null}
-      {panel === 'widget' ? (
-        <WidgetPanel pal={pal} dark={dark} onBack={() => setPanel(null)} />
-      ) : null}
+      {panels.map((stackedPanel, index) => {
+        const key = `${stackedPanel}-${index}`;
+        switch (stackedPanel) {
+          case 'categories':
+            return (
+              <CategoriesPanel
+                key={key}
+                {...rowProps}
+                cells={cells}
+                onBack={popPanel}
+                onEdit={(cell) => setCatMode({ kind: 'edit', cell })}
+                onAdd={() => setCatMode({ kind: 'add' })}
+              />
+            );
+          case 'language':
+            return (
+              <LanguagePanel
+                key={key}
+                pal={pal}
+                draft={langDraft}
+                phoneOwnName={phoneOwnName}
+                ownName={ownName}
+                onPick={setLangDraft}
+                onBack={() => {
+                  // Back keeps the saved language: the draft goes back with it, so the
+                  // panel sliding out cannot show another language checked than the one
+                  // sliding in next.
+                  setLangDraft(chosen);
+                  popPanel();
+                }}
+                onSave={saveLanguage}
+              />
+            );
+          case 'privacy':
+            return (
+              <PrivacyPanel
+                key={key}
+                {...rowProps}
+                onBack={popPanel}
+                onBackup={() => soon(t('backup.title'))}
+                onHistory={() => soon(t('v2.settings.carryHistory'))}
+                onExport={() => setSheet('export')}
+              />
+            );
+          case 'themes':
+            return (
+              <ThemesPanel
+                key={key}
+                pal={pal}
+                onBack={() => {
+                  popPanel();
+                  setSheet('theme');
+                }}
+                onPick={(theme) => soon(t('v2.settings.themeComing', { name: t(theme.nameKey) }))}
+              />
+            );
+          case 'analysis':
+            return <AnalysisPanel key={key} pal={pal} onBack={popPanel} />;
+          case 'qrBanks':
+            return <QrBanksPanel key={key} pal={pal} onBack={popPanel} />;
+          case 'utilities':
+            return (
+              <UtilitiesPanel
+                key={key}
+                {...rowProps}
+                onBack={popPanel}
+                onOpenQrBanks={() => pushPanel('qrBanks')}
+                onOpenWidget={() => pushPanel('widget')}
+                onOpenTheme={() => setSheet('theme')}
+                onOpenCurrency={() => setSheet('currency')}
+                onSoon={soon}
+              />
+            );
+          case 'widget':
+            return <WidgetPanel key={key} pal={pal} dark={dark} onBack={popPanel} />;
+          default:
+            return null;
+        }
+      })}
 
       {sheet === 'name' ? (
         <NameSheet
@@ -716,7 +733,7 @@ export function SettingsContent({
           onPickDark={(next) => setHomeDark(next)}
           onOpenThemes={() => {
             setSheet(null);
-            setPanel('themes');
+            pushPanel('themes');
           }}
         />
       ) : null}

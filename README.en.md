@@ -4,140 +4,193 @@
 
 # SpendMate
 
-**Your money. Your rhythm. Your way.**
+**Manage spending. Your way.**
 
-Personal Finance Companion for iPhone
+A personal expense-management app for iPhone
 
 ![Version](https://img.shields.io/badge/Version-6.0.2-005548)
 ![Platform](https://img.shields.io/badge/Platform-iOS-black)
+![iOS](https://img.shields.io/badge/iOS-17%2B-blue)
 ![License](https://img.shields.io/badge/License-Apache%202.0-orange)
+![Languages](https://img.shields.io/badge/Languages-10-green)
 
-[Tiếng Việt](README.md) · English
+[English](#introduction) · [Tiếng Việt](README.md)
 
-[Download IPA](https://github.com/nbhoang100/SpendMate/releases/latest) · [SideStore Source](https://github.com/nbhoang100/SpendMate/releases/latest/download/spendmate-source.json)
+[Download IPA](https://github.com/nbhoang100/SpendMate/releases/latest) · [SideStore Source](https://github.com/nbhoang100/SpendMate/releases/latest/download/spendmate-source.json) · [Build Status](https://github.com/nbhoang100/SpendMate/actions)
 
 </div>
 
-## About
+---
 
-SpendMate is a customized personal finance companion for iPhone, based on the open-source 6pm project.
+## Introduction
 
-## ✅ Big Update V2 — 6.0.2 (ready to release)
+SpendMate is a personal expense-management app for iPhone, built on the open-source
+[6pm](https://github.com/at6pm/6pm) project by Odd Eggs Studio.
 
-> **6.0.1 has been released. 6.0.2 is the correction release following Boss's approved fix list after testing 6.0.1 on a real iPhone.** `APP_VERSION` is now **6.0.2** — tagging `spendmate-v6.0.2` will trigger the GitHub Actions IPA build and release. The mandatory update mechanism is unchanged — installed 6.0.1 copies will show the forced update screen.
+Unlike 6pm, SpendMate is **expenses only — no income**: no income entry, no income
+statistics, every screen and report is about money spent. Your data stays on your device.
 
-Current progress:
+## Main features
 
-- ✅ **Opening flow completed:** real notification-permission request, orange-cat welcome screen, “What's your name?” step, fixed-bills “coming soon” step and Ready screen.
-- ✅ **Item 1 Today completed:** orange-cat card, expense calendar with stacked photos, day details, monthly analysis, the + menu and the 8-category Add Expense sheet.
-- ✅ **Item 3 Reports completed:** spending donut, daily average, top category, category search, per-category limits, Excel export and expense-only 6-month/full-year trends.
-- ✅ **Item 4 Journal completed:** accent-insensitive transaction search, Spent / With photos filters, expenses grouped by day, List/Timeline day view, transaction details and full-size photo viewing.
-- ✅ **Item 5 Settings completed:** SpendMate Pro card, 6 settings groups, Categories screen (add/edit/delete, 24 icons), Language, light/dark appearance with 10 theme previews, Privacy & security with CSV/Sheets export, update check and delete-all-data.
-- 🔧 **6.0.2 fixes per the approved list:** welcome (bottom-pinned “Bắt đầu thôi” button, open-eyed smiling cat, time-of-day greeting from the real clock); Today (bigger slogan, open-eyed smiling cat, smooth collapse with no overlapping text, analysis card that rewords itself by the day's spend, QR sheet without the note field + two swipeable icon rows + 3 bank apps under the keypad, Add Expense with a large square photo card + long-press category reorder); Settings (synced Categories animation, compact Add Category sheet with all 24 icons + low Hủy/Lưu, new Spending analysis and QR payment screens, the 5 utilities grouped under Tiện ích SpendMate); Widget (real numbers in the 3 Today / This month / Quick styles, tapping opens the widget settings screen).
-- ✅ **All six items are complete and merged into `spendmate` — 6.0.1 has been released; 6.0.2 is waiting for the `spendmate-v6.0.2` tag to trigger the build.**
-- ⏳ Tagging `spendmate-v6.0.2` will build and release **6.0.2**. Installed 6.0.1 copies will then show the mandatory update screen.
+### Onboarding
 
-These fixes will be included in 6.0.2 once the tag is created and the build finishes.
+- Asks for real notification permission on the device (daily spending reminders and
+  bill-due alerts).
+- Welcome screen with the orange cat and a greeting that follows the real time of day
+  (morning / afternoon / evening).
+- Set your name (skippable) — the home screen reads "Spending of {name}".
+- Fixed bills: coming soon, in a later version.
+- A ready screen before entering the app.
 
-## Features
+### Today
 
-- Monthly transaction calendar.
-- Income and expense diary.
-- Search and transaction filters.
-- Weekly, monthly and yearly reports.
-- Budget planning and savings pots.
-- Recurring bills and payment reminders.
-- Numeric keypad and voice input.
-- Up to three photos when recording a transaction.
-- VietQR scanning.
-- AI financial companion.
-- Debt tracking.
-- Data backup and restoration.
-- In-app version checking.
-- Eleven visual themes and ten languages.
+- The orange-cat card "Spending with you" — tap the cat and it releases hearts;
+  scroll up and it collapses into a slim bar.
+- Monthly spending calendar; days with attached photos show stacked photos
+  (up to 3 photos + "+N").
+- Tap a day for details as a List or a Timeline (the Timeline shows photos + time).
+- Spending-analysis card: the message changes with how much you spent today; thresholds
+  and messages are editable in Settings → Spending analysis.
+- Recent spending: the latest expenses of the month.
+- The + menu: Scan QR, Take photo, Choose photo, Add expense.
 
-## Version 5.0.5
+### Reports
 
-- The recent-entries section sits in a fixed frame exactly three rows high and scrolls inside it; the calendar keeps its size and is no longer squeezed when there are many entries.
-- Split expenses and wallet selection are gone from the whole app, including wallet management in Settings; the quick-add screen is simpler — only the category row and keypad remain, and every entry defaults to the main wallet.
-- The four diary filter chips (All / Income / Expense / With photos) are now perfectly even: same height, padding and border, with selection changing only the background and text colour.
-- The report period selector (Week/Month/Year) is square: the frame splits into three equal segments, the pill slides neatly inside it, with uniform corners and a fixed height.
-- The income-choice screen now matches the paper-receipt style: all four choices in a single taped, torn-edge ticket, paper-toned chart tiles and a green check on selection.
-- The day photo grid shows real photos: four small square tiles per row, captions (category and amount) below each photo, and tapping one opens a full-screen viewer to swipe through the day's photos.
-- A new onboarding step asks for your name (step 2 of 4); the home title becomes “{name}’s spending”. Existing users are asked once on first launch and can change the name anytime in Settings.
-- When a new version is out, the app shows a blocking full-screen update screen with only an “Update now” button and no “Later” option; it checks on every launch.
+- Month total, daily average, top spending category.
+- Monthly spending chart (6 months / full year) — expenses only.
+- Set, edit and delete a limit per category; see spent vs. limit.
+- Export reports to Excel.
 
-## Version 5.0.4
+### Journal
 
-- The welcome overview card is fixed: nearly full-width, salary and electricity labels clearly outside the card, seven evenly waved bars with no towering green bar.
-- The diary drops the grey panel: the search box and filter chips stand separately on warm paper, and the empty state has a receipt illustration, an invitation and a first-transaction button.
-- The home screen becomes a single receipt: money in, money out, the next bill, what's left and a per-day limit; a white calendar on warm paper, today in amber, income/expense dots and a recent-entries section.
-- Settings becomes receipt tickets on warm paper: each group is its own taped, torn-edge ticket with numbered headings, descriptive rows, savings-pot progress inline and a notification toggle right on the row.
+- Expenses grouped by day, with a daily total.
+- Search transactions (with or without diacritics).
+- Filters: Spent / With photo.
+- Transaction details, attached photos shown large.
 
-## Version 5.0.3
+### Settings
 
-- The welcome screen has a weekly overview card with a bar chart and floating salary and electricity labels.
-- The "as it comes" screen is gone: irregular income goes straight to fixed bills, lasting until month end by default.
-- The home screen is a warm paper receipt: receipt-style calendar and income/expense totals.
-- The diary search field is its own bordered box, separate from the All/Income/Expense/With-photos filters.
-- Reports are a receipt summary: paper slip, dashed rules and a barcode, keeping period switching and the category chart.
-- The calendar shows up to 3 small photos in the corner of a day cell, a +N badge for more, and tapping it reveals all of the day's photos.
-- The photo menu is receipt-styled; choosing Take photo opens the camera straight away, and the amount comes after the shot.
+- Expense categories: add / edit / delete, pick from 24 icons.
+- Spending analysis: edit 2 thresholds and 3 messages for daily spending levels.
+- QR payment: pick 3 bank apps to open after saving a QR payment.
+- SpendMate Utilities: QR payment, Calendar settings, Appearance, Currency, Widget settings.
+- Light / Dark appearance (applies immediately) + 10 theme previews.
+- Language: 10 languages + Follow phone.
+- Currency: VND (other currencies coming soon).
+- Privacy & security: backup, carry history, export data.
+- Check for updates, delete all data.
+- SpendMate Pro, Fixed bills, Budget: coming soon, in a later version.
 
-## Version 5.0.2
+### QR payment
 
-- A more compact calendar that shows photos by day and the selected day's totals. The camera button sits between the add-income and add-expense buttons.
-- Reports show the amount spent over income, an income-vs-expense comparison bar and a category chart. Tap a category to see its expenses for the period.
-- The diary shows photo thumbnails and daily net totals for confirmed transactions matching the filter.
+- Scan a VietQR code, enter the amount, pick a category and a bank app, save as an expense.
+- Tapping Save opens the chosen bank app to pay; the expense only counts once
+  payment is confirmed.
 
-## Version 5.0.1
+### Home-screen widget
 
-- Select a day on the Today calendar to view its totals. Tap the selected day again to open the transaction from its photo.
-- Use **With photos** in the diary to find transactions with attachments.
-- Compare income and expenses by week, month or year in Reports.
+- 3 styles: Today, This month, Quick — picked in Settings → Widget settings.
+- Shows real data from the app; tapping the widget opens Widget settings.
+- The Quick style shows today's remaining amount against the daily threshold + a
+  spent progress bar.
+- Live Activity and quick controls (scan QR, quick add) from the Lock Screen /
+  Control Center (iOS 18).
 
-See the [release notes](release-notes.md) for the full update.
+### Languages
 
-## Version 3.0.0
+Tiếng Việt · English · 日本語 · 한국어 · 简体中文 · ไทย · Bahasa Indonesia · Español ·
+Français · Deutsch — plus Follow phone.
 
-Redesigned screens, batched calendar queries, cached image thumbnails, reduced off-screen animation work and improved navigation.
+## Install
 
-Actual performance depends on device and usage.
+Requires an iPhone running iOS 17 or later.
 
-## Installation
+1. Go to [GitHub Releases](https://github.com/nbhoang100/SpendMate/releases).
+2. Download the IPA file.
+3. Install with SideStore.
 
-Requires iOS 17 or later and a compatible sideloading tool.
-
-Download the IPA from [GitHub Releases](https://github.com/nbhoang100/SpendMate/releases).
-
-SideStore source:
+### SideStore Source
 
     https://github.com/nbhoang100/SpendMate/releases/latest/download/spendmate-source.json
 
-Release assets become available after successful publication.
+### Updates
 
-Back up your data before updating.
+The app checks for a new version every time it opens. When one is available, it shows
+a blocking update screen (no skip button) — tap "Update now" to open the release page
+and download the new version.
+
+Back up your data before upgrading.
+
+## Privacy
+
+- Your financial data stays on your device.
+- No bank passwords required.
+- No direct money transfers — payments go through your own bank app.
+- Backup and restore supported.
+
+## Tech
+
+| Part | Technology |
+| --- | --- |
+| Mobile | Expo, React Native |
+| Languages | TypeScript, Swift |
+| Animation | Reanimated, Skia |
+| Database | SQLite |
+| Native | SwiftUI, WidgetKit, ActivityKit, AppIntents |
+| CI/CD | GitHub Actions |
+
+## Project structure
+
+| Directory | Contents |
+| --- | --- |
+| apps/mobile | The iPhone app |
+| apps/api | Backend API |
+| apps/web | The original project website |
+| packages/domain | Business logic |
+| packages/theme | Appearance |
+| packages/i18n | Languages |
+| design/prototype | Design prototypes |
+| docs | Technical docs |
 
 ## Development
 
-Requires Node.js 24, pnpm 12 and compatible Xcode tools.
+Requires Node.js 24 or later and pnpm 12.
 
     pnpm install
-    pnpm -r --if-present run typecheck
-    pnpm -r --if-present run test
+    pnpm -r run typecheck
+    pnpm -r run test
 
-Built with Expo, React Native, TypeScript, Swift, SQLite, Reanimated and Skia.
+Build the IPA with [GitHub Actions](https://github.com/nbhoang100/SpendMate/actions/workflows/build-ipa.yml):
+push a `spendmate-v*` tag (e.g. `spendmate-v6.0.3`) to the `spendmate` branch and the
+workflow builds and publishes the IPA. Current release branch: `spendmate`.
 
-[GitHub Actions](https://github.com/nbhoang100/SpendMate/actions/workflows/build-ipa.yml).
+## Versions
 
-Current release branch: `spendmate`. Big Update V2 has been merged from `big-update-v2` into `spendmate`.
+- **6.0.2** (2026-12-11) — current release: new welcome and Today screens, Spending
+  analysis, QR payment, SpendMate Utilities, widget in 3 styles with real data.
+- **6.0.1** (2026-12-11) — fixes after 6.0.0.
+- **6.0.0** (2026-12-11) — Big Update V2: expenses only, fully redesigned interface.
+- **5.0.5** — the release before Big Update V2.
 
-## Credits and license
+See [release notes](release-notes.md) for other changes.
 
-Based on [6pm](https://github.com/at6pm/6pm) by [Odd Eggs Studio](https://oddeggs.studio).
+## Origin and license
 
-SpendMate is an independent customized fork, not an official 6pm release.
+SpendMate is a customized build based on [6pm](https://github.com/at6pm/6pm) by
+[Odd Eggs Studio](https://oddeggs.studio).
 
-Original copyright and attribution notices are retained.
+It is not an official 6pm release.
+
+Original author credits and copyright notices are kept.
 
 [Apache License 2.0](LICENSE).
+
+---
+
+<div align="center">
+
+**SpendMate**
+
+Your money. Your rhythm. Your way.
+
+</div>

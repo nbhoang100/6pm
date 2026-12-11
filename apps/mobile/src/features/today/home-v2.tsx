@@ -66,7 +66,7 @@ import {
 
 const pad = (value: number) => String(value).padStart(2, '0');
 /** The big cat card open (cat 128 pt + the card's padding) and folded to the mini bar. */
-const HERO_OPEN_HEIGHT = 158;
+const HERO_OPEN_HEIGHT = 178;
 const HERO_MIN_HEIGHT = 54;
 const dateOfDay = (day: string) => new Date(`${day}T12:00:00`);
 const moneyText = (amount: number) => `${Math.abs(amount).toLocaleString('vi-VN')}đ`;
@@ -159,18 +159,28 @@ export function HomeV2() {
     height: interpolate(scrollY.value, [0, 162], [HERO_OPEN_HEIGHT, HERO_MIN_HEIGHT], 'clamp'),
   }));
   const heroCardStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(scrollY.value, [8, 68], [1, 0], 'clamp'),
-    transform: [{ translateY: interpolate(scrollY.value, [0, 162], [0, -8], 'clamp') }],
+    opacity: interpolate(scrollY.value, [12, 80], [1, 0], 'clamp'),
+    transform: [
+      { translateY: interpolate(scrollY.value, [0, 162], [0, -12], 'clamp') },
+      { scale: interpolate(scrollY.value, [0, 162], [1, 0.97], 'clamp') },
+    ],
   }));
   const headerRowStyle = useAnimatedStyle(() => ({
     height: interpolate(scrollY.value, [0, 162], [rowH, 0], 'clamp'),
     opacity: interpolate(scrollY.value, [0, 88], [1, 0], 'clamp'),
     transform: [{ translateY: interpolate(scrollY.value, [0, 162], [0, -8], 'clamp') }],
   }));
-  const collapsedStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(scrollY.value, [78, 120], [0, 1], 'clamp'),
-    transform: [{ translateY: interpolate(scrollY.value, [78, 120], [8, 0], 'clamp') }],
-  }));
+  const collapsedStyle = useAnimatedStyle(() => {
+    const progress = interpolate(scrollY.value, [70, 110], [0, 1], 'clamp');
+    const eased = Easing.out(Easing.cubic)(progress);
+    return {
+      opacity: eased,
+      transform: [
+        { translateY: interpolate(eased, [0, 1], [10, 0]) },
+        { scale: interpolate(eased, [0, 1], [0.96, 1]) },
+      ],
+    };
+  });
   // The + turns into × while its menu is open, on the sketch's curve.
   const fabSpin = useSharedValue(0);
   useEffect(() => {
@@ -256,7 +266,7 @@ export function HomeV2() {
   const analysisTier = analysisLevel(todayTotal, analysisT1, analysisT2);
   const analysisSentence =
     analysisSettings !== null
-      ? [analysisSettings.s1, analysisSettings.s2, analysisSettings.s3][analysisTier - 1] ?? ''
+      ? ([analysisSettings.s1, analysisSettings.s2, analysisSettings.s3][analysisTier - 1] ?? '')
       : analysisTier === 1
         ? t('v2.analysis.sentence1')
         : analysisTier === 2
@@ -394,8 +404,9 @@ export function HomeV2() {
         contentContainerStyle={{
           paddingTop: headerHeight + 8,
           paddingHorizontal: 18,
-          paddingBottom: bottom(150),
+          paddingBottom: bottom(106),
           gap: 12,
+          flexGrow: 1,
         }}
         onScrollBeginDrag={() => setMenuOpen(false)}
       >
@@ -413,7 +424,7 @@ export function HomeV2() {
                 setBurstKey((value) => value + 1);
               }}
               style={{
-                minHeight: 148,
+                minHeight: 166,
                 borderRadius: 28,
                 borderWidth: 1,
                 borderColor: pal.line,
@@ -424,7 +435,7 @@ export function HomeV2() {
                 paddingBottom: 14,
                 paddingHorizontal: 18,
                 experimental_backgroundImage: pal.gradient,
-                boxShadow: pal.shadow,
+                boxShadow: dark ? '0 18px 40px rgba(0,0,0,.45)' : '0 18px 40px rgba(120,80,10,.18)',
               }}
             >
               <View
@@ -455,7 +466,7 @@ export function HomeV2() {
                 <V2Slogan
                   dark={dark}
                   onAmber
-                  size={33}
+                  size={36}
                   wrapWidth={Math.max(140, windowWidth - 180)}
                 />
               </View>
@@ -720,6 +731,7 @@ export function HomeV2() {
         <SectionHeading pal={pal} title={t('v2.today.recentTitle')} />
         <View
           style={{
+            flex: 1,
             backgroundColor: pal.surface,
             borderWidth: 1,
             borderColor: pal.line,
@@ -730,15 +742,27 @@ export function HomeV2() {
           }}
         >
           {recent.length === 0 ? (
-            <View style={{ alignItems: 'center', paddingVertical: 14, gap: 6 }}>
-              <V2Cat width={62} />
+            <View
+              style={{
+                alignItems: 'center',
+                justifyContent: 'center',
+                paddingVertical: 14,
+                gap: 6,
+                minHeight: 180,
+                flex: 1,
+              }}
+            >
+              <V2Cat width={84} />
               <Text style={{ ...body(13.5, 600), color: pal.ink2, textAlign: 'center' }}>
                 {t('v2.today.emptyMonth')}
+              </Text>
+              <Text style={{ ...body(12.5, 600), color: pal.ink3, textAlign: 'center' }}>
+                {t('v2.today.menuAdd')}
               </Text>
             </View>
           ) : (
             <ScrollView
-              style={{ height: Math.min(168, recent.length * 56) }}
+              style={{ height: Math.min(280, recent.length * 56) }}
               showsVerticalScrollIndicator={false}
               nestedScrollEnabled
             >

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -7,6 +7,7 @@ import {
   Text,
   TextInput,
   View,
+  type TextInputInstance,
 } from 'react-native';
 import Animated, {
   Easing,
@@ -198,6 +199,13 @@ export function NameSheet({
   const { t } = useI18n();
   const toast = useToast();
   const [name, setName] = useState(initialName);
+  // Focus only after the sheet has slid in (460ms): focusing at mount opens the
+  // keyboard mid-slide and the KeyboardAvoidingView fights the moving card.
+  const inputRef = useRef<TextInputInstance>(null);
+  useEffect(() => {
+    const id = setTimeout(() => inputRef.current?.focus(), 500);
+    return () => clearTimeout(id);
+  }, []);
   const save = () => {
     const value = name.replace(/\s+/g, ' ').trim();
     if (!value) {
@@ -211,7 +219,7 @@ export function NameSheet({
       <SheetHead pal={pal} title={t('v2.settings.yourName')} onClose={onClose} />
       <SheetHint pal={pal} text={t('v2.settings.yourNameHint')} />
       <TextInput
-        autoFocus
+        ref={inputRef}
         value={name}
         onChangeText={setName}
         onSubmitEditing={save}

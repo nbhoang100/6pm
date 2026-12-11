@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useI18n } from '../../i18n/i18n';
-import { ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { ScrollView, Text, TextInput, View, useWindowDimensions, type TextInputInstance } from 'react-native';
 
 import type { CategoryInput } from '../../data/category-actions';
 import { haptics } from '../../ui/haptics';
@@ -69,6 +69,15 @@ export function CategorySheet({
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const busy = saving || deleting;
+  // New categories focus the name field only after the sheet has slid in (460ms):
+  // focusing at mount opens the keyboard mid-slide and the KeyboardAvoidingView
+  // fights the moving card.
+  const inputRef = useRef<TextInputInstance>(null);
+  useEffect(() => {
+    if (!isNew) return;
+    const id = setTimeout(() => inputRef.current?.focus(), 500);
+    return () => clearTimeout(id);
+  }, [isNew]);
 
   const previewPair = pastelForIcon(picked.symbol, dark);
   const previewName = normalizeCategoryName(name) || t('v2.settings.categoryNamePlaceholder');
@@ -172,7 +181,7 @@ export function CategorySheet({
           </Text>
         </View>
         <TextInput
-          autoFocus={isNew}
+          ref={inputRef}
           value={name}
           onChangeText={setName}
           onSubmitEditing={() => void save()}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 import Animated, {
+  cancelAnimation,
   Easing,
   useAnimatedStyle,
   useReducedMotion,
@@ -351,6 +352,9 @@ export function greetingKeyForHour(
   return 'v2.opening.greetingEvening';
 }
 
+/** Top padding shared by the name, bills and ready steps so all three start level. */
+const STEP_TOP = 16;
+
 export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) {
   const router = useRouter();
   const store = useMoneyStore();
@@ -375,6 +379,23 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
   const busy = useRef(false);
   const trimmed = normalizeProfileName(name);
   const month = new Date().getMonth() + 1;
+  // The demo card on the welcome step bobs gently, on the same curve as the
+  // home cat (V2Cat): ±4pt, ~3.5s cycle, still when reduced motion is on.
+  const demoBob = useSharedValue(0);
+  useEffect(() => {
+    if (reduce) return;
+    demoBob.value = withRepeat(
+      withSequence(
+        withTiming(-4, { duration: 1750, easing: Easing.inOut(Easing.ease) }),
+        withTiming(0, { duration: 1750, easing: Easing.inOut(Easing.ease) }),
+      ),
+      -1,
+    );
+    return () => cancelAnimation(demoBob);
+  }, [demoBob, reduce]);
+  const demoBobStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: demoBob.value }],
+  }));
 
   const go = (next: Step) => {
     setDirection(next >= step ? 1 : -1);
@@ -527,7 +548,7 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
 
   const welcome = (
     <View style={{ flex: 1 }}>
-      <View style={{ height: 252, position: 'relative' }}>
+      <View style={{ height: 280, position: 'relative' }}>
         <View
           style={{
             position: 'absolute',
@@ -563,33 +584,36 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
             bottom: 16,
           }}
         />
-        <View
-          style={{
-            position: 'absolute',
-            left: 2,
-            top: 34,
-            width: 252,
-            backgroundColor: pal.surface,
-            borderWidth: 1,
-            borderColor: pal.line,
-            borderRadius: 24,
-            paddingTop: 15,
-            paddingHorizontal: 17,
-            paddingBottom: 13,
-            boxShadow: '0 14px 32px rgba(120,80,10,.12)',
-          }}
+        <Animated.View
+          style={[
+            {
+              position: 'absolute',
+              left: 2,
+              top: 34,
+              width: 296,
+              backgroundColor: pal.surface,
+              borderWidth: 1,
+              borderColor: pal.line,
+              borderRadius: 24,
+              paddingTop: 15,
+              paddingHorizontal: 17,
+              paddingBottom: 13,
+              boxShadow: '0 14px 32px rgba(120,80,10,.12)',
+            },
+            demoBobStyle,
+          ]}
         >
           <Text style={{ ...body(12.5, 600), color: pal.ink2 }}>
             {t('v2.opening.demoMonthSpend')}
           </Text>
           <Text
-            style={{ ...body(27, 800), fontWeight: '900', color: pal.ink, letterSpacing: -0.4 }}
+            style={{ ...body(32, 800), fontWeight: '900', color: pal.ink, letterSpacing: -0.4 }}
           >
             2.450.000đ
           </Text>
           <View
             style={{
-              height: 46,
+              height: 56,
               flexDirection: 'row',
               alignItems: 'flex-end',
               gap: 7,
@@ -597,12 +621,12 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
             }}
           >
             {[
-              ['#F2C184', 30],
-              ['#F2A9BC', 42],
-              ['#C4B2EA', 26],
-              ['#F0A24A', 38],
-              ['#F19A8A', 32],
-              ['#A98BDB', 46],
+              ['#F2C184', 36],
+              ['#F2A9BC', 50],
+              ['#C4B2EA', 32],
+              ['#F0A24A', 46],
+              ['#F19A8A', 38],
+              ['#A98BDB', 56],
             ].map(([color, height], i) => (
               <View
                 key={i}
@@ -645,9 +669,9 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
               </View>
             ))}
           </View>
-        </View>
+        </Animated.View>
         <View style={{ position: 'absolute', right: -2, top: 6, zIndex: 3 }}>
-          <Cat width={138} openEyes />
+          <Cat width={150} openEyes />
         </View>
         <View
           style={{
@@ -856,25 +880,23 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
               subtitle: t('v2.today.subtitleMonth', { month }),
             })}
           </Text>
-          <View
-            style={{
-              marginTop: 14,
-              paddingVertical: 11,
-              paddingHorizontal: 14,
-              borderRadius: 14,
-              backgroundColor: pal.amberSoft,
-            }}
-          >
-            <Text style={{ ...body(13.5, 700), color: pal.amberDeep }}>
-              {trimmed
-                ? t('v2.opening.namePreview', {
-                    subtitle: t('v2.today.subtitleNamed', { name: trimmed }),
-                  })
-                : t('v2.opening.namePreviewEmpty', {
-                    subtitle: t('v2.today.subtitleMonth', { month }),
-                  })}
-            </Text>
-          </View>
+          {trimmed ? (
+            <View
+              style={{
+                marginTop: 14,
+                paddingVertical: 11,
+                paddingHorizontal: 14,
+                borderRadius: 14,
+                backgroundColor: pal.amberSoft,
+              }}
+            >
+              <Text style={{ ...body(13.5, 700), color: pal.amberDeep }}>
+                {t('v2.opening.namePreview', {
+                  subtitle: t('v2.today.subtitleNamed', { name: trimmed }),
+                })}
+              </Text>
+            </View>
+          ) : null}
         </View>
       </ScrollView>
       <View style={{ paddingTop: 16 }}>
@@ -900,7 +922,7 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
     <View style={{ flex: 1 }}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 12 }}
+        contentContainerStyle={{ paddingTop: STEP_TOP, paddingBottom: 12 }}
       >
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <Text style={{ ...body(12, 800), letterSpacing: 2.2, color: pal.ink2 }}>
@@ -1020,9 +1042,9 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
     <View style={{ flex: 1 }}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ alignItems: 'center', paddingBottom: 12 }}
+        contentContainerStyle={{ alignItems: 'center', paddingTop: STEP_TOP, paddingBottom: 12 }}
       >
-        <View style={{ marginTop: 18 }}>
+        <View>
           <Cat width={168} />
         </View>
         <Text
@@ -1142,7 +1164,7 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
         <Animated.View
           key={step}
           entering={stepEntering(direction, reduce)}
-          style={{ flex: 1, paddingHorizontal: 22, paddingTop: 4, paddingBottom: 0 }}
+          style={{ flex: 1, paddingHorizontal: 22, paddingTop: 18, paddingBottom: 0 }}
         >
           {step === 0 ? welcome : step === 1 ? nameStep : step === 2 ? billsStep : readyStep}
         </Animated.View>

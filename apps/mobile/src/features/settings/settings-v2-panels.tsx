@@ -85,9 +85,7 @@ function PanelFade({
   readonly children: React.ReactNode;
 }) {
   return (
-    <Animated.View
-      entering={FadeInUp.duration(300).delay(delay).reduceMotion(ReduceMotion.System)}
-    >
+    <Animated.View entering={FadeInUp.duration(300).delay(delay).reduceMotion(ReduceMotion.System)}>
       {children}
     </Animated.View>
   );
@@ -101,7 +99,7 @@ function PanelFooter({
   readonly pal: V2Pal;
   readonly children: React.ReactNode;
 }) {
-  const safe = useSafeAreaInsets();
+  const { sheetBottom } = useDesignInsets();
   return (
     <View
       style={{
@@ -110,7 +108,7 @@ function PanelFooter({
         backgroundColor: pal.bg,
         paddingHorizontal: 18,
         paddingTop: 12,
-        paddingBottom: 14 + safe.bottom,
+        paddingBottom: sheetBottom,
       }}
     >
       {children}
@@ -215,13 +213,15 @@ export function CategoriesPanel({
   const { sheetBottom } = useDesignInsets();
   return (
     <PanelContainer pal={pal}>
-      <PanelHeader
-        pal={pal}
-        title={t('v2.settings.categoriesTitle')}
-        sub={t('v2.settings.categoriesCount', { count: cells.length })}
-        chip={String(cells.length)}
-        onBack={onBack}
-      />
+      <PanelFade delay={100}>
+        <PanelHeader
+          pal={pal}
+          title={t('v2.settings.categoriesTitle')}
+          sub={t('v2.settings.categoriesCount', { count: cells.length })}
+          chip={String(cells.length)}
+          onBack={onBack}
+        />
+      </PanelFade>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
@@ -230,55 +230,57 @@ export function CategoriesPanel({
           paddingBottom: sheetBottom,
         }}
       >
-        <View style={{ gap: 7 }}>
-          {Array.from({ length: Math.ceil(cells.length / 4) }, (_, rowIndex) => (
-            <View key={rowIndex} style={{ flexDirection: 'row', gap: 7 }}>
-              {cells.slice(rowIndex * 4, rowIndex * 4 + 4).map((cell) => (
-                <View key={cell.row.id} style={{ flex: 1 }}>
-                  <CategoryCell pal={pal} dark={dark} cell={cell} onPress={() => onEdit(cell)} />
-                </View>
-              ))}
-              {cells.slice(rowIndex * 4, rowIndex * 4 + 4).length < 4
-                ? Array.from(
-                    { length: 4 - cells.slice(rowIndex * 4, rowIndex * 4 + 4).length },
-                    (_, i) => <View key={`pad-${i}`} style={{ flex: 1 }} />,
-                  )
-                : null}
-            </View>
-          ))}
-        </View>
-        <PressScale
-          scaleTo={0.98}
-          accessibilityRole="button"
-          onPress={onAdd}
-          style={{
-            marginTop: 14,
-            height: 54,
-            borderRadius: 20,
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 8,
-            experimental_backgroundImage: pal.gradient,
-            boxShadow: '0 12px 26px rgba(185,110,4,.32)',
-          }}
-        >
-          <Symbol name="add" size={19} color="#ffffff" />
-          <Text style={{ ...body(15.5, 800), color: '#ffffff' }}>
-            {t('v2.settings.addCategory')}
+        <PanelFade delay={160}>
+          <View style={{ gap: 7 }}>
+            {Array.from({ length: Math.ceil(cells.length / 4) }, (_, rowIndex) => (
+              <View key={rowIndex} style={{ flexDirection: 'row', gap: 7 }}>
+                {cells.slice(rowIndex * 4, rowIndex * 4 + 4).map((cell) => (
+                  <View key={cell.row.id} style={{ flex: 1 }}>
+                    <CategoryCell pal={pal} dark={dark} cell={cell} onPress={() => onEdit(cell)} />
+                  </View>
+                ))}
+                {cells.slice(rowIndex * 4, rowIndex * 4 + 4).length < 4
+                  ? Array.from(
+                      { length: 4 - cells.slice(rowIndex * 4, rowIndex * 4 + 4).length },
+                      (_, i) => <View key={`pad-${i}`} style={{ flex: 1 }} />,
+                    )
+                  : null}
+              </View>
+            ))}
+          </View>
+          <PressScale
+            scaleTo={0.98}
+            accessibilityRole="button"
+            onPress={onAdd}
+            style={{
+              marginTop: 14,
+              height: 54,
+              borderRadius: 20,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+              experimental_backgroundImage: pal.gradient,
+              boxShadow: '0 12px 26px rgba(185,110,4,.32)',
+            }}
+          >
+            <Symbol name="add" size={19} color="#ffffff" />
+            <Text style={{ ...body(15.5, 800), color: '#ffffff' }}>
+              {t('v2.settings.addCategory')}
+            </Text>
+          </PressScale>
+          <Text
+            style={{
+              ...body(12.5),
+              color: pal.ink3,
+              textAlign: 'center',
+              marginTop: 14,
+              marginHorizontal: 4,
+            }}
+          >
+            {t('v2.settings.categoriesHint')}
           </Text>
-        </PressScale>
-        <Text
-          style={{
-            ...body(12.5),
-            color: pal.ink3,
-            textAlign: 'center',
-            marginTop: 14,
-            marginHorizontal: 4,
-          }}
-        >
-          {t('v2.settings.categoriesHint')}
-        </Text>
+        </PanelFade>
       </ScrollView>
     </PanelContainer>
   );
@@ -747,6 +749,7 @@ export function AnalysisPanel({
   const { t } = useI18n();
   const toast = useToast();
   const money = useMoneyFormat();
+  const { sheetBottom } = useDesignInsets();
   const stored = useAnalysisSettings();
   const [t1, setT1] = useState(() => groupDigits(String(stored?.t1 ?? ANALYSIS_DEFAULT_T1)));
   const [t2, setT2] = useState(() => groupDigits(String(stored?.t2 ?? ANALYSIS_DEFAULT_T2)));
@@ -759,8 +762,7 @@ export function AnalysisPanel({
   const n2 = Number(digitsOf(t2) || 0);
   const trialAmounts = [Math.floor(n1 / 2), Math.floor((n1 + n2) / 2), n2 + 250_000];
   const trialAmount = trialAmounts[trial - 1] ?? 0;
-  const trialSentence =
-    trial === 1 ? s1 : trial === 2 ? s2 : s3;
+  const trialSentence = trial === 1 ? s1 : trial === 2 ? s2 : s3;
   const tierLabels = [
     t('v2.settings.analysisTierUnder', { amount: shortThreshold(n1) }),
     `${shortThreshold(n1)}–${shortThreshold(n2)}`,
@@ -804,7 +806,12 @@ export function AnalysisPanel({
         style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 4, paddingBottom: 16, gap: 14 }}
+        contentContainerStyle={{
+          paddingHorizontal: 18,
+          paddingTop: 4,
+          paddingBottom: sheetBottom,
+          gap: 14,
+        }}
       >
         <PanelFade delay={160}>
           <View
@@ -813,20 +820,21 @@ export function AnalysisPanel({
               borderWidth: 1,
               borderColor: pal.amber2,
               borderRadius: 24,
-              padding: 16,
+              paddingVertical: 16,
+              paddingHorizontal: 18,
               gap: 6,
             }}
           >
             <Text style={{ ...body(11, 800), letterSpacing: 1.2, color: pal.amberDeep }}>
               {t('v2.settings.analysisPreviewLabel')}
             </Text>
-            <Text style={{ ...body(27, 800), fontWeight: '900', color: pal.ink }}>
+            <Text style={{ ...body(27, 800), fontWeight: '900', lineHeight: 34, color: pal.ink }}>
               {money.full(trialAmount)}
             </Text>
             <Text style={{ ...body(13, 600), color: pal.ink2 }}>
               {t('v2.settings.analysisTrySpend')}
             </Text>
-            <Text style={{ ...body(16.5, 800), lineHeight: 23, color: pal.ink }}>
+            <Text style={{ ...body(16, 800), lineHeight: 23, color: pal.ink }}>
               {t('v2.today.analysisSpent', { amount: money.full(trialAmount) })}
               {', '}
               {trialSentence}
@@ -991,12 +999,10 @@ export function QrBanksPanel({
   const { t } = useI18n();
   const toast = useToast();
   const stored = useQrBankIds();
+  const { sheetBottom } = useDesignInsets();
   const [draft, setDraft] = useState<readonly string[]>(stored);
   const banks = useMemo(
-    () =>
-      QR_BANK_IDS.map((id) => findBank(id)).filter(
-        (bank): bank is BankInfo => bank !== null,
-      ),
+    () => QR_BANK_IDS.map((id) => findBank(id)).filter((bank): bank is BankInfo => bank !== null),
     [],
   );
   const chosen = draft
@@ -1037,7 +1043,12 @@ export function QrBanksPanel({
       <ScrollView
         style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 4, paddingBottom: 16, gap: 14 }}
+        contentContainerStyle={{
+          paddingHorizontal: 18,
+          paddingTop: 4,
+          paddingBottom: sheetBottom,
+          gap: 14,
+        }}
       >
         <PanelFade delay={160}>
           <View style={{ gap: 8 }}>
@@ -1213,10 +1224,9 @@ export function UtilitiesPanel({
 }) {
   const { t } = useI18n();
   const qrBanks = useQrBankIds();
+  const { sheetBottom } = useDesignInsets();
   const widgetStyle = useWidgetStyle();
-  const qrNames = qrBanks
-    .map((id) => findBank(id)?.shortName ?? id)
-    .join(' · ');
+  const qrNames = qrBanks.map((id) => findBank(id)?.shortName ?? id).join(' · ');
   const widgetName =
     widgetStyle === 'today'
       ? t('v2.settings.widgetStyleToday')
@@ -1237,7 +1247,7 @@ export function UtilitiesPanel({
       <ScrollView
         style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 4, paddingBottom: 16 }}
+        contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 4, paddingBottom: sheetBottom }}
       >
         <PanelFade delay={160}>
           <View
@@ -1374,7 +1384,9 @@ function WidgetPreview({
         boxShadow: '0 8px 24px rgba(120,80,10,.10)',
       }}
     >
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+      <View
+        style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}
+      >
         <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
           <Text style={{ ...body(11, 800), letterSpacing: 0.6, color: pal.ink2 }}>
             {data.style === 'today'
@@ -1384,7 +1396,9 @@ function WidgetPreview({
                 : t('v2.settings.widgetStyleQuick').toLocaleUpperCase()}
           </Text>
           {data.style === 'quick' ? null : (
-            <Text style={{ ...body(30, 800), fontWeight: '900', letterSpacing: -0.5, color: pal.ink }}>
+            <Text
+              style={{ ...body(30, 800), fontWeight: '900', letterSpacing: -0.5, color: pal.ink }}
+            >
               {data.style === 'today' ? data.todayTotalText : data.monthTotalText}
             </Text>
           )}
@@ -1411,7 +1425,9 @@ function WidgetPreview({
       ) : null}
       {data.style === 'month' ? (
         <>
-          <Text style={{ ...body(12.5, 600), color: pal.ink2, lineHeight: 18 }}>{data.monthSub}</Text>
+          <Text style={{ ...body(12.5, 600), color: pal.ink2, lineHeight: 18 }}>
+            {data.monthSub}
+          </Text>
           {data.monthUsedFraction !== null && data.monthUsedLabel !== null ? (
             <View style={{ gap: 5 }}>
               <View
@@ -1454,9 +1470,15 @@ function WidgetPreview({
           </View>
           {data.quickRemainingText !== null ? (
             <View
-              style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                alignItems: 'baseline',
+              }}
             >
-              <Text style={{ ...body(12.5, 600), color: pal.ink2 }}>{data.quickRemainingLabel}</Text>
+              <Text style={{ ...body(12.5, 600), color: pal.ink2 }}>
+                {data.quickRemainingLabel}
+              </Text>
               <Text style={{ ...body(13, 800), color: pal.ink }}>{data.quickRemainingText}</Text>
             </View>
           ) : null}

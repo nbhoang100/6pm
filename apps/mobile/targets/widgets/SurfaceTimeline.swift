@@ -178,7 +178,6 @@ struct SurfaceSnapshot: Decodable {
   let month: Month?
   let week: Week?
   let receipt: Receipt?
-  let look: PostcardLook?
   let links: Links?
   let widget: SpendMateWidget?
   let pinnedAt: String?
@@ -205,6 +204,58 @@ struct SurfaceSnapshot: Decodable {
   }
 }
 
+extension SurfaceSnapshot.SpendMateWidget {
+  /// Sample data for the widget gallery: the same demo numbers the app shows
+  /// (today 185.000đ, month 2.450.000đ, day threshold 500.000đ).
+  static func sample() -> SurfaceSnapshot.SpendMateWidget {
+    SurfaceSnapshot.SpendMateWidget(
+      style: "today",
+      todayTotalText: "185.000đ",
+      todayCount: 4,
+      todayLabel: "HÔM NAY · THỨ SÁU 11/12",
+      todaySub: "4 giao dịch hôm nay · gần nhất Cà phê 45.000đ",
+      monthTotalText: "2.450.000đ",
+      monthTotalShort: "2,45M",
+      monthLabel: "THÁNG 12, 2026 · TỔNG CHI THÁNG NÀY",
+      monthFooterLabel: "Tháng 12 đã chi",
+      monthSub: "Tổng chi tháng này",
+      monthLimitText: nil,
+      monthUsedFraction: nil,
+      monthUsedLabel: nil,
+      avgPerDayText: "222.727đ",
+      avgPerDayLabel: "Trung bình mỗi ngày 222.727đ",
+      quickAddLabel: "+ Thêm chi tiêu",
+      quickLabel: "Thêm nhanh",
+      quickRemainingLabel: "Còn lại hôm nay",
+      quickRemainingText: "315.000đ",
+      quickUsedFraction: 0.37,
+      quickUsedLabel: "Đã chi 185.000đ / 500.000đ hôm nay")
+  }
+}
+
+extension SurfaceSnapshot {
+  /// Sample snapshot: only the `widget` part + `links` — enough for the gallery
+  /// to draw a preview with real data, never the "set up" card.
+  static func sample() -> SurfaceSnapshot {
+    SurfaceSnapshot(
+      v: 1,
+      writtenAt: ISO8601DateFormatter().string(from: .now),
+      maxLook: nil,
+      serious: false,
+      entries: [],
+      palettes: [],
+      strings: [:],
+      hideAmounts: nil,
+      jars: nil, streak: nil, month: nil, week: nil, receipt: nil,
+      links: .init(
+        today: "/app", month: "/app", streak: nil,
+        scan: "/app/scan", add: "/app/quick-add",
+        widgetSettings: "/app?tab=settings&panel=widget"),
+      widget: .sample(),
+      pinnedAt: nil)
+  }
+}
+
 private let isoFormatter: ISO8601DateFormatter = {
   let formatter = ISO8601DateFormatter()
   formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
@@ -218,8 +269,6 @@ func surfaceDate(_ iso: String) -> Date? {
 /// One moment of a widget: the stretch of the day it shows, in that stretch's colours.
 struct SurfaceEntry: TimelineEntry {
   enum State {
-    /// The app has not set the month up (or not written anything yet).
-    case setUp
     case day
     /// Past the last stretch the app wrote: the last number, and a nudge to open 6pm.
     case stale
@@ -237,7 +286,6 @@ struct SurfaceEntry: TimelineEntry {
   func text(_ key: String) -> String { snapshot?.text(key) ?? "" }
   var displayFont: String? { snapshot?.strings["font.display"] }
   var card: SurfaceSnapshot.Card? { entry?.card }
-  var look: PostcardLook { snapshot?.look ?? .plain }
   /// The sky is dark this stretch: its ink is light.
   var dark: Bool { tokens["dark"] == "1" }
   var hideAmounts: Bool { snapshot?.hideAmounts == true }
@@ -261,7 +309,7 @@ private let lastStretch: TimeInterval = 24 * 60 * 60
 /// new snapshot on every catch, which reloads it.
 struct SurfaceTimelineProvider: TimelineProvider {
   func placeholder(in context: Context) -> SurfaceEntry {
-    SurfaceEntry(date: .now, state: .setUp, snapshot: nil, entry: nil, tokens: [:])
+    SurfaceEntry(date: .now, state: .day, snapshot: .sample(), entry: nil, tokens: [:])
   }
 
   func getSnapshot(in context: Context, completion: @escaping (SurfaceEntry) -> Void) {
@@ -284,8 +332,7 @@ struct SurfaceTimelineProvider: TimelineProvider {
     let loaded = SurfaceSnapshot.load()
     guard let snapshot = loaded, !snapshot.entries.isEmpty else {
       let entry = SurfaceEntry(
-        date: realNow, state: .setUp, snapshot: loaded, entry: nil,
-        tokens: loaded?.tokens(at: realNow) ?? [:])
+        date: realNow, state: .day, snapshot: .sample(), entry: nil, tokens: [:])
       return Timeline(
         entries: [entry],
         policy: .after(realNow.addingTimeInterval(15 * 60)))

@@ -94,14 +94,8 @@ struct SpendMateView: View {
   let entry: SurfaceEntry
 
   var body: some View {
-    Group {
-      if let widget = entry.snapshot?.widget {
-        SpendMateCard(widget: widget, entry: entry)
-      } else {
-        SetUpView(entry: entry)
-      }
-    }
-    .widgetURL(entry.link(entry.snapshot?.links?.widgetSettings ?? "/app"))
+    SpendMateCard(widget: entry.snapshot?.widget ?? .sample(), entry: entry)
+      .widgetURL(entry.link(entry.snapshot?.links?.widgetSettings ?? "/app"))
   }
 }
 

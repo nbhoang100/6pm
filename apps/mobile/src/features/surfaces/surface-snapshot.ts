@@ -20,6 +20,7 @@ import {
 } from '@6pm/domain';
 import { localeOf, type Language } from '@6pm/i18n';
 
+import { ANALYSIS_DEFAULT_T1, getAnalysisSettings } from '../../data/analysis-settings';
 import { dayOf, periodOf, waitingOf, type MoneySnapshot } from '../../data/money-store';
 import type { I18n } from '../../i18n/i18n';
 import { companionMood } from '../../ui/companion/companion-mood';
@@ -321,6 +322,7 @@ export function surfaceSnapshot(input: SnapshotInput): SurfaceSnapshot {
             money,
             spends: input.monthSpends,
             monthLimit: input.monthLimit ?? null,
+            t1: getAnalysisSettings()?.t1 ?? ANALYSIS_DEFAULT_T1,
             style: input.widgetStyle ?? getWidgetStyle(),
             t,
             language,

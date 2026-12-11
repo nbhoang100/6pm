@@ -483,7 +483,7 @@ export const surfaceSnapshotSchema = z.object({
       monthLabel: z.string(),
       /** "Tháng 12 đã chi" — the footer's left half. */
       monthFooterLabel: z.string(),
-      /** "Chi nhiều nhất: Ăn uống · 512.000đ", or the empty line. */
+      /** "Tổng chi tháng này" — the month style's line under the big number. */
       monthSub: z.string(),
       /** The month limit, formatted — null when no category limit is set. */
       monthLimitText: z.string().nullable(),
@@ -499,8 +499,14 @@ export const surfaceSnapshotSchema = z.object({
       quickAddLabel: z.string(),
       /** "Thêm nhanh" — the Nhanh style's first line. */
       quickLabel: z.string(),
-      /** "Hôm nay đã chi 185.000đ · 4 giao dịch" — the Nhanh style's middle line. */
-      quickSub: z.string(),
+      /** "Còn lại hôm nay" — the Nhanh style's remaining line. */
+      quickRemainingLabel: z.string(),
+      /** "315.000đ" — what is left of the day threshold, null once it is spent. */
+      quickRemainingText: z.string().nullable(),
+      /** Today's spend as a share of the day threshold, 0–1. */
+      quickUsedFraction: z.number().min(0).max(1),
+      /** "Đã chi 185.000đ / 500.000đ hôm nay" — the Nhanh style's progress line. */
+      quickUsedLabel: z.string(),
     })
     .optional(),
   /**

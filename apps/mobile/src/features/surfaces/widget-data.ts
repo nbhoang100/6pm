@@ -6,7 +6,6 @@ import type { WidgetStyle } from '../../data/widget-style';
 import type { MoneySnapshot } from '../../data/money-store';
 import type { I18n } from '../../i18n/i18n';
 import {
-  displayCategoryName,
   isKeptExpense,
   spendTitle,
 } from '../today/home-v2-model';
@@ -35,7 +34,7 @@ export interface WidgetData {
   readonly monthLabel: string;
   /** "Tháng 12 đã chi" — the footer's left half. */
   readonly monthFooterLabel: string;
-  /** "Chi nhiều nhất: Ăn uống · 512.000đ", or the empty line. */
+  /** "Tổng chi tháng này" — the month style's line under the big number. */
   readonly monthSub: string;
   /** The month limit, formatted — null when no category limit is set. */
   readonly monthLimitText: string | null;
@@ -51,8 +50,14 @@ export interface WidgetData {
   readonly quickAddLabel: string;
   /** "Thêm nhanh" — the Nhanh style's first line. */
   readonly quickLabel: string;
-  /** "Hôm nay đã chi 185.000đ · 4 giao dịch" — the Nhanh style's middle line. */
-  readonly quickSub: string;
+  /** "Còn lại hôm nay" — the Nhanh style's remaining line. */
+  readonly quickRemainingLabel: string;
+  /** "315.000đ" — what is left of the day threshold; null once it is spent, and the line hides. */
+  readonly quickRemainingText: string | null;
+  /** Today's spend as a share of the day threshold, 0–1. */
+  readonly quickUsedFraction: number;
+  /** "Đã chi 185.000đ / 500.000đ hôm nay" — the Nhanh style's progress line. */
+  readonly quickUsedLabel: string;
 }
 
 function dateOf(day: string): Date {
@@ -82,6 +87,8 @@ export function widgetDataOf(input: {
   readonly spends: readonly SpendRow[];
   /** The month limit: the user's per-category limits added up, null when none are set. */
   readonly monthLimit: number | null;
+  /** The day threshold (the first analysis threshold, t1): the Nhanh style's 500.000đ. */
+  readonly t1: number;
   readonly style: WidgetStyle;
   readonly t: I18n['t'];
   readonly language: Language;
@@ -106,18 +113,6 @@ export function widgetDataOf(input: {
 
   const monthSpends = kept.filter((s) => s.day.startsWith(monthKey));
   const monthTotal = monthSpends.reduce((sum, s) => sum + Math.abs(s.amount), 0);
-  const byCategory = new Map<string, number>();
-  for (const spend of monthSpends) {
-    byCategory.set(spend.categoryId, (byCategory.get(spend.categoryId) ?? 0) + Math.abs(spend.amount));
-  }
-  let topId: string | null = null;
-  let topAmount = 0;
-  for (const [id, total] of byCategory) {
-    if (total > topAmount) {
-      topId = id;
-      topAmount = total;
-    }
-  }
 
   const monthLong = new Intl.DateTimeFormat(locale, { month: 'long' }).format(
     new Date(year, monthNumber - 1, 15, 12),
@@ -153,13 +148,7 @@ export function widgetDataOf(input: {
     monthTotalShort: format.short(monthTotal),
     monthLabel,
     monthFooterLabel: t('v2.widget.monthSpent', { month: monthParam }),
-    monthSub:
-      topId === null
-        ? t('v2.widget.noSpendsMonth')
-        : t('v2.widget.monthTop', {
-            name: displayCategoryName(categories.get(topId), language),
-            amount: moneyText(topAmount, format),
-          }),
+    monthSub: t('v2.widget.monthTotal'),
     monthLimitText: input.monthLimit === null ? null : moneyText(input.monthLimit, format),
     monthUsedFraction: usedFraction,
     monthUsedLabel:
@@ -172,6 +161,13 @@ export function widgetDataOf(input: {
     }),
     quickAddLabel: `+ ${t('v2.today.menuAdd')}`,
     quickLabel: t('v2.settings.widgetStyleQuick'),
-    quickSub: `${t('v2.today.analysisSpent', { amount: moneyText(todayTotal, format) })} · ${t('v2.widget.todayCount', { count: todayCount })}`,
+    quickRemainingLabel: t('v2.widget.quickRemaining'),
+    quickRemainingText:
+      todayTotal >= input.t1 ? null : moneyText(input.t1 - todayTotal, format),
+    quickUsedFraction: Math.min(1, todayTotal / input.t1),
+    quickUsedLabel: t('v2.widget.quickUsed', {
+      spent: moneyText(todayTotal, format),
+      limit: moneyText(input.t1, format),
+    }),
   };
 }

@@ -1452,11 +1452,39 @@ function WidgetPreview({
           >
             <Text style={{ ...body(16, 800), color: '#fff' }}>{data.quickAddLabel}</Text>
           </View>
-          <Text style={{ ...body(12.5, 600), color: pal.ink2, lineHeight: 18 }}>
-            {t('v2.today.analysisSpent', { amount: data.todayTotalText })}
-            {' · '}
-            {t('v2.widget.todayCount', { count: data.todayCount })}
-          </Text>
+          {data.quickRemainingText !== null ? (
+            <View
+              style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}
+            >
+              <Text style={{ ...body(12.5, 600), color: pal.ink2 }}>{data.quickRemainingLabel}</Text>
+              <Text style={{ ...body(13, 800), color: pal.ink }}>{data.quickRemainingText}</Text>
+            </View>
+          ) : null}
+          <View style={{ gap: 5 }}>
+            <View
+              style={{
+                height: 8,
+                borderRadius: 99,
+                backgroundColor: pal.chip,
+                overflow: 'hidden',
+              }}
+            >
+              <View
+                style={{
+                  height: 8,
+                  borderRadius: 99,
+                  backgroundColor: pal.amber,
+                  width: `${Math.round(data.quickUsedFraction * 100)}%`,
+                }}
+              />
+            </View>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <Text style={{ ...body(11.5, 700), color: pal.ink2 }}>{data.quickUsedLabel}</Text>
+              <Text style={{ ...body(11.5, 700), color: pal.ink2 }}>
+                {`${Math.round(data.quickUsedFraction * 100)}%`}
+              </Text>
+            </View>
+          </View>
         </>
       ) : null}
       {footer}
@@ -1508,18 +1536,21 @@ export function WidgetPanel({
     if (values.length === 0) return null;
     return values.reduce((sum, v) => sum + v, 0);
   }, [limits]);
+  const analysis = useAnalysisSettings();
+  const t1 = analysis?.t1 ?? ANALYSIS_DEFAULT_T1;
   const data = useMemo(
     () =>
       widgetDataOf({
         money,
         spends,
         monthLimit,
+        t1,
         style,
         t,
         language,
         format,
       }),
-    [money, spends, monthLimit, style, t, language, format],
+    [money, spends, monthLimit, t1, style, t, language, format],
   );
   const pick = (next: WidgetStyle) => {
     if (next === style) return;
@@ -1533,6 +1564,7 @@ export function WidgetPanel({
           pal={pal}
           title={t('v2.settings.widgetTitle')}
           sub={t('v2.settings.widgetSubtitle')}
+          chip={widgetStyleName(style, t)}
           onBack={onBack}
         />
       </PanelFade>

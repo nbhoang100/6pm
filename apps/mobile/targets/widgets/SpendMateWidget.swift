@@ -186,10 +186,39 @@ private struct SpendMateCard: View {
               .clipShape(RoundedRectangle(cornerRadius: 16))
           }
         }
-        Text(widget.quickSub)
-          .font(.system(size: 12.5, weight: .semibold))
-          .foregroundStyle(SpendMateColors.muted)
-          .lineLimit(1)
+        if let label = widget.quickRemainingLabel, let remaining = widget.quickRemainingText {
+          HStack {
+            Text(label)
+              .font(.system(size: 12.5, weight: .semibold))
+              .foregroundStyle(SpendMateColors.muted)
+            Spacer()
+            Text(remaining)
+              .font(.system(size: 13, weight: .heavy))
+              .foregroundStyle(SpendMateColors.ink)
+          }
+        }
+        if let fraction = widget.quickUsedFraction, let used = widget.quickUsedLabel {
+          VStack(alignment: .leading, spacing: 5) {
+            GeometryReader { proxy in
+              ZStack(alignment: .leading) {
+                Capsule().fill(SpendMateColors.track)
+                Capsule()
+                  .fill(SpendMateColors.amber)
+                  .frame(width: max(0, proxy.size.width * CGFloat(fraction)))
+              }
+            }
+            .frame(height: 8)
+            HStack {
+              Text(used)
+                .font(.system(size: 11.5, weight: .semibold))
+                .foregroundStyle(SpendMateColors.muted)
+              Spacer()
+              Text("\(Int(fraction * 100))%")
+                .font(.system(size: 11.5, weight: .semibold))
+                .foregroundStyle(SpendMateColors.muted)
+            }
+          }
+        }
       }
       Spacer(minLength: 0)
       Divider()

@@ -155,7 +155,14 @@ struct SurfaceSnapshot: Decodable {
     let avgPerDayLabel: String
     let quickAddLabel: String
     let quickLabel: String
-    let quickSub: String
+    /// "Còn lại hôm nay" — the Nhanh style's remaining line.
+    let quickRemainingLabel: String?
+    /// "315.000đ" — what is left of the day threshold; nil once it is spent, and the line hides.
+    let quickRemainingText: String?
+    /// Today's spend as a share of the day threshold, 0–1.
+    let quickUsedFraction: Double?
+    /// "Đã chi 185.000đ / 500.000đ hôm nay" — the Nhanh style's progress line.
+    let quickUsedLabel: String?
   }
 
   let v: Int

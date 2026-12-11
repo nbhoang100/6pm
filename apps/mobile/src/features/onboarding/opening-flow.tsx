@@ -32,6 +32,7 @@ import {
   saveProfileName,
 } from '../../data/profile-name';
 import { useI18n } from '../../i18n/i18n';
+import { monthPill } from '../../i18n/month-labels';
 import { Symbol } from '../../ui/icons/symbol';
 import type { SymbolName } from '../../ui/icons/symbols.generated';
 import { useDesignInsets } from '../../ui/layout/design-insets';
@@ -379,6 +380,7 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
   const busy = useRef(false);
   const trimmed = normalizeProfileName(name);
   const month = new Date().getMonth() + 1;
+  const monthKey = `${now.getFullYear()}-${String(month).padStart(2, '0')}`;
   // The demo card on the welcome step bobs gently, on the same curve as the
   // home cat (V2Cat): ±4pt, ~3.5s cycle, still when reduced motion is on.
   const demoBob = useSharedValue(0);
@@ -548,7 +550,22 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
 
   const welcome = (
     <View style={{ flex: 1 }}>
-      <View style={{ height: 280, position: 'relative' }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginBottom: 12,
+        }}
+      >
+        <Text style={{ ...body(12, 800), letterSpacing: 2.2, color: pal.ink2 }}>
+          SPEND<Text style={{ color: pal.amber }}>MATE</Text>
+        </Text>
+        <Text style={{ ...body(12, 800), letterSpacing: 1.6, color: pal.ink3 }}>
+          {monthPill(monthKey, language)}
+        </Text>
+      </View>
+      <View style={{ height: 256, position: 'relative' }}>
         <View
           style={{
             position: 'absolute',
@@ -671,7 +688,7 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
           </View>
         </Animated.View>
         <View style={{ position: 'absolute', right: -2, top: 6, zIndex: 3 }}>
-          <Cat width={150} openEyes />
+          <Cat width={140} openEyes />
         </View>
         <View
           style={{
@@ -1156,7 +1173,7 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
           flex: 1,
           width: column,
           alignSelf: 'center',
-          paddingTop: top(12),
+          paddingTop: top(60),
           paddingBottom: bottom(22),
         }}
       >

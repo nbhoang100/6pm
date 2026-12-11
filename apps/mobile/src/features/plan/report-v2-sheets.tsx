@@ -440,21 +440,21 @@ export function CategoryDetail({
           {row.limit ? t('v2.report.editLimit') : t('v2.report.setLimit')}
         </Text>
       </PressScale>
-      <Text
-        style={{
-          ...body(12.5, 600),
-          lineHeight: 19,
-          color: progress.over ? pal.red : pal.ink2,
-          marginTop: 10,
-        }}
-      >
-        {row.limit
-          ? t('v2.report.limitCurrent', {
-              limit: moneyText(row.limit),
-              percent: Math.round(progress.percent ?? 0),
-            })
-          : t('v2.report.limitHint')}
-      </Text>
+      {row.limit ? (
+        <Text
+          style={{
+            ...body(12.5, 600),
+            lineHeight: 19,
+            color: progress.over ? pal.red : pal.ink2,
+            marginTop: 10,
+          }}
+        >
+          {t('v2.report.limitCurrent', {
+            limit: moneyText(row.limit),
+            percent: Math.round(progress.percent ?? 0),
+          })}
+        </Text>
+      ) : null}
       <PressScale
         scaleTo={0.97}
         accessibilityRole="button"

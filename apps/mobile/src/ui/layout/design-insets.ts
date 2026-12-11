@@ -36,6 +36,31 @@ export function designBottom(designPx: number, inset: number, android: boolean):
 }
 
 /**
+ * The floating tab bar: 64 pt tall, standing 26 pt off the bottom edge (its design offsets,
+ * in `features/home/tab-bar` and `features/home/home-shell`). It floats over every home page
+ * and every sheet drawn inside one, so nothing interactive may sit in its band, and no
+ * scrolling content may show in the strip under it.
+ */
+export const TAB_BAR_HEIGHT = 64;
+export const TAB_BAR_BOTTOM = 26;
+/** Breathing room between the top of the tab bar and the nearest content above it. */
+export const TAB_BAR_GAP = 16;
+
+/** How far the top of the floating tab bar sits above the bottom edge, on a screen whose bottom inset is `inset`. */
+export function tabBarTopOffset(inset: number, android: boolean): number {
+  return designBottom(TAB_BAR_BOTTOM, inset, android) + TAB_BAR_HEIGHT;
+}
+
+/**
+ * The bottom padding a sheet or panel drawn inside a home page needs so its foot clears the
+ * tab bar: the tab bar's band plus breathing room. Sheets drawn above everything (a real
+ * `Modal`, a route sheet) do not use this — nothing floats over them.
+ */
+export function sheetBottomOffset(inset: number, android: boolean): number {
+  return tabBarTopOffset(inset, android) + TAB_BAR_GAP;
+}
+
+/**
  * Converts the prototype's offsets from the screen edge into this phone's: exact on the design
  * device, shifted by the difference in safe area on every other. `rail` is the width of the
  * status column down the right edge on the iPhone Duo, 0 on every other iPhone.
@@ -44,9 +69,12 @@ export function useDesignInsets() {
   const insets = useSafeAreaInsets();
   const rail = insets.top === 0 && insets.right > 0 ? insets.right : 0;
   const topInset = rail > 0 ? SIDE_STATUS_TOP : insets.top;
+  const android = Platform.OS === 'android';
   return {
     top: (designPx: number) => designPx + topInset - DESIGN_TOP,
-    bottom: (designPx: number) => designBottom(designPx, insets.bottom, Platform.OS === 'android'),
+    bottom: (designPx: number) => designBottom(designPx, insets.bottom, android),
+    tabBarTop: tabBarTopOffset(insets.bottom, android),
+    sheetBottom: sheetBottomOffset(insets.bottom, android),
     rail,
     insets,
   };

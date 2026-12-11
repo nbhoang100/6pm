@@ -128,4 +128,22 @@ describe('diary v2 model', () => {
     expect(diarySourceLabel(spend({ source: 'qr' }))).toBe('Quét QR');
     expect(diaryDayLabel('2026-12-10')).toBe('Thứ Năm, 10/12/2026');
   });
+
+  it('labels source and day in the interface language', () => {
+    expect(diarySourceLabel(spend({}), 'en')).toBe('Entered by hand');
+    expect(diarySourceLabel(spend({ source: 'qr' }), 'en')).toBe('QR scan');
+    expect(diarySourceLabel(spend({ source: 'email' }), 'en')).toBe('Email');
+    expect(diarySourceLabel(spend({ source: 'applePay' }), 'en')).toBe('Apple Pay');
+    // The test VM's ICU writes the English date day-first; iOS writes it month-first
+    // ("Thursday, 12/10/2026") — both are the same Intl weekday date in the language.
+    expect(diaryDayLabel('2026-12-10', 'en')).toBe('Thursday, 10/12/2026');
+  });
+
+  it('keeps the person’s words and translates a bare category title', () => {
+    expect(diarySpendTitle(spend({}), category, 'en')).toBe('Trà sữa');
+    expect(diarySpendTitle(spend({ note: null, merchant: '' }), category, 'en')).toBe(
+      'Food & drink',
+    );
+    expect(diarySpendTitle(spend({ note: null, merchant: '' }), category)).toBe('Ăn uống');
+  });
 });

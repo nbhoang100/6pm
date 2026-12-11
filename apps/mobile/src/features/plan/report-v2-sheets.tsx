@@ -12,6 +12,8 @@ import { haptics } from '../../ui/haptics';
 import { Symbol } from '../../ui/icons/symbol';
 import { PressScale } from '../../ui/primitives/press-scale';
 import { body, mono } from '../../ui/type/fonts';
+import { useI18n } from '../../i18n/i18n';
+import { monthName, monthPill, monthTitleSentence } from '../../i18n/month-labels';
 import {
   amountOfDigits,
   digitsOfAmount,
@@ -20,21 +22,24 @@ import {
 } from '../today/home-v2-model';
 import { CancelSaveRow, CategoryBadge, NumericKeypad, type V2Pal } from '../today/spendmate-v2-ui';
 import { limitProgress } from './report-v2-model';
-import { moneyText, monthPill, monthTitle, type ReportCategoryRow } from './report-v2-parts';
+import { moneyText, type ReportCategoryRow } from './report-v2-parts';
 
 export function SheetShell({
   pal,
   dark,
   bottomPadding,
   onClose,
+  maxHeight = '92%',
   children,
 }: {
   readonly pal: V2Pal;
   readonly dark: boolean;
   readonly bottomPadding: number;
   readonly onClose: () => void;
+  readonly maxHeight?: string;
   readonly children: React.ReactNode;
 }) {
+  const { t } = useI18n();
   return (
     <View style={{ position: 'absolute', inset: 0, zIndex: 40, justifyContent: 'flex-end' }}>
       <Animated.View
@@ -48,7 +53,7 @@ export function SheetShell({
       >
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Đóng"
+          accessibilityLabel={t('v2.common.close')}
           onPress={onClose}
           style={{ flex: 1 }}
         />
@@ -58,7 +63,7 @@ export function SheetShell({
         exiting={SlideOutDown.duration(240).reduceMotion(ReduceMotion.System)}
         accessibilityViewIsModal
         style={{
-          maxHeight: '92%',
+          maxHeight,
           backgroundColor: pal.surface,
           borderTopLeftRadius: 28,
           borderTopRightRadius: 28,
@@ -107,6 +112,7 @@ export function LimitSheet({
   readonly onSave: (amount: number) => void;
   readonly onDelete: () => void;
 }) {
+  const { t, language } = useI18n();
   const [digits, setDigits] = useState(() => digitsOfAmount(row.limit ?? 0));
   const amount = amountOfDigits(digits);
   const onKey = (key: AmountKey) => {
@@ -114,13 +120,19 @@ export function LimitSheet({
     setDigits((value) => pressAmountKey(value, key));
   };
   return (
-    <SheetShell pal={pal} dark={dark} bottomPadding={bottomPadding} onClose={onClose}>
+    <SheetShell
+      pal={pal}
+      dark={dark}
+      bottomPadding={bottomPadding}
+      maxHeight="94%"
+      onClose={onClose}
+    >
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Text style={{ ...body(17, 800), color: pal.ink, flex: 1 }}>Đặt hạn mức</Text>
+        <Text style={{ ...body(17, 800), color: pal.ink, flex: 1 }}>{t('v2.report.setLimit')}</Text>
         <PressScale
           scaleTo={0.9}
           accessibilityRole="button"
-          accessibilityLabel="Đóng đặt hạn mức"
+          accessibilityLabel={t('v2.report.closeLimitSheet')}
           onPress={onClose}
           style={{
             width: 32,
@@ -133,7 +145,7 @@ export function LimitSheet({
             justifyContent: 'center',
           }}
         >
-          <Symbol name="close" size={16} color={pal.ink2} />
+          <Symbol name="close" size={14} color={pal.ink2} />
         </PressScale>
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11, marginTop: 14 }}>
@@ -141,7 +153,7 @@ export function LimitSheet({
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={{ ...body(16, 800), color: pal.ink }}>{row.name}</Text>
           <Text style={{ ...body(12.5, 600), color: pal.ink2 }}>
-            Đã chi {monthPill(monthKey)}:{' '}
+            {t('v2.report.spentInMonth', { month: monthPill(monthKey, language) })}
             <Text style={{ ...mono(12.5, 600), color: pal.ink }}>{moneyText(row.total)}</Text>
           </Text>
         </View>
@@ -161,7 +173,11 @@ export function LimitSheet({
         <Text
           numberOfLines={1}
           adjustsFontSizeToFit
-          style={{ ...mono(30, 600), color: amount > 0 ? pal.ink : pal.ink3 }}
+          style={{
+            ...mono(30, 600),
+            color: amount > 0 ? pal.ink : pal.ink2,
+            opacity: amount > 0 ? 1 : 0.55,
+          }}
         >
           {moneyText(amount)}
         </Text>
@@ -175,7 +191,7 @@ export function LimitSheet({
           accessibilityRole="button"
           onPress={onDelete}
           style={{
-            height: 46,
+            minHeight: 48,
             borderRadius: 16,
             borderWidth: 1,
             borderColor: pal.line,
@@ -185,13 +201,13 @@ export function LimitSheet({
             marginTop: 12,
           }}
         >
-          <Text style={{ ...body(14.5, 800), color: pal.red }}>Xóa hạn mức</Text>
+          <Text style={{ ...body(15, 800), color: pal.red }}>{t('v2.report.deleteLimit')}</Text>
         </PressScale>
       ) : null}
       <View style={{ marginTop: 12 }}>
         <CancelSaveRow
           pal={pal}
-          saveLabel="Lưu hạn mức"
+          saveLabel={t('v2.report.saveLimit')}
           saveDisabled={amount <= 0}
           onCancel={onClose}
           onSave={() => onSave(amount)}
@@ -218,11 +234,12 @@ export function MonthPickerSheet({
   readonly onClose: () => void;
   readonly onSelect: (monthKey: string) => void;
 }) {
+  const { t, language } = useI18n();
   const [year, setYear] = useState(() => Number(monthKey.slice(0, 4)));
   return (
     <SheetShell pal={pal} dark={dark} bottomPadding={bottomPadding} onClose={onClose}>
       <Text style={{ ...body(17, 800), color: pal.ink, textAlign: 'center' }}>
-        Chọn Tháng & Năm
+        {t('v2.report.pickMonthYear')}
       </Text>
       <View
         style={{
@@ -230,7 +247,8 @@ export function MonthPickerSheet({
           alignItems: 'center',
           justifyContent: 'center',
           gap: 18,
-          marginVertical: 14,
+          marginTop: 12,
+          marginBottom: 14,
         }}
       >
         {[-1, 1].map((by) =>
@@ -239,11 +257,11 @@ export function MonthPickerSheet({
               key="prev"
               scaleTo={0.9}
               accessibilityRole="button"
-              accessibilityLabel="Năm trước"
+              accessibilityLabel={t('v2.common.prevYear')}
               onPress={() => setYear((value) => value - 1)}
               style={yearButton(pal)}
             >
-              <Text style={{ ...body(18, 800), color: pal.ink2 }}>‹</Text>
+              <Text style={{ ...body(17, 800), color: pal.ink2 }}>‹</Text>
             </PressScale>
           ) : (
             <View key="year" style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
@@ -253,11 +271,11 @@ export function MonthPickerSheet({
               <PressScale
                 scaleTo={0.9}
                 accessibilityRole="button"
-                accessibilityLabel="Năm sau"
+                accessibilityLabel={t('v2.common.nextYear')}
                 onPress={() => setYear((value) => value + 1)}
                 style={yearButton(pal)}
               >
-                <Text style={{ ...body(18, 800), color: pal.ink2 }}>›</Text>
+                <Text style={{ ...body(17, 800), color: pal.ink2 }}>›</Text>
               </PressScale>
             </View>
           ),
@@ -282,7 +300,7 @@ export function MonthPickerSheet({
                     flex: 1,
                     minHeight: 44,
                     borderRadius: 14,
-                    borderWidth: current && !selected ? 1.5 : 1,
+                    borderWidth: 1,
                     borderColor: selected || current ? pal.amber : pal.line,
                     backgroundColor: selected ? pal.amber : pal.surface3,
                     alignItems: 'center',
@@ -295,7 +313,7 @@ export function MonthPickerSheet({
                       color: selected ? '#FFFFFF' : current ? pal.amberDeep : pal.ink,
                     }}
                   >
-                    Thg {month}
+                    {monthName(month, language)}
                   </Text>
                 </PressScale>
               );
@@ -316,7 +334,7 @@ export function MonthPickerSheet({
           experimental_backgroundImage: pal.gradient,
         }}
       >
-        <Text style={{ ...body(15, 800), color: '#FFFFFF' }}>Về Tháng Hiện Tại</Text>
+        <Text style={{ ...body(15, 800), color: '#FFFFFF' }}>{t('v2.report.currentMonth')}</Text>
       </PressScale>
       <PressScale
         scaleTo={0.97}
@@ -330,10 +348,10 @@ export function MonthPickerSheet({
           backgroundColor: pal.surface3,
           alignItems: 'center',
           justifyContent: 'center',
-          marginTop: 10,
+          marginTop: 16,
         }}
       >
-        <Text style={{ ...body(15, 800), color: pal.ink2 }}>Đóng</Text>
+        <Text style={{ ...body(15, 800), color: pal.ink }}>{t('v2.common.close')}</Text>
       </PressScale>
     </SheetShell>
   );
@@ -368,6 +386,7 @@ export function CategoryDetail({
   readonly onClose: () => void;
   readonly onLimit: () => void;
 }) {
+  const { t, language } = useI18n();
   const progress = limitProgress(row.total, row.limit);
   const barPercent = row.limit ? Math.min(100, progress.percent ?? 100) : row.share;
   return (
@@ -376,20 +395,23 @@ export function CategoryDetail({
         <CategoryBadge spec={row.spec} category={row.category} dark={dark} size={42} />
         <Text style={{ ...body(17, 800), color: pal.ink, flex: 1 }}>{row.name}</Text>
       </View>
-      <Text style={{ ...mono(24, 600), color: pal.ink, marginTop: 10 }}>
+      <Text style={{ ...mono(24, 600), color: pal.ink, marginTop: 14 }}>
         {moneyText(row.total)}
       </Text>
       <Text style={{ ...body(13, 600), color: pal.ink2, marginTop: 2 }}>
         {row.total > 0
-          ? `Chiếm ${Math.round(row.share)}% tổng chi tiêu của ${monthTitle(monthKey).toLowerCase()}`
-          : `Chưa có khoản chi nào trong ${monthTitle(monthKey).toLowerCase()}`}
+          ? t('v2.report.detailShare', {
+              share: Math.round(row.share),
+              month: monthTitleSentence(monthKey, language),
+            })
+          : t('v2.report.detailEmpty', { month: monthTitleSentence(monthKey, language) })}
       </Text>
       <View
         style={{
           height: 7,
           borderRadius: 99,
-          backgroundColor: pal.surface2,
-          marginTop: 14,
+          backgroundColor: pal.track,
+          marginTop: 11,
           overflow: 'hidden',
         }}
       >
@@ -415,7 +437,7 @@ export function CategoryDetail({
         }}
       >
         <Text style={{ ...body(15, 800), color: '#FFFFFF' }}>
-          {row.limit ? 'Sửa hạn mức' : 'Đặt hạn mức'}
+          {row.limit ? t('v2.report.editLimit') : t('v2.report.setLimit')}
         </Text>
       </PressScale>
       <Text
@@ -427,8 +449,11 @@ export function CategoryDetail({
         }}
       >
         {row.limit
-          ? `Hạn mức hiện tại ${moneyText(row.limit)} · đã chi ${Math.round(progress.percent ?? 0)}% hạn mức.`
-          : 'Hạn mức giúp boss để ý khi chi gần hết ngân sách của hạng mục này trong tháng.'}
+          ? t('v2.report.limitCurrent', {
+              limit: moneyText(row.limit),
+              percent: Math.round(progress.percent ?? 0),
+            })
+          : t('v2.report.limitHint')}
       </Text>
       <PressScale
         scaleTo={0.97}
@@ -442,10 +467,10 @@ export function CategoryDetail({
           backgroundColor: pal.surface3,
           alignItems: 'center',
           justifyContent: 'center',
-          marginTop: 14,
+          marginTop: 16,
         }}
       >
-        <Text style={{ ...body(15, 800), color: pal.ink2 }}>Đóng</Text>
+        <Text style={{ ...body(15, 800), color: pal.ink }}>{t('v2.common.close')}</Text>
       </PressScale>
     </SheetShell>
   );

@@ -1,6 +1,8 @@
 import type { CategoryRow, SpendRow } from '@6pm/domain';
+import { t, type Language } from '@6pm/i18n';
 
 import { displayCategoryName, isKeptExpense } from '../today/home-v2-model';
+import { dayLabel } from '../../i18n/month-labels';
 
 export type DiaryV2Filter = 'chi' | 'photo';
 
@@ -15,16 +17,6 @@ export interface DiaryV2Day {
   readonly spends: readonly SpendRow[];
 }
 
-const WEEKDAYS = [
-  'Chủ Nhật',
-  'Thứ Hai',
-  'Thứ Ba',
-  'Thứ Tư',
-  'Thứ Năm',
-  'Thứ Sáu',
-  'Thứ Bảy',
-] as const;
-
 const pad = (value: number) => String(value).padStart(2, '0');
 
 /** Vietnamese search folding: case and accents (including đ) do not matter. */
@@ -37,7 +29,11 @@ export function foldDiarySearch(value: string): string {
     .trim();
 }
 
-export function diarySpendTitle(spend: SpendRow, category: CategoryRow | undefined): string {
+export function diarySpendTitle(
+  spend: SpendRow,
+  category: CategoryRow | undefined,
+  language: Language = 'vi',
+): string {
   const note = spend.note?.trim();
   const merchant = spend.merchant.trim();
   // Item 1 saves the category as merchant and the person's words as note; older
@@ -49,7 +45,7 @@ export function diarySpendTitle(spend: SpendRow, category: CategoryRow | undefin
   ) {
     return note;
   }
-  return merchant || note || displayCategoryName(category);
+  return merchant || note || displayCategoryName(category, language);
 }
 
 export function diarySpendNote(spend: SpendRow, category: CategoryRow | undefined): string | null {
@@ -62,25 +58,26 @@ export function diarySpendNote(spend: SpendRow, category: CategoryRow | undefine
   return null;
 }
 
-export function diarySourceLabel(spend: SpendRow): string {
+/** Where a spend came from, in the interface language. */
+export function diarySourceLabel(spend: SpendRow, language: Language = 'vi'): string {
   switch (spend.source) {
     case 'manual':
     case 'cash':
-      return 'Tự nhập';
+      return t(language, 'v2.diary.source.manual');
     case 'voice':
-      return 'Giọng nói';
+      return t(language, 'v2.diary.source.voice');
     case 'qr':
-      return 'Quét QR';
+      return t(language, 'v2.diary.source.qr');
     case 'shared':
-      return 'Chia sẻ';
+      return t(language, 'v2.diary.source.shared');
     case 'email':
-      return 'Email';
+      return t(language, 'v2.diary.source.email');
     case 'applePay':
-      return 'Apple Pay';
+      return t(language, 'v2.diary.source.applePay');
     case 'alert':
-      return 'Thông báo ngân hàng';
+      return t(language, 'v2.diary.source.alert');
     case 'import':
-      return 'Mang lịch sử theo';
+      return t(language, 'v2.diary.source.import');
   }
 }
 
@@ -90,10 +87,11 @@ export function diaryTimeText(iso: string): string {
   return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-export function diaryDayLabel(day: string): string {
+/** "Thứ Sáu, 11/12/2026" in the interface language, for day group titles. */
+export function diaryDayLabel(day: string, language: Language = 'vi'): string {
   const date = new Date(`${day}T12:00:00`);
   if (Number.isNaN(date.getTime())) return day;
-  return `${WEEKDAYS[date.getDay()]}, ${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`;
+  return dayLabel(date, language);
 }
 
 export function diaryMoneyText(amount: number): string {

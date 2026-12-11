@@ -4,11 +4,13 @@ import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import type { CategoryRow, SpendRow } from '@6pm/domain';
 
 import { photoUri } from '../../data/device-photo-files';
+import { useI18n } from '../../i18n/i18n';
+import { dayLabel } from '../../i18n/month-labels';
 import { useDesignInsets } from '../../ui/layout/design-insets';
 import { Symbol } from '../../ui/icons/symbol';
 import { PressScale } from '../../ui/primitives/press-scale';
 import { body } from '../../ui/type/fonts';
-import { displayCategoryName } from './home-v2-model';
+import { displayCategoryName, spendTitle } from './home-v2-model';
 import { CategoryBadge, V2Cat, v2Pal } from './spendmate-v2-ui';
 
 const pad = (value: number) => String(value).padStart(2, '0');
@@ -18,8 +20,6 @@ const timeText = (iso: string) => {
   const date = new Date(iso);
   return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 };
-const spendTitle = (spend: SpendRow, category: CategoryRow | undefined) =>
-  spend.note?.trim() || spend.merchant?.trim() || displayCategoryName(category);
 
 function PhotoViewer({
   uri,
@@ -32,7 +32,8 @@ function PhotoViewer({
   readonly subtitle: string;
   readonly onClose: () => void;
 }) {
-  const { bottom, insets } = useDesignInsets();
+  const { t } = useI18n();
+  const { insets, sheetBottom } = useDesignInsets();
   return (
     <View
       accessibilityViewIsModal
@@ -43,19 +44,19 @@ function PhotoViewer({
         backgroundColor: 'rgba(10,6,2,.94)',
         paddingHorizontal: 18,
         paddingTop: insets.top + 64,
-        paddingBottom: bottom(112),
+        paddingBottom: sheetBottom,
       }}
     >
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Đóng ảnh"
+        accessibilityLabel={t('v2.common.closePhoto')}
         onPress={onClose}
         style={{ position: 'absolute', inset: 0 }}
       />
       <PressScale
         scaleTo={0.9}
         accessibilityRole="button"
-        accessibilityLabel="Đóng ảnh"
+        accessibilityLabel={t('v2.common.closePhoto')}
         onPress={onClose}
         style={{
           position: 'absolute',
@@ -113,8 +114,10 @@ export function DayDetail({
   readonly onCamera: () => void;
   readonly onAdd: () => void;
 }) {
+  const { t, language } = useI18n();
   const pal = v2Pal(dark);
-  const { bottom } = useDesignInsets();
+  // Drawn inside the home page, under the floating tab bar: its foot clears the bar.
+  const { sheetBottom } = useDesignInsets();
   const [tab, setTab] = useState<'list' | 'timeline'>('list');
   const [viewing, setViewing] = useState<{
     uri: string;
@@ -123,9 +126,7 @@ export function DayDetail({
   } | null>(null);
   const date = dateOfDay(day);
   const total = spends.reduce((sum, spend) => sum + Math.abs(spend.amount), 0);
-  const weekday = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'][
-    date.getDay()
-  ];
+  const title = dayLabel(date, language);
 
   return (
     <View
@@ -140,7 +141,7 @@ export function DayDetail({
     >
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Đóng chi tiết ngày"
+        accessibilityLabel={t('v2.common.closeDay')}
         onPress={onClose}
         style={{ position: 'absolute', inset: 0 }}
       />
@@ -153,7 +154,7 @@ export function DayDetail({
           borderColor: pal.line,
           paddingHorizontal: 18,
           paddingTop: 14,
-          paddingBottom: bottom(112),
+          paddingBottom: sheetBottom,
           gap: 12,
           boxShadow: pal.shadow,
         }}
@@ -168,11 +169,9 @@ export function DayDetail({
           }}
         />
         <View style={{ alignItems: 'center', gap: 2 }}>
-          <Text style={{ ...body(18, 800), color: pal.ink, textAlign: 'center' }}>
-            {weekday}, {date.getDate()}/{date.getMonth() + 1}/{date.getFullYear()}
-          </Text>
+          <Text style={{ ...body(18, 800), color: pal.ink, textAlign: 'center' }}>{title}</Text>
           <Text style={{ ...body(11, 800), letterSpacing: 1.3, color: pal.ink3, marginTop: 6 }}>
-            TỔNG CHI NGÀY
+            {t('v2.common.dayTotal')}
           </Text>
           <Text style={{ ...body(27, 800), fontWeight: '900', color: pal.red }}>
             {moneyText(total)}
@@ -190,8 +189,8 @@ export function DayDetail({
         >
           {(
             [
-              ['list', 'Danh sách'],
-              ['timeline', 'Timeline'],
+              ['list', t('v2.common.listTab')],
+              ['timeline', t('v2.common.timelineTab')],
             ] as const
           ).map(([key, label]) => {
             const selected = tab === key;
@@ -239,7 +238,7 @@ export function DayDetail({
               }}
             >
               <V2Cat width={76} />
-              <Text style={{ ...body(14.5, 700), color: pal.ink2 }}>Ngày này chưa có chi tiêu</Text>
+              <Text style={{ ...body(14.5, 700), color: pal.ink2 }}>{t('v2.today.dayEmpty')}</Text>
             </View>
           ) : tab === 'list' ? (
             spends.map((spend) => {
@@ -261,10 +260,10 @@ export function DayDetail({
                   <CategoryBadge category={category} dark={dark} size={42} />
                   <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                     <Text numberOfLines={1} style={{ ...body(14.5, 800), color: pal.ink }}>
-                      {spendTitle(spend, category)}
+                      {spendTitle(spend, category, language)}
                     </Text>
                     <Text numberOfLines={1} style={{ ...body(12, 600), color: pal.ink2 }}>
-                      {displayCategoryName(category)} · {timeText(spend.at)}
+                      {displayCategoryName(category, language)} · {timeText(spend.at)}
                     </Text>
                   </View>
                   <Text style={{ ...body(14.5, 800), color: pal.red }}>
@@ -277,7 +276,7 @@ export function DayDetail({
             spends.map((spend, index) => {
               const category = categories.get(spend.categoryId);
               const photos = photosBySpend.get(spend.id) ?? [];
-              const title = spendTitle(spend, category);
+              const title = spendTitle(spend, category, language);
               return (
                 <View key={spend.id} style={{ flexDirection: 'row', gap: 10 }}>
                   <Text
@@ -338,7 +337,7 @@ export function DayDetail({
                           {title}
                         </Text>
                         <Text numberOfLines={1} style={{ ...body(12, 600), color: pal.ink2 }}>
-                          {displayCategoryName(category)} · {timeText(spend.at)}
+                          {displayCategoryName(category, language)} · {timeText(spend.at)}
                         </Text>
                       </View>
                       <Text style={{ ...body(14.5, 800), color: pal.red }}>
@@ -352,7 +351,7 @@ export function DayDetail({
                             key={name}
                             scaleTo={0.96}
                             accessibilityRole="imagebutton"
-                            accessibilityLabel={`Xem ảnh ${title}`}
+                            accessibilityLabel={t('v2.today.viewPhoto', { title })}
                             onPress={() =>
                               setViewing({
                                 uri: photoUri(name),
@@ -390,7 +389,7 @@ export function DayDetail({
           <PressScale
             scaleTo={0.96}
             accessibilityRole="button"
-            accessibilityLabel="Chụp ảnh cho ngày này"
+            accessibilityLabel={t('v2.today.cameraForThisDay')}
             onPress={onCamera}
             style={{
               width: 54,
@@ -422,7 +421,9 @@ export function DayDetail({
             }}
           >
             <Symbol name="add" size={20} color="#FFFFFF" />
-            <Text style={{ ...body(15, 800), color: '#FFFFFF' }}>+ Thêm chi tiêu ngày này</Text>
+            <Text style={{ ...body(15, 800), color: '#FFFFFF' }}>
+              {t('v2.today.addForThisDay')}
+            </Text>
           </PressScale>
         </View>
       </View>

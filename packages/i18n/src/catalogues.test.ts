@@ -17,7 +17,9 @@ import { zhHansSameAsEnglish } from './zh-hans';
 
 /** What each language writes exactly as English does, beyond the shared list. */
 const sameAsEnglish: { readonly [L in Exclude<Language, 'en'>]: readonly string[] } = {
-  vi: [],
+  // 'Euro' is the word Vietnamese uses for the currency too; 'Timeline' and
+  // 'Internet' are the words Vietnamese uses for those too.
+  vi: ['Euro', 'Timeline', 'Internet'],
   'zh-Hans': zhHansSameAsEnglish,
   ja: jaSameAsEnglish,
   ko: koSameAsEnglish,

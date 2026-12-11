@@ -12,6 +12,8 @@ import { setHomeDark, useHomeDark } from '../../data/home-theme';
 import { moveHomeMonth, setHomeMonth, useHomeMonth } from '../../data/home-month';
 import { useMoney } from '../../data/money-provider';
 import type { MoneyStore } from '../../data/money-store';
+import { useI18n } from '../../i18n/i18n';
+import { monthPill } from '../../i18n/month-labels';
 import { haptics } from '../../ui/haptics';
 import { Symbol } from '../../ui/icons/symbol';
 import { useDesignInsets } from '../../ui/layout/design-insets';
@@ -21,7 +23,7 @@ import { useToast } from '../../ui/toast/toast-host';
 import { body } from '../../ui/type/fonts';
 import { shareCsv } from '../export/share-csv';
 import { useHomePageScroll } from '../home/home-scroll';
-import { resolveV2Categories } from '../today/home-v2-model';
+import { displayCategoryName, resolveV2CategoriesWithExtras } from '../today/home-v2-model';
 import { v2Pal, type V2Pal } from '../today/spendmate-v2-ui';
 import { ReportPig } from './report-pig';
 import { CategoryDetail, LimitSheet, MonthPickerSheet } from './report-v2-sheets';
@@ -31,7 +33,6 @@ import {
   StatCard,
   TrendSection,
   moneyText,
-  monthPill,
   shortMoney,
   type ReportCategoryRow,
 } from './report-v2-parts';
@@ -67,13 +68,14 @@ export function ReportV2({
   readonly scrollRef: AnimatedRef<Animated.ScrollView>;
   readonly active?: boolean;
 }) {
+  const { t, language } = useI18n();
   const snap = useMoney();
   const toast = useToast();
   const dark = useHomeDark();
   const pal = v2Pal(dark);
   const monthKey = useHomeMonth();
   const limits = useCategoryLimits();
-  const { bottom, insets } = useDesignInsets();
+  const { bottom, insets, sheetBottom } = useDesignInsets();
   const onScroll = useHomePageScroll('plan');
   const [exporting, setExporting] = useState(false);
   const [tab, setTab] = useState<ReportTab>('month');
@@ -106,9 +108,14 @@ export function ReportV2({
     [monthKey, snap.categories, spends],
   );
   const rows = useMemo<ReportCategoryRow[]>(() => {
-    const resolved = resolveV2Categories(snap.categories)
+    // Extras added in Settings sort after the eight built-ins, in their own order.
+    const orderOf = (key: string) => {
+      const index = ORDER.indexOf(key);
+      return index === -1 ? ORDER.length : index;
+    };
+    const resolved = resolveV2CategoriesWithExtras(snap.categories)
       .slice()
-      .sort((a, b) => ORDER.indexOf(a.spec.key) - ORDER.indexOf(b.spec.key));
+      .sort((a, b) => orderOf(a.spec.key) - orderOf(b.spec.key));
     const otherId = resolved.find(({ spec }) => spec.key === 'other')?.row.id;
     const known = new Set(resolved.map(({ row }) => row.id));
     const mappedTotals = new Map<string, number>();
@@ -120,7 +127,7 @@ export function ReportV2({
       const total = mappedTotals.get(row.id) ?? 0;
       return {
         id: row.id,
-        name: spec.label,
+        name: displayCategoryName(row, language),
         total,
         share: report.total > 0 ? (total / report.total) * 100 : 0,
         color: DONUT_COLORS[spec.key] ?? spec.lightFg,
@@ -144,12 +151,12 @@ export function ReportV2({
   const detailRow = rows.find((row) => row.id === detailId) ?? null;
   const limitRow = rows.find((row) => row.id === limitId) ?? null;
   const headerHeight = insets.top + 112;
-  const sheetBottom = bottom(24);
+  // Sheets sit inside this page under the floating tab bar: their foot clears it (`sheetBottom`).
 
   const exportExcel = async () => {
     if (exporting) return;
     if (report.count === 0) {
-      toast('Tháng này chưa có chi tiêu để xuất Excel');
+      toast(t('v2.report.exportEmpty'));
       return;
     }
     setExporting(true);
@@ -157,10 +164,17 @@ export function ReportV2({
       const names = new Map(rows.map((row) => [row.id, row.name]));
       await shareCsv(
         `SpendMate-Bao-cao-${monthKey}.csv`,
-        monthExpenseCsv(spends, snap.categories, monthKey, names),
+        monthExpenseCsv(
+          spends,
+          snap.categories,
+          monthKey,
+          names,
+          t('v2.report.csvHeader'),
+          t('v2.today.otherCategory'),
+        ),
       );
     } catch {
-      toast('Chưa xuất được Excel, Boss thử lại nhé');
+      toast(t('v2.report.exportFailed'));
     } finally {
       setExporting(false);
     }
@@ -173,7 +187,7 @@ export function ReportV2({
   const removeLimit = (row: ReportCategoryRow) => {
     deleteCategoryLimit(row.id);
     setLimitId(null);
-    toast(`Đã xóa hạn mức ${row.name}`);
+    toast(t('v2.report.limitRemoved', { name: row.name }));
   };
 
   return (
@@ -232,7 +246,7 @@ export function ReportV2({
                   scaleTo={0.94}
                   disabled={exporting}
                   accessibilityRole="button"
-                  accessibilityLabel="Xuất Excel"
+                  accessibilityLabel={t('v2.report.exportExcel')}
                   onPress={() => void exportExcel()}
                   style={{
                     position: 'absolute',
@@ -252,7 +266,7 @@ export function ReportV2({
                 >
                   <Symbol name="download" size={13} color={pal.amberDeep} />
                   <Text style={{ ...body(12.5, 800), color: pal.amberDeep }}>
-                    {exporting ? 'Đang xuất…' : 'Excel'}
+                    {exporting ? t('v2.report.exporting') : t('v2.report.excel')}
                   </Text>
                 </PressScale>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 8 }}>
@@ -262,11 +276,11 @@ export function ReportV2({
                     total={report.total}
                     onPress={() => {
                       if (topRow) setDetailId(topRow.id);
-                      else toast('Tháng này chưa có chi tiêu');
+                      else toast(t('v2.report.noSpendToast'));
                     }}
                   />
                   <View style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end' }}>
-                    <ReportPig width={112} />
+                    <ReportPig width={128} />
                   </View>
                 </View>
                 <View
@@ -302,23 +316,24 @@ export function ReportV2({
                       ))
                   ) : (
                     <Text style={{ ...body(12, 600), color: pal.ink2 }}>
-                      Chưa có chi tiêu trong tháng này
+                      {t('v2.report.noSpendMonth')}
                     </Text>
                   )}
                 </View>
               </View>
 
-              <View style={{ flexDirection: 'row', gap: 12 }}>
+              <View style={{ flexDirection: 'row', gap: 12, marginTop: 2 }}>
                 <StatCard
                   pal={pal}
-                  label="TB MỖI NGÀY"
+                  label={t('v2.report.statAvgDay')}
                   value={shortMoney(report.averagePerDay)}
                   color={pal.red}
                 />
                 <StatCard
                   pal={pal}
-                  label="CHI NHIỀU NHẤT"
+                  label={t('v2.report.statTop')}
                   value={topRow?.name ?? '—'}
+                  size={17}
                   color={dark ? '#5B9BF0' : '#2F7DE1'}
                 />
               </View>
@@ -341,7 +356,7 @@ export function ReportV2({
                     flex: 1,
                   }}
                 >
-                  TỶ TRỌNG HẠNG MỤC CHI TIÊU
+                  {t('v2.report.shareTitle')}
                 </Text>
                 <View
                   style={{
@@ -361,8 +376,8 @@ export function ReportV2({
                   <TextInput
                     value={search}
                     onChangeText={setSearch}
-                    placeholder="Tìm kiếm"
-                    accessibilityLabel="Tìm kiếm hạng mục"
+                    placeholder={t('v2.report.searchPlaceholder')}
+                    accessibilityLabel={t('v2.report.searchCategory')}
                     placeholderTextColor={pal.ink3}
                     returnKeyType="search"
                     style={{
@@ -386,7 +401,7 @@ export function ReportV2({
                     paddingVertical: 22,
                   }}
                 >
-                  Không tìm thấy hạng mục nào.
+                  {t('v2.report.noCategoryFound')}
                 </Text>
               ) : (
                 visibleRows.map((row) => (
@@ -442,12 +457,12 @@ export function ReportV2({
               flex: 1,
             }}
           >
-            Báo cáo
+            {t('v2.report.title')}
           </Text>
           <PressScale
             scaleTo={0.9}
             accessibilityRole="button"
-            accessibilityLabel="Đổi sáng tối"
+            accessibilityLabel={t('v2.common.toggleTheme')}
             onPress={() => {
               haptics.tick();
               setHomeDark(!dark);
@@ -478,11 +493,18 @@ export function ReportV2({
               boxShadow: pal.shadow,
             }}
           >
-            <MonthArrow label="Tháng trước" text="‹" pal={pal} onPress={() => moveHomeMonth(-1)} />
+            <MonthArrow
+              label={t('v2.common.prevMonth')}
+              text="‹"
+              pal={pal}
+              onPress={() => moveHomeMonth(-1)}
+            />
             <PressScale
               scaleTo={0.97}
               accessibilityRole="button"
-              accessibilityLabel={`Chọn tháng, đang là ${monthPill(monthKey)}`}
+              accessibilityLabel={t('v2.common.pickMonth', {
+                month: monthPill(monthKey, language),
+              })}
               onPress={() => setMonthPickerOpen(true)}
               style={{
                 height: 26,
@@ -492,10 +514,15 @@ export function ReportV2({
               }}
             >
               <Text style={{ fontSize: 14, fontWeight: '800', color: pal.ink }}>
-                {monthPill(monthKey)}
+                {monthPill(monthKey, language)}
               </Text>
             </PressScale>
-            <MonthArrow label="Tháng sau" text="›" pal={pal} onPress={() => moveHomeMonth(1)} />
+            <MonthArrow
+              label={t('v2.common.nextMonth')}
+              text="›"
+              pal={pal}
+              onPress={() => moveHomeMonth(1)}
+            />
           </View>
         </View>
         <View
@@ -511,8 +538,8 @@ export function ReportV2({
         >
           {(
             [
-              ['month', 'Tháng này'],
-              ['trend', 'Xu hướng'],
+              ['month', t('v2.report.tabMonth')],
+              ['trend', t('v2.report.tabTrend')],
             ] as const
           ).map(([value, label]) => (
             <PressScale
@@ -576,7 +603,7 @@ export function ReportV2({
           onSave={(amount) => {
             setCategoryLimit(limitRow.id, amount);
             setLimitId(null);
-            toast(`Đã đặt hạn mức ${moneyText(amount)} cho ${limitRow.name}`);
+            toast(t('v2.report.limitSaved', { amount: moneyText(amount), name: limitRow.name }));
           }}
         />
       ) : null}

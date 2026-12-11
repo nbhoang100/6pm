@@ -1,14 +1,12 @@
 import { ScrollView, Text, View } from 'react-native';
-import Animated, {
-  ReduceMotion,
-  SlideInRight,
-  SlideOutRight,
-} from 'react-native-reanimated';
+import Animated, { ReduceMotion, SlideInRight, SlideOutRight } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Language } from '@6pm/i18n';
 
+import { useI18n } from '../../i18n/i18n';
 import { Symbol } from '../../ui/icons/symbol';
+import { useDesignInsets } from '../../ui/layout/design-insets';
 import { PressScale } from '../../ui/primitives/press-scale';
 import { PaperEdge } from '../../ui/paper-edge';
 import { body } from '../../ui/type/fonts';
@@ -18,6 +16,7 @@ import {
   V2_THEME_PREVIEWS,
   type SettingsCategoryCell,
   type V2LanguageChoice,
+  type V2ThemePreview,
 } from './settings-v2-model';
 import { CategoryCell, V2Chip, V2IconBadge, V2Row } from './settings-v2-parts';
 import { ThemePreviewCard } from './settings-v2-theme-card';
@@ -49,11 +48,12 @@ function PanelContainer({
 }
 
 function PanelBackButton({ pal, onBack }: { readonly pal: V2Pal; readonly onBack: () => void }) {
+  const { t } = useI18n();
   return (
     <PressScale
       scaleTo={0.9}
       accessibilityRole="button"
-      accessibilityLabel="Quay lại Cài đặt"
+      accessibilityLabel={t('v2.settings.backToSettings')}
       onPress={onBack}
       style={{
         width: 40,
@@ -101,7 +101,15 @@ function PanelHeader({
     >
       <PanelBackButton pal={pal} onBack={onBack} />
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text numberOfLines={1} style={{ ...body(titleSize, 800), color: pal.ink }}>
+        <Text
+          numberOfLines={1}
+          style={{
+            ...body(titleSize, 800),
+            fontWeight: '900',
+            letterSpacing: -0.4,
+            color: pal.ink,
+          }}
+        >
           {title}
         </Text>
         {sub ? (
@@ -132,13 +140,14 @@ export function CategoriesPanel({
   readonly onEdit: (cell: SettingsCategoryCell) => void;
   readonly onAdd: () => void;
 }) {
-  const safe = useSafeAreaInsets();
+  const { t } = useI18n();
+  const { sheetBottom } = useDesignInsets();
   return (
     <PanelContainer pal={pal}>
       <PanelHeader
         pal={pal}
-        title="Danh mục chi tiêu"
-        sub={`${cells.length} danh mục đang dùng`}
+        title={t('v2.settings.categoriesTitle')}
+        sub={t('v2.settings.categoriesCount', { count: cells.length })}
         chip={String(cells.length)}
         onBack={onBack}
       />
@@ -147,7 +156,7 @@ export function CategoriesPanel({
         contentContainerStyle={{
           paddingHorizontal: 18,
           paddingTop: 4,
-          paddingBottom: safe.bottom + 28,
+          paddingBottom: sheetBottom,
         }}
       >
         <View style={{ gap: 7 }}>
@@ -184,7 +193,9 @@ export function CategoriesPanel({
           }}
         >
           <Symbol name="add" size={19} color="#ffffff" />
-          <Text style={{ ...body(15.5, 800), color: '#ffffff' }}>Thêm danh mục</Text>
+          <Text style={{ ...body(15.5, 800), color: '#ffffff' }}>
+            {t('v2.settings.addCategory')}
+          </Text>
         </PressScale>
         <Text
           style={{
@@ -195,7 +206,7 @@ export function CategoriesPanel({
             marginHorizontal: 4,
           }}
         >
-          Bấm vào một danh mục để sửa tên, đổi icon hoặc xóa.
+          {t('v2.settings.categoriesHint')}
         </Text>
       </ScrollView>
     </PanelContainer>
@@ -220,7 +231,8 @@ export function LanguagePanel({
   readonly onBack: () => void;
   readonly onSave: () => void;
 }) {
-  const safe = useSafeAreaInsets();
+  const { t } = useI18n();
+  const { sheetBottom } = useDesignInsets();
   return (
     <PanelContainer pal={pal}>
       <View
@@ -236,9 +248,16 @@ export function LanguagePanel({
           <PanelBackButton pal={pal} onBack={onBack} />
         </View>
         <Text
-          style={{ ...body(22, 800), color: pal.ink, flex: 1, textAlign: 'center' }}
+          style={{
+            ...body(22, 800),
+            fontWeight: '900',
+            letterSpacing: -0.4,
+            color: pal.ink,
+            flex: 1,
+            textAlign: 'center',
+          }}
         >
-          Ngôn ngữ
+          {t('settings.language')}
         </Text>
         <PressScale
           scaleTo={0.92}
@@ -251,7 +270,9 @@ export function LanguagePanel({
             paddingVertical: 8,
           }}
         >
-          <Text style={{ ...body(16.5, 800), color: pal.amberDeep }}>Lưu</Text>
+          <Text style={{ ...body(16.5, 800), color: pal.amberDeep }}>
+            {t('settings.page.save')}
+          </Text>
         </PressScale>
       </View>
       <ScrollView
@@ -259,7 +280,7 @@ export function LanguagePanel({
         contentContainerStyle={{
           paddingHorizontal: 18,
           paddingTop: 4,
-          paddingBottom: safe.bottom + 28,
+          paddingBottom: sheetBottom,
         }}
       >
         <View
@@ -274,7 +295,7 @@ export function LanguagePanel({
         >
           {V2_LANGUAGE_CHOICES.map((choice, index) => {
             const on = choice === draft;
-            const label = choice === null ? 'Theo điện thoại' : ownName(choice);
+            const label = choice === null ? t('settings.languagePhone') : ownName(choice);
             const sub = choice === null ? phoneOwnName : undefined;
             return (
               <PressScale
@@ -296,9 +317,7 @@ export function LanguagePanel({
                 }}
               >
                 <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text
-                    style={{ ...body(16.5, on ? 800 : 600), color: pal.ink, lineHeight: 21 }}
-                  >
+                  <Text style={{ ...body(16.5, on ? 800 : 600), color: pal.ink, lineHeight: 21 }}>
                     {label}
                   </Text>
                   {sub ? (
@@ -352,12 +371,13 @@ export function PrivacyPanel({
   readonly onHistory: () => void;
   readonly onExport: () => void;
 }) {
-  const safe = useSafeAreaInsets();
+  const { t } = useI18n();
+  const { sheetBottom } = useDesignInsets();
   return (
     <PanelContainer pal={pal}>
       <PanelHeader
         pal={pal}
-        title="Quyền riêng tư và bảo mật"
+        title={t('settings.group.privacySecurity')}
         titleSize={20}
         onBack={onBack}
         right={<View style={{ width: 40 }} />}
@@ -367,7 +387,7 @@ export function PrivacyPanel({
         contentContainerStyle={{
           paddingHorizontal: 18,
           paddingTop: 16,
-          paddingBottom: safe.bottom + 28,
+          paddingBottom: sheetBottom,
         }}
       >
         <View style={{ position: 'relative' }}>
@@ -405,11 +425,12 @@ export function PrivacyPanel({
                 ...body(11.5, 800),
                 color: pal.ink3,
                 letterSpacing: 2.6,
+                textTransform: 'uppercase',
                 paddingHorizontal: 18,
                 paddingTop: 20,
               }}
             >
-              DỮ LIỆU
+              {t('settings.group.data')}
             </Text>
             <View
               style={{
@@ -427,9 +448,9 @@ export function PrivacyPanel({
               dark={dark}
               tone="blue"
               icon="cloud"
-              label="Sao lưu"
-              sub="Sẽ có ở phiên bản sau"
-              chip="Đang cập nhật"
+              label={t('backup.title')}
+              sub={t('v2.settings.comingSoonSub')}
+              chip={t('v2.settings.comingSoon')}
               chipUpdate
               chevron={false}
               first
@@ -440,9 +461,9 @@ export function PrivacyPanel({
               dark={dark}
               tone="tan"
               icon="history"
-              label="Mang lịch sử theo"
-              sub="Sẽ có ở phiên bản sau"
-              chip="Đang cập nhật"
+              label={t('v2.settings.carryHistory')}
+              sub={t('v2.settings.comingSoonSub')}
+              chip={t('v2.settings.comingSoon')}
               chipUpdate
               chevron={false}
               onPress={onHistory}
@@ -452,7 +473,7 @@ export function PrivacyPanel({
               dark={dark}
               tone="mint"
               icon="download"
-              label="Xuất dữ liệu"
+              label={t('export.title')}
               chip="CSV · Sheets"
               onPress={onExport}
             />
@@ -476,9 +497,11 @@ export function PrivacyPanel({
         >
           <V2IconBadge tone="mint" dark={dark} icon="verified" />
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={{ ...body(15, 700), color: pal.ink }}>100% Riêng tư</Text>
+            <Text style={{ ...body(15, 700), color: pal.ink }}>
+              {t('v2.settings.fullyPrivate')}
+            </Text>
             <Text style={{ ...body(12), color: pal.ink2, marginTop: 2, lineHeight: 17 }}>
-              Hoạt động offline · Dữ liệu lưu trên máy bạn
+              {t('v2.settings.privateSub')}
             </Text>
           </View>
         </View>
@@ -495,15 +518,16 @@ export function ThemesPanel({
 }: {
   readonly pal: V2Pal;
   readonly onBack: () => void;
-  readonly onPick: (name: string) => void;
+  readonly onPick: (theme: V2ThemePreview) => void;
 }) {
-  const safe = useSafeAreaInsets();
+  const { t } = useI18n();
+  const { sheetBottom } = useDesignInsets();
   return (
     <PanelContainer pal={pal}>
       <PanelHeader
         pal={pal}
-        title="Tuỳ chọn theme"
-        sub="10 theme sắp ra mắt"
+        title={t('v2.settings.themeOptions')}
+        sub={t('v2.settings.themeCountComing', { count: 10 })}
         chip="10"
         onBack={onBack}
       />
@@ -512,13 +536,13 @@ export function ThemesPanel({
         contentContainerStyle={{
           paddingHorizontal: 18,
           paddingTop: 4,
-          paddingBottom: safe.bottom + 28,
+          paddingBottom: sheetBottom,
         }}
       >
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
           {V2_THEME_PREVIEWS.map((theme) => (
-            <View key={theme.name} style={{ width: '48%', flexGrow: 1 }}>
-              <ThemePreviewCard pal={pal} theme={theme} onPress={() => onPick(theme.name)} />
+            <View key={theme.id} style={{ width: '48%', flexGrow: 1 }}>
+              <ThemePreviewCard pal={pal} theme={theme} onPress={() => onPick(theme)} />
             </View>
           ))}
         </View>
@@ -532,7 +556,7 @@ export function ThemesPanel({
             marginHorizontal: 4,
           }}
         >
-          Cả 10 theme sẽ mở ở phiên bản sau.
+          {t('v2.settings.themesComingNote', { count: 10 })}
         </Text>
       </ScrollView>
     </PanelContainer>

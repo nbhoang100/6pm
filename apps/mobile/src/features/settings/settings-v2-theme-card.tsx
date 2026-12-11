@@ -1,5 +1,6 @@
 import { Text, View } from 'react-native';
 
+import { useI18n } from '../../i18n/i18n';
 import { Symbol } from '../../ui/icons/symbol';
 import { PressScale } from '../../ui/primitives/press-scale';
 import { body } from '../../ui/type/fonts';
@@ -19,11 +20,13 @@ export function ThemePreviewCard({
   readonly theme: V2ThemePreview;
   readonly onPress: () => void;
 }) {
+  const { t } = useI18n();
+  const themeName = t(theme.nameKey);
   return (
     <PressScale
       scaleTo={0.97}
       accessibilityRole="button"
-      accessibilityLabel={`Theme ${theme.name} — đang cập nhật, sẽ có ở phiên bản sau`}
+      accessibilityLabel={t('v2.settings.themeComing', { name: themeName })}
       onPress={onPress}
       style={{
         borderWidth: 1,
@@ -121,7 +124,15 @@ export function ThemePreviewCard({
             >
               <Symbol name="restaurant" size={10} color={theme.accent} />
             </View>
-            <View style={{ width: 42, height: 5, borderRadius: 99, backgroundColor: theme.ink, opacity: 0.5 }} />
+            <View
+              style={{
+                width: 42,
+                height: 5,
+                borderRadius: 99,
+                backgroundColor: theme.ink,
+                opacity: 0.5,
+              }}
+            />
             <Text style={{ ...body(7.5, 800), color: theme.accent, marginLeft: 'auto' }}>45k</Text>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -138,7 +149,15 @@ export function ThemePreviewCard({
             >
               <Symbol name="shopping_bag" size={10} color={theme.accent2} />
             </View>
-            <View style={{ width: 30, height: 5, borderRadius: 99, backgroundColor: theme.ink, opacity: 0.5 }} />
+            <View
+              style={{
+                width: 30,
+                height: 5,
+                borderRadius: 99,
+                backgroundColor: theme.ink,
+                opacity: 0.5,
+              }}
+            />
             <Text style={{ ...body(7.5, 800), color: theme.accent, marginLeft: 'auto' }}>120k</Text>
           </View>
         </View>
@@ -176,7 +195,7 @@ export function ThemePreviewCard({
       </View>
       <View style={{ paddingHorizontal: 4, paddingTop: 9, paddingBottom: 3 }}>
         <Text numberOfLines={1} style={{ ...body(14.5, 800), color: pal.ink }}>
-          {theme.name}
+          {themeName}
         </Text>
         <View
           style={{
@@ -188,10 +207,11 @@ export function ThemePreviewCard({
             borderRadius: 999,
           }}
         >
-          <Text style={{ ...body(10.5, 800), color: pal.amberDeep }}>Đang cập nhật</Text>
+          <Text style={{ ...body(10.5, 800), color: pal.amberDeep }}>
+            {t('v2.settings.comingSoon')}
+          </Text>
         </View>
       </View>
     </PressScale>
   );
 }
-

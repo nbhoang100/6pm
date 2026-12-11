@@ -61,6 +61,8 @@ import { importSketchEnglish, importSketchMomo } from '../en-import';
 export { esAndroid } from './android';
 
 /** Spanish: every key of the English catalogue. */
+import { esV2 } from './v2';
+
 export const es: Catalogue = {
   ...esMaxCodes,
   ...esOnboarding,
@@ -120,6 +122,7 @@ export const es: Catalogue = {
   ...esSeason,
   ...esNotifications,
   ...esFunnel,
+  ...esV2,
 };
 
 /**
@@ -131,6 +134,8 @@ export const esSameAsEnglish: readonly string[] = [
   'App',
   'Apps',
   'General',
+  // 'Internet' is the word Spanish uses too.
+  'Internet',
   'Log to 6pm',
   'No',
   'Personal',

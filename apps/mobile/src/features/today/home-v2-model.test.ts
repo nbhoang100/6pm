@@ -8,7 +8,9 @@ import {
   monthExpenseTotal,
   pressAmountKey,
   resolveV2Categories,
+  resolveV2CategoriesWithExtras,
   shortTotalChip,
+  spendTitle,
 } from './home-v2-model';
 
 const category = (over: Partial<CategoryRow>): CategoryRow => ({
@@ -76,6 +78,74 @@ describe('resolveV2Categories', () => {
   });
 });
 
+describe('resolveV2CategoriesWithExtras', () => {
+  it('keeps the eight sketch categories first, then the person’s extras in order', () => {
+    const resolved = resolveV2CategoriesWithExtras([
+      category({}),
+      category({ id: 'drinks', name: 'Đồ uống', icon: 'local_cafe', sort: 2 }),
+      category({ id: 'gifts', name: 'Quà tặng', icon: 'card_giftcard', sort: 1 }),
+    ]);
+    expect(resolved.map((item) => item.spec.key)).toEqual([
+      'food',
+      'home',
+      'transport',
+      'shopping',
+      'fun',
+      'health',
+      'bills',
+      'other',
+      'gifts',
+      'drinks',
+    ]);
+    expect(resolved.map((item) => item.row.id)).toEqual([
+      'food',
+      'home',
+      'transport',
+      'shopping',
+      'fun',
+      'health',
+      'bills',
+      'other',
+      'gifts',
+      'drinks',
+    ]);
+  });
+
+  it('gives an extra the row’s own name and icon, on the “Khác” pastel', () => {
+    const rows = [category({ id: 'custom-1', name: 'Cà phê', icon: 'local_cafe', sort: 0 })];
+    const extras = resolveV2CategoriesWithExtras(rows).slice(8);
+    expect(extras).toHaveLength(1);
+    expect(extras[0]?.spec.label).toBe('Cà phê');
+    expect(extras[0]?.spec.icon).toBe('local_cafe');
+    expect(extras[0]?.row.id).toBe('custom-1');
+    expect(extras[0]?.makeCategory).toBeUndefined();
+    const other = resolveV2Categories(rows).find((item) => item.spec.key === 'other');
+    expect(extras[0]?.spec.lightBg).toBe(other?.spec.lightBg);
+    expect(extras[0]?.spec.darkFg).toBe(other?.spec.darkFg);
+  });
+
+  it('falls back to the grid icon when the row’s icon is not shipped', () => {
+    const rows = [category({ id: 'custom-1', name: 'Lạ', icon: 'no_such_icon', sort: 0 })];
+    expect(resolveV2CategoriesWithExtras(rows).slice(8)[0]?.spec.icon).toBe('grid_view');
+  });
+
+  it('leaves archived and not-daily categories out of Add Expense', () => {
+    const rows = [
+      category({ id: 'gone', name: 'Cũ', icon: 'star', sort: 0, archivedAt: '2026-01-01' }),
+      category({ id: 'work', name: 'Việc', icon: 'work', sort: 1, countsDaily: false }),
+    ];
+    const ids = resolveV2CategoriesWithExtras(rows).map((item) => item.row.id);
+    expect(ids).not.toContain('gone');
+    expect(ids).not.toContain('work');
+  });
+
+  it('does not change the eight on their own', () => {
+    const resolved = resolveV2CategoriesWithExtras([category({})]);
+    expect(resolved).toHaveLength(8);
+    expect(resolved[0]?.row.id).toBe('food');
+  });
+});
+
 describe('monthExpenseTotal', () => {
   it('counts kept expenses of the viewed month only, never income or pending', () => {
     expect(
@@ -97,6 +167,45 @@ describe('shortTotalChip', () => {
     expect(shortTotalChip(1_367_444)).toBe('1,4M tháng này');
     expect(shortTotalChip(65_000)).toBe('65k tháng này');
     expect(shortTotalChip(0)).toBe('0đ tháng này');
+  });
+
+  it('reads in the interface language, with its decimal mark', () => {
+    expect(shortTotalChip(1_367_444, 'en')).toBe('1.4M this month');
+    expect(shortTotalChip(65_000, 'en')).toBe('65k this month');
+    expect(shortTotalChip(0, 'en')).toBe('0đ this month');
+  });
+});
+
+describe('displayCategoryName', () => {
+  it('reads the sketch label in the interface language', () => {
+    expect(displayCategoryName(category({}), 'en')).toBe('Food & drink');
+    expect(displayCategoryName(category({ id: 'transport', name: 'Đi lại' }), 'en')).toBe(
+      'Getting around',
+    );
+    expect(displayCategoryName(category({ id: 'other', name: 'Khác' }), 'en')).toBe('Other');
+  });
+
+  it('keeps a person’s own renamed category, and reads a missing row as Other', () => {
+    expect(displayCategoryName(category({ name: 'Cà phê sáng' }), 'en')).toBe('Cà phê sáng');
+    expect(displayCategoryName(undefined, 'en')).toBe('Other');
+    expect(displayCategoryName(undefined)).toBe('Khác');
+  });
+});
+
+describe('spendTitle', () => {
+  it('prefers the note, then the shop, then the category', () => {
+    expect(spendTitle(spend({ note: 'Trà sữa' }), category({}))).toBe('Trà sữa');
+    expect(spendTitle(spend({ note: null, merchant: 'Highlands' }), category({}))).toBe(
+      'Highlands',
+    );
+    expect(spendTitle(spend({ note: null, merchant: '' }), category({}))).toBe('Ăn uống');
+  });
+
+  it('translates a merchant that is only the saved category label', () => {
+    expect(spendTitle(spend({ note: null, merchant: 'Ăn uống' }), category({}), 'en')).toBe(
+      'Food & drink',
+    );
+    expect(spendTitle(spend({ note: null, merchant: 'Ăn uống' }), category({}))).toBe('Ăn uống');
   });
 });
 

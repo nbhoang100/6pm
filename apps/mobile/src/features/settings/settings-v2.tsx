@@ -1,6 +1,6 @@
 import { getLocales } from 'expo-localization';
 import { useRouter } from 'expo-router';
-import { useContext, useMemo, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Linking, Platform, Text, View } from 'react-native';
 import Animated, { type AnimatedRef } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,6 +13,7 @@ import { deviceCaptureLog } from '../../data/device-capture-log';
 import { useCategoryActions, type CategoryInput } from '../../data/category-actions';
 import { useMoney, useMoneyStore } from '../../data/money-provider';
 import { devicePhotoFiles } from '../../data/device-photo-files';
+import { readOpeningState } from '../../data/opening-state';
 import { normalizeProfileName, saveProfileName } from '../../data/profile-name';
 import { settingsActions } from '../../data/settings-actions';
 import { setHomeDark, useHomeDark } from '../../data/home-theme';
@@ -20,6 +21,7 @@ import { useDeleteBackup } from '../../features/backup/use-backup';
 import { useCompanionSettingsStore } from '../../features/companion/companion-settings-provider';
 import { useExportSpends } from '../../features/export/use-export-spends';
 import { useLookSettingsStore } from '../../features/looks/look-settings-provider';
+import { useHomePageShown } from '../../features/home/home-page';
 import { askForReminders, cancelCloseReminder } from '../../features/onboarding/close-reminder';
 import { planJarsOf } from '../../features/plan/plan-view';
 import { deviceMaxChannel } from '../../features/purchases/max-codes/device-max-channel';
@@ -27,7 +29,10 @@ import {
   reloadNotificationSettings,
   useNotificationSettings,
 } from '../../features/reminders/notification-prefs';
-import { refreshReminderPermission, useReminderPermission } from '../../features/reminders/reminder-permission';
+import {
+  refreshReminderPermission,
+  useReminderPermission,
+} from '../../features/reminders/reminder-permission';
 import { installedVersion, UpdateContext } from '../../features/updates/update-host';
 import { useI18n } from '../../i18n/i18n';
 import { useMoneyFormat } from '../../money/use-money-format';
@@ -46,12 +51,7 @@ import {
   type V2LanguageChoice,
 } from './settings-v2-model';
 import { ProBanner, SettingsFooter, V2Group, V2Row } from './settings-v2-parts';
-import {
-  CategoriesPanel,
-  LanguagePanel,
-  PrivacyPanel,
-  ThemesPanel,
-} from './settings-v2-panels';
+import { CategoriesPanel, LanguagePanel, PrivacyPanel, ThemesPanel } from './settings-v2-panels';
 import { CategorySheet, type CategorySheetMode } from './settings-v2-category-sheet';
 import {
   CurrencySheet,
@@ -82,16 +82,18 @@ export function SettingsContent({
 }) {
   const router = useRouter();
   const safe = useSafeAreaInsets();
-  const { bottom } = useDesignInsets();
+  const { bottom, sheetBottom } = useDesignInsets();
   const dark = useHomeDark();
   const pal = v2Pal(dark);
   /** The props every V2 row and sheet carries. */
   const rowProps = { pal, dark };
-  const sheetProps = { pal, dark, bottomPadding: bottom(16) };
+  // The sheets are drawn inside this page, under the floating tab bar: their foot clears it.
+  const sheetProps = { pal, dark, bottomPadding: sheetBottom };
   const { t, language, chosen, setLanguage } = useI18n();
   const toast = useToast();
   const snap = useMoney();
   const store = useMoneyStore();
+  const shown = useHomePageShown();
   const money = useMoneyFormat();
   const actions = useMemo(() => settingsActions(store, devicePhotoFiles), [store]);
   const catActions = useCategoryActions();
@@ -109,16 +111,42 @@ export function SettingsContent({
   const reminders = useReminderPermission();
   const notif = useNotificationSettings();
   const notifRequesting = useRef(false);
+  const adoptedName = useRef(false);
 
   const version = installedVersion();
-  const dateLine = headerDateLine(snap.today);
+  const dateLine = headerDateLine(snap.today, language);
+
+  /**
+   * The notification switch reads the phone's own answer, not a copy kept here: the
+   * permission store starts unanswered, so without a fresh read it would show off even
+   * after onboarding was granted it. Read it whenever this tab comes on screen.
+   */
+  useEffect(() => {
+    if (shown) void refreshReminderPermission();
+  }, [shown]);
+
+  /**
+   * A name given in the opening flow belongs on the plan, where this row and Home read
+   * it from. If it never landed there — the row would read "Chưa đặt" for a name Boss
+   * already gave — adopt the opening flow's own copy once, then never again.
+   */
+  useEffect(() => {
+    if (adoptedName.current || snap.plan === null || snap.plan.displayName) return;
+    void readOpeningState().then((state) => {
+      // Only mark the adoption done once the read has finished: if the read
+      // fails, the flag stays down so a later run can try again.
+      adoptedName.current = true;
+      const name = normalizeProfileName(state?.name ?? '');
+      if (name) void saveProfileName(store, snap.today, name).catch(() => undefined);
+    });
+  }, [store, snap.plan, snap.today]);
   const ownName = (value: Language) => translate(value, 'settings.languageName');
   const phoneLanguage = useMemo(
     () => pickLanguage(getLocales().map((locale) => locale.languageTag)),
     [],
   );
   const phoneOwnName = ownName(phoneLanguage);
-  const langChip = languageChipLabel(chosen, ownName);
+  const langChip = languageChipLabel(chosen, ownName, t('settings.languagePhone'));
 
   const liveCategories = useMemo(
     () => snap.categories.filter((category) => category.archivedAt === null),
@@ -154,21 +182,17 @@ export function SettingsContent({
         if (notif.settings !== null) {
           notif.update({ on: { payday: true, capture: true, close: true, reminders: true } });
         }
-        toast('Đã bật thông báo');
+        toast(t('v2.settings.notificationsOnToast'));
       } catch {
-        Alert.alert(
-          t('settings.notifications'),
-          t('notify.settings.offSub'),
-          [
-            { text: t('common.done') },
-            {
-              text: t('notify.settings.offInSettings'),
-              onPress: () => {
-                void Linking.openSettings().catch(() => undefined);
-              },
+        Alert.alert(t('settings.notifications'), t('notify.settings.offSub'), [
+          { text: t('common.done') },
+          {
+            text: t('notify.settings.offInSettings'),
+            onPress: () => {
+              void Linking.openSettings().catch(() => undefined);
             },
-          ],
-        );
+          },
+        ]);
       } finally {
         notifRequesting.current = false;
       }
@@ -176,7 +200,7 @@ export function SettingsContent({
       if (notif.settings !== null) {
         notif.update({ on: { payday: false, capture: false, close: false, reminders: false } });
       }
-      toast('Đã tắt thông báo');
+      toast(t('v2.settings.notificationsOffToast'));
     }
   };
 
@@ -189,25 +213,23 @@ export function SettingsContent({
   const savingsGoal = savingsJars.reduce((sum, j) => sum + j.pot.goal, 0);
   const savingsRatio = savingsGoal > 0 ? Math.min(1, savingsSaved / savingsGoal) : 0;
   const tetRatio =
-    tetJar !== null && tetJar.pot.goal > 0
-      ? Math.min(1, tetJar.saved / tetJar.pot.goal)
-      : 0;
+    tetJar !== null && tetJar.pot.goal > 0 ? Math.min(1, tetJar.saved / tetJar.pot.goal) : 0;
 
-  const soon = (label: string) => toast(`${label} đang cập nhật — phiên bản sau nhé`);
+  const soon = (label: string) => toast(t('v2.settings.comingSoonToast', { label }));
 
   const saveName = (name: string) => {
     setSheet(null);
     void saveProfileName(store, snap.today, name)
-      .then(() => toast(`Đã lưu tên “${normalizeProfileName(name)}”`))
-      .catch(() => toast('Không lưu được tên'));
+      .then(() => toast(t('v2.settings.nameSaved', { name: normalizeProfileName(name) })))
+      .catch(() => toast(t('v2.settings.nameSaveFailed')));
   };
 
   const saveLanguage = () => {
     setLanguage(langDraft);
     toast(
       langDraft === null
-        ? `Đã lưu ngôn ngữ: Theo điện thoại (${phoneOwnName})`
-        : `Đã lưu ngôn ngữ: ${ownName(langDraft)}`,
+        ? t('v2.settings.languageSavedPhone', { name: phoneOwnName })
+        : t('v2.settings.languageSaved', { name: ownName(langDraft) }),
     );
     setPanel(null);
   };
@@ -215,20 +237,24 @@ export function SettingsContent({
   const saveCategory = async (input: CategoryInput, id?: string): Promise<boolean> => {
     const saved = await catActions.saveCategory(input, id);
     if (!saved) {
-      toast('Tên danh mục không được để trống');
+      toast(t('v2.settings.categoryNameEmpty'));
       return false;
     }
-    toast(id ? `Đã lưu danh mục “${saved.name}”` : `Đã thêm danh mục “${saved.name}”`);
+    toast(
+      id
+        ? t('v2.settings.categorySaved', { name: saved.name })
+        : t('v2.settings.categoryAdded', { name: saved.name }),
+    );
     return true;
   };
 
   const deleteCategory = async (cell: SettingsCategoryCell): Promise<boolean> => {
     const deleted = await catActions.deleteCategory(cell.row.id, language);
     if (!deleted) {
-      toast('Không xóa được danh mục này');
+      toast(t('v2.settings.categoryDeleteFailed'));
       return false;
     }
-    toast(`Đã xóa danh mục “${deleted.category.name}”`);
+    toast(t('v2.settings.categoryDeleted', { name: deleted.category.name }));
     return true;
   };
 
@@ -278,10 +304,13 @@ export function SettingsContent({
             justifyContent: 'center',
             borderBottomWidth: 0.5,
             borderBottomColor: pal.line,
+            // Opaque: the date line scrolling up under this bar must not show through it
+            // and ghost over the title.
+            backgroundColor: pal.bg,
           }}
         >
           <Text numberOfLines={1} style={{ ...body(18, 650), color: pal.ink }}>
-            Cài đặt
+            {t('home.settings')}
           </Text>
           <PressScale
             accessibilityRole="button"
@@ -298,7 +327,7 @@ export function SettingsContent({
               paddingHorizontal: 6,
             }}
           >
-            <Text style={{ ...body(16, 650), color: pal.ink }}>Xong</Text>
+            <Text style={{ ...body(16, 650), color: pal.ink }}>{t('common.done')}</Text>
           </PressScale>
         </View>
       ) : null}
@@ -327,59 +356,86 @@ export function SettingsContent({
           }}
         >
           {embedded ? (
-            <Text numberOfLines={1} style={{ ...body(21, 800), color: pal.ink, flex: 1 }}>
-              Cài đặt
+            <Text
+              numberOfLines={1}
+              style={{
+                ...body(21, 800),
+                fontWeight: '900',
+                letterSpacing: -0.3,
+                color: pal.ink,
+                flex: 1,
+              }}
+            >
+              {t('home.settings')}
             </Text>
           ) : (
             <View style={{ flex: 1 }} />
           )}
-          <Text numberOfLines={1} style={{ ...body(21, 800), color: pal.ink2 }}>
+          <Text
+            numberOfLines={1}
+            style={{
+              ...body(21, 800),
+              fontWeight: '900',
+              letterSpacing: -0.3,
+              color: pal.ink2,
+            }}
+          >
             {dateLine}
           </Text>
         </View>
 
         <ProBanner onPress={() => soon('SpendMate Pro')} />
 
-        <V2Group pal={pal} number="01" title="Quản lý tài chính" countLabel="3 mục">
+        <V2Group
+          pal={pal}
+          number="01"
+          title={t('settings.group.money')}
+          countLabel={t('v2.settings.countItems', { count: 3 })}
+        >
           <V2Row
             {...rowProps}
             tone="peach"
             icon="receipt_long"
-            label="Hóa đơn cố định"
-            sub="Sẽ có ở phiên bản sau"
-            chip="Đang cập nhật"
+            label={t('plan.fixedBills.title')}
+            sub={t('v2.settings.comingSoonSub')}
+            chip={t('v2.settings.comingSoon')}
             chipUpdate
             chevron={false}
             first
-            onPress={() => soon('Hóa đơn cố định')}
+            onPress={() => soon(t('plan.fixedBills.title'))}
           />
           <V2Row
             {...rowProps}
             tone="amber"
             icon="target"
-            label="Ngân sách"
-            sub="Sẽ có ở phiên bản sau"
-            chip="Đang cập nhật"
+            label={t('settings.group.budget')}
+            sub={t('v2.settings.comingSoonSub')}
+            chip={t('v2.settings.comingSoon')}
             chipUpdate
             chevron={false}
-            onPress={() => soon('Ngân sách')}
+            onPress={() => soon(t('settings.group.budget'))}
           />
           <V2Row
             {...rowProps}
             tone="mint"
             icon="currency_exchange"
-            label="Đơn vị tiền"
+            label={t('settings.currency')}
             chip="VND (đ)"
             onPress={() => setSheet('currency')}
           />
         </V2Group>
 
-        <V2Group pal={pal} number="02" title="Tiết kiệm" countLabel="2 hũ">
+        <V2Group
+          pal={pal}
+          number="02"
+          title={t('settings.group.savings')}
+          countLabel={t('v2.settings.countPots', { count: 2 })}
+        >
           <V2Row
             {...rowProps}
             tone="mint"
             icon="savings"
-            label="Hũ tiết kiệm"
+            label={t('settings.group.jars')}
             {...(savingsGoal > 0
               ? {
                   sub: `${money.full(savingsSaved)} / ${money.full(savingsGoal)}`,
@@ -394,7 +450,7 @@ export function SettingsContent({
             {...rowProps}
             tone="pink"
             icon="celebration"
-            label="Hũ Tết"
+            label={t('settings.group.newYear')}
             {...(tetJar !== null && tetJar.pot.goal > 0
               ? {
                   sub: `${money.full(tetJar.saved)} / ${money.full(tetJar.pot.goal)}`,
@@ -406,13 +462,18 @@ export function SettingsContent({
           />
         </V2Group>
 
-        <V2Group pal={pal} number="03" title="Cài đặt chung" countLabel="5 mục">
+        <V2Group
+          pal={pal}
+          number="03"
+          title={t('v2.settings.group.general')}
+          countLabel={t('v2.settings.countItems', { count: 5 })}
+        >
           <V2Row
             {...rowProps}
             tone="amber"
             icon="category"
-            label="Danh mục"
-            sub="Danh mục chi tiêu đang dùng"
+            label={t('settings.categories')}
+            sub={t('v2.settings.categoriesSub')}
             chip={String(liveCategories.length)}
             first
             onPress={openCategories}
@@ -421,16 +482,16 @@ export function SettingsContent({
             {...rowProps}
             tone="purple"
             icon={dark ? 'bedtime' : 'flare'}
-            label="Giao diện"
-            sub="Chế độ sáng / tối"
-            chip={dark ? 'Tối' : 'Sáng'}
+            label={t('v2.settings.look')}
+            sub={t('v2.settings.lookSub')}
+            chip={dark ? t('looks.variant.basic.2') : t('looks.variant.basic.1')}
             onPress={() => setSheet('theme')}
           />
           <V2Row
             {...rowProps}
             tone="blue"
             icon="translate"
-            label="Ngôn ngữ"
+            label={t('settings.language')}
             chip={langChip}
             onPress={openLanguage}
           />
@@ -438,36 +499,43 @@ export function SettingsContent({
             {...rowProps}
             tone="tan"
             icon="person"
-            label="Tên của bạn"
-            sub="Hiện trên trang chính"
-            chip={snap.plan?.displayName ?? 'Chưa đặt'}
+            label={t('v2.settings.yourName')}
+            sub={t('v2.settings.yourNameSub')}
+            chip={snap.plan?.displayName ?? t('v2.settings.nameNotSet')}
             onPress={() => setSheet('name')}
           />
           <V2Row
             {...rowProps}
             tone="peach"
             icon="calendar_month"
-            label="Cài đặt lịch"
-            sub="Sẽ có ở phiên bản sau"
-            chip="Đang cập nhật"
+            label={t('v2.settings.calendarSettings')}
+            sub={t('v2.settings.comingSoonSub')}
+            chip={t('v2.settings.comingSoon')}
             chipUpdate
             chevron={false}
-            onPress={() => soon('Cài đặt lịch')}
+            onPress={() => soon(t('v2.settings.calendarSettings'))}
           />
         </V2Group>
 
-        <V2Group pal={pal} number="04" title="Tiện ích" countLabel="2 mục">
+        <V2Group
+          pal={pal}
+          number="04"
+          title={t('settings.group.utilities')}
+          countLabel={t('v2.settings.countItems', { count: 2 })}
+        >
           <V2Row
             {...rowProps}
             tone="pink"
-            icon={reminders === null || reminders === 'granted' ? 'notifications' : 'notifications_off'}
-            label="Thông báo"
+            icon={
+              reminders === null || reminders === 'granted' ? 'notifications' : 'notifications_off'
+            }
+            label={t('settings.notifications')}
             chevron={false}
             first
             trailing={
               <Switch
                 value={masterNotifOn}
-                accessibilityLabel="Thông báo"
+                accessibilityLabel={t('settings.notifications')}
                 onChange={(next) => void toggleNotifications(next)}
               />
             }
@@ -476,34 +544,44 @@ export function SettingsContent({
             {...rowProps}
             tone="blue"
             icon="widgets"
-            label="Tiện ích SpendMate"
-            sub="Sẽ có ở phiên bản sau"
-            chip="Đang cập nhật"
+            label={t('settings.group.spendmateUtilities')}
+            sub={t('v2.settings.comingSoonSub')}
+            chip={t('v2.settings.comingSoon')}
             chipUpdate
             chevron={false}
-            onPress={() => soon('Tiện ích SpendMate')}
+            onPress={() => soon(t('settings.group.spendmateUtilities'))}
           />
         </V2Group>
 
-        <V2Group pal={pal} number="05" title="Dữ liệu và bảo mật" countLabel="1 mục">
+        <V2Group
+          pal={pal}
+          number="05"
+          title={t('settings.group.security')}
+          countLabel={t('v2.settings.countItems', { count: 1 })}
+        >
           <V2Row
             {...rowProps}
             tone="purple"
             icon="lock"
-            label="Quyền riêng tư và bảo mật"
+            label={t('settings.group.privacySecurity')}
             first
             onPress={() => setPanel('privacy')}
           />
         </V2Group>
 
         {Platform.OS === 'ios' && update !== null ? (
-          <V2Group pal={pal} number="06" title="Cập nhật ứng dụng" countLabel="1 mục">
+          <V2Group
+            pal={pal}
+            number="06"
+            title={t('update.section')}
+            countLabel={t('v2.settings.countItems', { count: 1 })}
+          >
             <V2Row
               {...rowProps}
               tone="blue"
               icon="download"
-              label="Kiểm tra cập nhật"
-              chip={update.checking ? 'Đang kiểm tra…' : version}
+              label={t('update.check')}
+              chip={update.checking ? t('update.checking') : version}
               chevron={!update.checking}
               first
               onPress={update.checking ? undefined : update.check}
@@ -527,7 +605,7 @@ export function SettingsContent({
             boxShadow: '0 4px 16px rgba(120,80,10,.05)',
           }}
         >
-          <Text style={{ ...body(15.5, 800), color: pal.red }}>Xoá toàn bộ dữ liệu</Text>
+          <Text style={{ ...body(15.5, 800), color: pal.red }}>{t('settings.deleteAll')}</Text>
         </PressScale>
 
         <SettingsFooter pal={pal} version={version} />
@@ -549,7 +627,13 @@ export function SettingsContent({
           phoneOwnName={phoneOwnName}
           ownName={ownName}
           onPick={setLangDraft}
-          onBack={() => setPanel(null)}
+          onBack={() => {
+            // Back keeps the saved language: the draft goes back with it, so the
+            // panel sliding out cannot show another language checked than the one
+            // sliding in next.
+            setLangDraft(chosen);
+            setPanel(null);
+          }}
           onSave={saveLanguage}
         />
       ) : null}
@@ -557,13 +641,20 @@ export function SettingsContent({
         <PrivacyPanel
           {...rowProps}
           onBack={() => setPanel(null)}
-          onBackup={() => soon('Sao lưu')}
-          onHistory={() => soon('Mang lịch sử theo')}
+          onBackup={() => soon(t('backup.title'))}
+          onHistory={() => soon(t('v2.settings.carryHistory'))}
           onExport={() => setSheet('export')}
         />
       ) : null}
       {panel === 'themes' ? (
-        <ThemesPanel pal={pal} onBack={() => { setPanel(null); setSheet('theme'); }} onPick={(name) => soon(`Theme ${name}`)} />
+        <ThemesPanel
+          pal={pal}
+          onBack={() => {
+            setPanel(null);
+            setSheet('theme');
+          }}
+          onPick={(theme) => soon(t('v2.settings.themeComing', { name: t(theme.nameKey) }))}
+        />
       ) : null}
 
       {sheet === 'name' ? (
@@ -575,10 +666,7 @@ export function SettingsContent({
         />
       ) : null}
       {sheet === 'currency' ? (
-        <CurrencySheet
-          {...sheetProps}
-          onClose={() => setSheet(null)}
-        />
+        <CurrencySheet {...sheetProps} onClose={() => setSheet(null)} />
       ) : null}
       {sheet === 'theme' ? (
         <ThemeSheet
@@ -612,7 +700,7 @@ export function SettingsContent({
             void exportSpends.run();
           }}
           onSheets={() => {
-            toast('Đang xuất file CSV — chọn Google Sheets trong bảng chia sẻ để mở');
+            toast(t('v2.settings.exportSheetsToast'));
             setSheet(null);
             void exportSpends.run();
           }}

@@ -10,6 +10,7 @@ import { PressScale } from '../../ui/primitives/press-scale';
 import { body } from '../../ui/type/fonts';
 import { displayCategoryName } from '../today/home-v2-model';
 import { CategoryBadge, type V2Pal } from '../today/spendmate-v2-ui';
+import { useI18n } from '../../i18n/i18n';
 import {
   diaryMoneyText,
   diarySourceLabel,
@@ -37,12 +38,18 @@ export function DiarySpendRow({
   readonly last?: boolean;
   readonly onPress: () => void;
 }) {
-  const title = diarySpendTitle(spend, category);
+  const { t, language } = useI18n();
+  const title = diarySpendTitle(spend, category, language);
   return (
     <PressScale
       scaleTo={0.99}
       accessibilityRole="button"
-      accessibilityLabel={`${title}, ${diaryTimeText(spend.at)}, ${displayCategoryName(category)}, trừ ${diaryMoneyText(spend.amount)}`}
+      accessibilityLabel={t('v2.diary.rowA11y', {
+        title,
+        time: diaryTimeText(spend.at),
+        category: displayCategoryName(category, language),
+        amount: diaryMoneyText(spend.amount),
+      })}
       onPress={onPress}
       style={{
         flexDirection: 'row',
@@ -56,7 +63,7 @@ export function DiarySpendRow({
         <Image
           source={{ uri: photoUri(photo) }}
           resizeMode="cover"
-          accessibilityLabel={`Ảnh đính kèm ${title}`}
+          accessibilityLabel={t('v2.diary.photoA11y', { title })}
           style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: pal.amberSoft }}
         />
       ) : (
@@ -67,7 +74,8 @@ export function DiarySpendRow({
           {title}
         </Text>
         <Text numberOfLines={1} style={{ ...body(12, 500), color: pal.ink2, marginTop: 2 }}>
-          {diaryTimeText(spend.at)} · {displayCategoryName(category)} · {diarySourceLabel(spend)}
+          {diaryTimeText(spend.at)} · {displayCategoryName(category, language)} ·{' '}
+          {diarySourceLabel(spend, language)}
         </Text>
       </View>
       <Text numberOfLines={1} style={{ ...body(15, 800), color: pal.red }}>
@@ -99,9 +107,10 @@ export function DiaryPhotoViewer({
   readonly category: CategoryRow | undefined;
   readonly onClose: () => void;
 }) {
+  const { t, language } = useI18n();
   const { bottom, insets } = useDesignInsets();
   const { spend, name } = selection;
-  const title = diarySpendTitle(spend, category);
+  const title = diarySpendTitle(spend, category, language);
   return (
     <Animated.View
       entering={FadeIn.duration(260).reduceMotion(ReduceMotion.System)}
@@ -114,7 +123,7 @@ export function DiaryPhotoViewer({
     >
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Đóng ảnh"
+        accessibilityLabel={t('v2.common.closePhoto')}
         onPress={onClose}
         style={{ position: 'absolute', inset: 0 }}
       />
@@ -132,7 +141,7 @@ export function DiaryPhotoViewer({
       >
         <Pressable
           accessibilityRole="image"
-          accessibilityLabel={`Ảnh khoản chi ${title}`}
+          accessibilityLabel={t('v2.diary.photoSpendA11y', { title })}
           onPress={() => undefined}
           style={{ width: '100%', flex: 1, minHeight: 0 }}
         >
@@ -179,7 +188,7 @@ export function DiaryPhotoViewer({
       <PressScale
         scaleTo={0.9}
         accessibilityRole="button"
-        accessibilityLabel="Đóng ảnh"
+        accessibilityLabel={t('v2.common.closePhoto')}
         onPress={onClose}
         style={{
           position: 'absolute',

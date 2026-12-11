@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 import type { CategoryRow } from '@6pm/domain';
-import { languages } from '@6pm/i18n';
+import { languages, t } from '@6pm/i18n';
 
 import { isSymbolName } from '../../ui/icons/symbol';
 import { V2_CATEGORIES } from '../today/home-v2-model';
@@ -31,8 +31,15 @@ function category(partial: Partial<CategoryRow> & { readonly id: string }): Cate
 describe('headerDateLine', () => {
   it('writes the date in Vietnamese, weekday capitalised', () => {
     expect(headerDateLine('2026-12-11')).toBe('Thứ Sáu · 11 tháng 12');
-    expect(headerDateLine('2026-12-12')).toBe('Thứ Bảy · 12 tháng 12');
-    expect(headerDateLine('2027-01-01')).toBe('Thứ Sáu · 1 tháng 1');
+    expect(headerDateLine('2026-12-11', 'vi')).toBe('Thứ Sáu · 11 tháng 12');
+    expect(headerDateLine('2026-12-12', 'vi')).toBe('Thứ Bảy · 12 tháng 12');
+    expect(headerDateLine('2027-01-01', 'vi')).toBe('Thứ Sáu · 1 tháng 1');
+  });
+
+  it('writes the date in the app’s language, not always Vietnamese', () => {
+    expect(headerDateLine('2026-12-11', 'en')).toBe('Friday · 11 December');
+    expect(headerDateLine('2026-12-11', 'fr')).toBe('Vendredi · 11 décembre');
+    expect(headerDateLine('2026-12-11', 'de')).toBe('Freitag · 11. Dezember');
   });
 });
 
@@ -48,14 +55,35 @@ describe('V2_CURRENCIES', () => {
       'THB',
     ]);
     expect(V2_CURRENCIES.filter((option) => !option.comingSoon)).toEqual([
-      expect.objectContaining({ code: 'VND', symbol: 'đ', name: 'Đồng Việt Nam' }),
+      expect.objectContaining({ code: 'VND', symbol: 'đ', nameKey: 'v2.settings.currency.vnd' }),
+    ]);
+    expect(V2_CURRENCIES.map((option) => t('vi', option.nameKey))).toEqual([
+      'Đồng Việt Nam',
+      'Đô la Mỹ',
+      'Euro',
+      'Yên Nhật',
+      'Won Hàn Quốc',
+      'Nhân dân tệ',
+      'Baht Thái',
     ]);
   });
 });
 
 describe('V2_THEME_PREVIEWS', () => {
   it('lists the ten sketch themes in order, all coming soon', () => {
-    expect(V2_THEME_PREVIEWS.map((theme) => theme.name)).toEqual([
+    expect(V2_THEME_PREVIEWS.map((theme) => theme.id)).toEqual([
+      'honey',
+      'peach',
+      'dream',
+      'sea',
+      'leaf',
+      'night',
+      'sunset',
+      'milkTea',
+      'candy',
+      'blackGold',
+    ]);
+    expect(V2_THEME_PREVIEWS.map((theme) => t('vi', theme.nameKey))).toEqual([
       'Nắng mật ong',
       'Hồng đào',
       'Tím mộng',
@@ -83,10 +111,14 @@ describe('V2_LANGUAGE_CHOICES', () => {
 
 describe('languageChipLabel', () => {
   it('follows the phone by default, else the language’s own name', () => {
-    expect(languageChipLabel(null, () => 'English')).toBe('Theo điện thoại');
-    expect(languageChipLabel('en', (language) => (language === 'en' ? 'English' : '?'))).toBe(
-      'English',
-    );
+    expect(languageChipLabel(null, () => 'English', 'Theo điện thoại')).toBe('Theo điện thoại');
+    expect(
+      languageChipLabel(
+        'en',
+        (language) => (language === 'en' ? 'English' : '?'),
+        'Theo điện thoại',
+      ),
+    ).toBe('English');
   });
 });
 
@@ -99,7 +131,7 @@ describe('V2_CATEGORY_ICONS', () => {
     expect(new Set(V2_CATEGORY_ICONS.map((option) => option.id)).size).toBe(24);
     for (const option of V2_CATEGORY_ICONS) {
       expect(isSymbolName(option.symbol)).toBe(true);
-      expect(option.label).not.toBe('');
+      expect(t('vi', option.labelKey)).not.toBe('');
       expect(option.hue).toBeGreaterThanOrEqual(0);
     }
   });
@@ -126,7 +158,10 @@ describe('V2_CATEGORY_ICONS', () => {
 });
 
 describe('validateCategoryName', () => {
-  const others = [category({ id: 'food', name: 'Ăn uống' }), category({ id: 'other', name: 'Khác' })];
+  const others = [
+    category({ id: 'food', name: 'Ăn uống' }),
+    category({ id: 'other', name: 'Khác' }),
+  ];
 
   it('rejects a blank name', () => {
     expect(validateCategoryName('', others)).toBe('empty');

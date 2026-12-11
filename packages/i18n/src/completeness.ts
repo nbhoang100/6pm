@@ -13,6 +13,8 @@ export const sameInBothLanguages: readonly string[] = [
   'PHOTO',
   'Inbox',
   'VietQR',
+  // A spreadsheet's own name, in every language.
+  'Excel',
   // The capture log's tape names a channel the way the design writes it in Vietnamese too.
   'QR',
   'EMAIL',

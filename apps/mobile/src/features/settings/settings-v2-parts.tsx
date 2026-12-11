@@ -10,6 +10,7 @@ import {
   vec,
 } from '@shopify/react-native-skia';
 
+import { useI18n } from '../../i18n/i18n';
 import { Symbol } from '../../ui/icons/symbol';
 import type { SymbolName } from '../../ui/icons/symbols.generated';
 import { PressScale } from '../../ui/primitives/press-scale';
@@ -255,15 +256,16 @@ function BannerName() {
 
 /**
  * The multicolour Pro banner: a purple-to-blue gradient with teal, pink and purple
- * glows, the crowned cat with its eyes open, and the "ĐANG CẬP NHẬT" chip.
+ * glows, the crowned cat with its eyes open, and the translated "coming soon" chip.
  */
 export function ProBanner({ onPress }: { readonly onPress: () => void }) {
+  const { t } = useI18n();
   const [size, setSize] = useState({ width: 360, height: 128 });
   return (
     <PressScale
       scaleTo={0.985}
       accessibilityRole="button"
-      accessibilityLabel="SpendMate Pro — đang cập nhật, sẽ có ở phiên bản sau"
+      accessibilityLabel={t('v2.settings.proComing')}
       onPress={onPress}
       onLayout={(event) => {
         const { width, height } = event.nativeEvent.layout;
@@ -287,13 +289,55 @@ export function ProBanner({ onPress }: { readonly onPress: () => void }) {
             colors={['#2a0a5e', '#5b21b6', '#9333ea', '#db2777', '#2563eb', '#0891b2']}
           />
         </Rect>
-        <Circle cx={size.width * 0.88} cy={size.height * 0.12} r={64} color="#2dd4bf" opacity={0.5} />
-        <Circle cx={size.width * 0.62} cy={size.height * 1.08} r={72} color="#ec4899" opacity={0.55} />
-        <Circle cx={size.width * 0.08} cy={-size.height * 0.12} r={60} color="#a855f7" opacity={0.6} />
-        <Circle cx={size.width * 0.12} cy={size.height * 0.22} r={1.6} color="#ffffff" opacity={0.95} />
-        <Circle cx={size.width * 0.55} cy={size.height * 0.12} r={1.4} color="#fde68a" opacity={0.9} />
-        <Circle cx={size.width * 0.78} cy={size.height * 0.68} r={1.5} color="#a5f3fc" opacity={0.9} />
-        <Circle cx={size.width * 0.34} cy={size.height * 0.82} r={1.3} color="#f9a8d4" opacity={0.9} />
+        <Circle
+          cx={size.width * 0.88}
+          cy={size.height * 0.12}
+          r={64}
+          color="#2dd4bf"
+          opacity={0.5}
+        />
+        <Circle
+          cx={size.width * 0.62}
+          cy={size.height * 1.08}
+          r={72}
+          color="#ec4899"
+          opacity={0.55}
+        />
+        <Circle
+          cx={size.width * 0.08}
+          cy={-size.height * 0.12}
+          r={60}
+          color="#a855f7"
+          opacity={0.6}
+        />
+        <Circle
+          cx={size.width * 0.12}
+          cy={size.height * 0.22}
+          r={1.6}
+          color="#ffffff"
+          opacity={0.95}
+        />
+        <Circle
+          cx={size.width * 0.55}
+          cy={size.height * 0.12}
+          r={1.4}
+          color="#fde68a"
+          opacity={0.9}
+        />
+        <Circle
+          cx={size.width * 0.78}
+          cy={size.height * 0.68}
+          r={1.5}
+          color="#a5f3fc"
+          opacity={0.9}
+        />
+        <Circle
+          cx={size.width * 0.34}
+          cy={size.height * 0.82}
+          r={1.3}
+          color="#f9a8d4"
+          opacity={0.9}
+        />
       </Canvas>
       <View
         style={{
@@ -321,7 +365,7 @@ export function ProBanner({ onPress }: { readonly onPress: () => void }) {
           >
             <Symbol name="auto_awesome" size={12} color="#ffffff" />
             <Text style={{ ...body(11, 800), color: '#ffffff', letterSpacing: 1.2 }}>
-              ĐANG CẬP NHẬT
+              {t('v2.settings.comingSoon')}
             </Text>
           </View>
         </View>
@@ -358,26 +402,41 @@ function Barcode({
 }
 
 /** The foot of Settings: the small cat, the name, the motto, the version, a barcode. */
-export function SettingsFooter({ pal, version }: { readonly pal: V2Pal; readonly version: string }) {
+export function SettingsFooter({
+  pal,
+  version,
+}: {
+  readonly pal: V2Pal;
+  readonly version: string;
+}) {
+  const { t } = useI18n();
   return (
     <View
       style={{
         marginTop: 22,
-        paddingTop: 20,
+        paddingTop: 16,
         borderTopWidth: 1.5,
         borderTopColor: pal.line,
         borderStyle: 'dashed',
         alignItems: 'center',
       }}
     >
-      <V2Cat width={52} />
-      <Text style={{ ...body(16, 800), color: pal.ink, marginTop: 6 }}>SpendMate</Text>
-      <Text style={{ ...body(12.5, 600), color: pal.ink2, marginTop: 2 }}>
-        Đồng hành chi tiêu cùng bạn
+      <V2Cat width={44} />
+      <Text
+        style={{
+          ...body(16, 800),
+          fontWeight: '900',
+          letterSpacing: -0.2,
+          color: pal.ink,
+          marginTop: 5,
+        }}
+      >
+        SpendMate
       </Text>
+      <Text style={{ ...body(12.5, 600), color: pal.ink2, marginTop: 2 }}>{t('v2.slogan')}</Text>
       <View
         style={{
-          marginTop: 9,
+          marginTop: 8,
           backgroundColor: pal.amberSoft,
           paddingHorizontal: 10,
           paddingVertical: 4,
@@ -388,7 +447,7 @@ export function SettingsFooter({ pal, version }: { readonly pal: V2Pal; readonly
           {`v${version}`}
         </Text>
       </View>
-      <View style={{ marginTop: 15 }}>
+      <View style={{ marginTop: 12 }}>
         <Barcode
           widths={[2, 4, 2, 6, 2, 3, 5, 2]}
           height={16}
@@ -412,14 +471,16 @@ export function CategoryCell({
   readonly cell: SettingsCategoryCell;
   readonly onPress: () => void;
 }) {
+  const { t } = useI18n();
   const pair: BadgePair = dark
     ? { bg: cell.pastel.darkBg, fg: cell.pastel.darkFg }
     : { bg: cell.pastel.lightBg, fg: cell.pastel.lightFg };
+  const displayName = cell.labelKey ? t(cell.labelKey) : cell.name;
   return (
     <PressScale
       scaleTo={0.93}
       accessibilityRole="button"
-      accessibilityLabel={`Sửa danh mục ${cell.name}`}
+      accessibilityLabel={t('v2.settings.editCategoryLabel', { name: displayName })}
       onPress={onPress}
       style={{
         borderWidth: 1.5,
@@ -444,11 +505,8 @@ export function CategoryCell({
       >
         <Symbol name={cell.symbol} size={19} color={pair.fg} />
       </View>
-      <Text
-        numberOfLines={2}
-        style={{ ...body(11, 700), color: pal.ink, textAlign: 'center' }}
-      >
-        {cell.name}
+      <Text numberOfLines={2} style={{ ...body(11, 700), color: pal.ink, textAlign: 'center' }}>
+        {displayName}
       </Text>
     </PressScale>
   );
@@ -551,9 +609,7 @@ export function SheetChoiceRow({
           <Symbol name="check" size={14} color="#ffffff" />
         </View>
       ) : null}
-      {chevron ? (
-        <Text style={{ fontSize: 18, fontWeight: '800', color: pal.ink3 }}>›</Text>
-      ) : null}
+      {chevron ? <Text style={{ fontSize: 18, fontWeight: '800', color: pal.ink3 }}>›</Text> : null}
     </PressScale>
   );
 }

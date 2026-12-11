@@ -56,6 +56,7 @@ import { viOwed } from './vi-owed';
 import { viNotifications } from './vi-notifications';
 import { viSeason } from './vi-season';
 import { viFunnel } from './vi-funnel';
+import { viV2 } from './vi-v2';
 import { importSketchMomo } from './en-import';
 
 export const vi: Catalogue = {
@@ -117,4 +118,5 @@ export const vi: Catalogue = {
   ...viSeason,
   ...viNotifications,
   ...viFunnel,
+  ...viV2,
 };

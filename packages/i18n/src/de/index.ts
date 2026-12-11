@@ -61,6 +61,8 @@ import { importSketchEnglish, importSketchMomo } from '../en-import';
 export { deAndroid } from './android';
 
 /** German: every key of the English catalogue. */
+import { deV2 } from './v2';
+
 export const de: Catalogue = {
   ...deMaxCodes,
   ...deOnboarding,
@@ -120,6 +122,7 @@ export const de: Catalogue = {
   ...deSeason,
   ...deNotifications,
   ...deFunnel,
+  ...deV2,
 };
 
 /**
@@ -135,6 +138,10 @@ export const deSameAsEnglish: readonly string[] = [
   'Apps',
   'Automation',
   'Automation → Wallet',
+  // The currency name is spelled the same in German.
+  'Euro',
+  // 'Internet' is the word German uses too.
+  'Internet',
   'Backup',
   'Bank',
   'Details',
@@ -149,6 +156,9 @@ export const deSameAsEnglish: readonly string[] = [
   'Saigon',
   'Status',
   'Taiwan Pay',
+  // 'Trend' and 'Limit' are the words German uses too.
+  'Trend',
+  'Limit',
   'Version {version}',
   'Wallet',
   'WeChat Pay',

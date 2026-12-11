@@ -18,7 +18,7 @@ import {
   digitsOfAmount,
   displayCategoryName,
   pressAmountKey,
-  resolveV2Categories,
+  resolveV2CategoriesWithExtras,
   type AmountKey,
 } from '../today/home-v2-model';
 import { CancelSaveRow, CategoryBadge, NumericKeypad, v2Pal } from '../today/spendmate-v2-ui';
@@ -28,9 +28,10 @@ import { ScanCard } from './scan-card';
 
 /**
  * The scanned QR as the sketch's Thanh toán QR sheet: recipient, editable amount on the
- * compact numeric keypad, the eight categories, an optional note, Hủy left / Lưu Chi tiêu
- * right. Hủy returns to the scanner without saving; Lưu hands off to the bank app through
- * the existing real payment flow (pending spend first, kept once payment is confirmed).
+ * compact numeric keypad, the categories (built-ins plus any added in Settings), an optional
+ * note, Hủy left / Lưu Chi tiêu right. Hủy returns to the scanner without saving; Lưu hands
+ * off to the bank app through the existing real payment flow (pending spend first, kept once
+ * payment is confirmed).
  */
 export function ScanPreview({
   qr,
@@ -53,14 +54,14 @@ export function ScanPreview({
   ) => void;
   readonly onCancel: () => void;
 }) {
-  const { language } = useI18n();
+  const { t, language } = useI18n();
   const { categories } = useMoney();
   const money = useMoneyFormat();
   const dark = useHomeDark();
   const pal = v2Pal(dark);
   const { dongQuote } = useTravel();
   const dong = moneyFormatFor(VND, language);
-  const resolved = resolveV2Categories(categories);
+  const resolved = resolveV2CategoriesWithExtras(categories);
   const initial = resolved.find((category) => category.row.id === categoryId) ?? resolved[0];
   const [categoryKey, setCategoryKey] = useState(initial?.spec.key ?? 'food');
   const chosen = resolved.find((category) => category.spec.key === categoryKey) ?? initial;
@@ -81,7 +82,9 @@ export function ScanPreview({
         contentContainerStyle={{ gap: 12 }}
       >
         <View style={{ alignItems: 'center', gap: 3 }}>
-          <Text style={{ ...body(17, 800), fontWeight: '900', color: pal.ink }}>Thanh toán QR</Text>
+          <Text style={{ ...body(17, 800), fontWeight: '900', color: pal.ink }}>
+            {t('v2.scan.title')}
+          </Text>
           <Text numberOfLines={1} style={{ ...body(13, 600), color: pal.ink2 }}>
             {payee}
             {receiverDetail(qr) ? ` · ${receiverDetail(qr)}` : ''}
@@ -105,7 +108,7 @@ export function ScanPreview({
         </View>
 
         <View style={{ gap: 8 }}>
-          {[0, 1].map((rowIndex) => (
+          {Array.from({ length: Math.ceil(resolved.length / 4) }, (_, rowIndex) => (
             <View key={rowIndex} style={{ flexDirection: 'row', gap: 8 }}>
               {resolved.slice(rowIndex * 4, rowIndex * 4 + 4).map((category) => {
                 const selected = category.spec.key === categoryKey;
@@ -115,7 +118,9 @@ export function ScanPreview({
                     scaleTo={0.96}
                     accessibilityRole="button"
                     accessibilityState={{ selected }}
-                    accessibilityLabel={category.spec.label}
+                    accessibilityLabel={
+                      category.spec.labelKey ? t(category.spec.labelKey) : category.spec.label
+                    }
                     onPress={() => {
                       haptics.tick();
                       setCategoryKey(category.spec.key);
@@ -144,7 +149,7 @@ export function ScanPreview({
                         textAlign: 'center',
                       }}
                     >
-                      {category.spec.label}
+                      {category.spec.labelKey ? t(category.spec.labelKey) : category.spec.label}
                     </Text>
                   </PressScale>
                 );
@@ -172,8 +177,8 @@ export function ScanPreview({
             onChangeText={setNote}
             maxLength={80}
             returnKeyType="done"
-            accessibilityLabel="Thêm ghi chú"
-            placeholder="Thêm ghi chú"
+            accessibilityLabel={t('v2.scan.notePlaceholder')}
+            placeholder={t('v2.scan.notePlaceholder')}
             placeholderTextColor={pal.ink3}
             style={{
               flex: 1,
@@ -193,12 +198,13 @@ export function ScanPreview({
           }}
         />
         <Text style={{ ...body(12, 600), color: pal.ink2, textAlign: 'center' }}>
-          {chosen ? displayCategoryName(chosen.row) : ''} · Lưu sẽ mở ứng dụng ngân hàng để thanh
-          toán
+          {chosen
+            ? t('v2.scan.bankNote', { category: displayCategoryName(chosen.row, language) })
+            : ''}
         </Text>
         <CancelSaveRow
           pal={pal}
-          saveLabel="Lưu Chi tiêu"
+          saveLabel={t('v2.today.saveSpend')}
           saveDisabled={amount <= 0 || !chosen}
           onCancel={onCancel}
           onSave={() => {

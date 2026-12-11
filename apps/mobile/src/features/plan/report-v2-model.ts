@@ -417,13 +417,17 @@ const csvField = (value: string | number) => {
 /**
  * The Reports Excel file: one month of kept expenses only, oldest first, as a
  * UTF-8 CSV spreadsheet apps open directly. Category names can be remapped to
- * the eight sketch labels; anything unmapped is filed under Khác.
+ * the eight sketch labels; anything unmapped is filed under the Other category.
+ * The header and the Other name read in the interface language; they default to
+ * Vietnamese, as the file did before.
  */
 export function monthExpenseCsv(
   spends: readonly SpendRow[],
   categories: readonly CategoryRow[],
   monthKey: MonthKey,
   categoryNames?: ReadonlyMap<string, string>,
+  csvHeader = 'Ngày,Giờ,Hạng mục,Nội dung,Số tiền (đ)',
+  otherName = 'Khác',
 ): string {
   const rows = keptExpensesInMonth(spends, categories, monthKey)
     .slice()
@@ -436,12 +440,12 @@ export function monthExpenseCsv(
       return [
         expense.day,
         time,
-        categoryNames?.get(expense.categoryId) ?? 'Khác',
+        categoryNames?.get(expense.categoryId) ?? otherName,
         expense.note?.trim() || expense.merchant,
         expense.amount,
       ]
         .map(csvField)
         .join(',');
     });
-  return `\uFEFF${['Ngày,Giờ,Hạng mục,Nội dung,Số tiền (đ)', ...rows].join('\n')}\n`;
+  return `\uFEFF${[csvHeader, ...rows].join('\n')}\n`;
 }

@@ -85,12 +85,15 @@ export function V2Cat({
   width,
   burstKey = 0,
   openEyes = false,
+  smile = false,
   crowned = false,
 }: {
   readonly width: number;
   readonly burstKey?: number;
   /** Open eyes (the Pro banner cat) instead of the usual closed happy eyes. */
   readonly openEyes?: boolean;
+  /** A smiling open mouth (the 6.0.2 home cat) instead of the usual small mouth. */
+  readonly smile?: boolean;
   /** The gold crown with pink/teal/purple gems, worn tilted (the Pro banner cat). */
   readonly crowned?: boolean;
 }) {
@@ -165,13 +168,23 @@ export function V2Cat({
             />
           )}
           <Path path={pathOf('M59 63 h10 l-5 6 Z')} color="#e86a7a" />
-          <Path
-            path={pathOf('M64 69 q0 6 -7 6 M64 69 q0 6 7 6')}
-            color="#8a5a12"
-            style="stroke"
-            strokeWidth={2.4}
-            strokeCap="round"
-          />
+          {smile ? (
+            <Path
+              path={pathOf('M57 70 Q64 77 71 70')}
+              color="#8a5a12"
+              style="stroke"
+              strokeWidth={2.7}
+              strokeCap="round"
+            />
+          ) : (
+            <Path
+              path={pathOf('M64 69 q0 6 -7 6 M64 69 q0 6 7 6')}
+              color="#8a5a12"
+              style="stroke"
+              strokeWidth={2.4}
+              strokeCap="round"
+            />
+          )}
           <Path
             path={pathOf('M24 62 h16 M26 70 l14 -3 M104 62 H88 M102 70 l-14 -3')}
             color="#8a5a12"
@@ -355,10 +368,16 @@ export function V2Slogan({
   dark,
   size = 19,
   onAmber = false,
+  wrapWidth,
 }: {
   readonly dark: boolean;
   readonly size?: number;
   readonly onAmber?: boolean;
+  /**
+   * When given and the slogan is wider than this, it wraps onto as many lines as it
+   * takes (the 6.0.2 home card's big slogan); without it the slogan stays one line.
+   */
+  readonly wrapWidth?: number;
 }) {
   const { t } = useI18n();
   const reduce = useReducedMotion();
@@ -390,8 +409,34 @@ export function V2Slogan({
   const style = useAnimatedStyle(() => ({ transform: [{ translateY: bob.value }] }));
   const text = t('v2.slogan');
   const font = matchFont({ fontFamily: 'System', fontSize: size, fontWeight: '900' });
-  const width = Math.ceil(font.measureText(text).width) + 8;
-  const height = Math.ceil(size * 1.45);
+  const singleWidth = Math.ceil(font.measureText(text).width) + 8;
+  // One line when it fits; otherwise greedy word wrap at the given width, so the big
+  // slogan reads on two or three lines instead of sliding under the cat.
+  const lines =
+    wrapWidth === undefined || singleWidth <= wrapWidth
+      ? [text]
+      : (() => {
+          const words = text.split(' ');
+          const out: string[] = [];
+          let current = '';
+          for (const word of words) {
+            const next = current === '' ? word : `${current} ${word}`;
+            if (font.measureText(next).width + 8 <= wrapWidth || current === '') {
+              current = next;
+            } else {
+              out.push(current);
+              current = word;
+            }
+          }
+          if (current !== '') out.push(current);
+          return out.length === 0 ? [text] : out;
+        })();
+  const lineHeight = size * 1.26;
+  const width = Math.max(
+    ...lines.map((line) => Math.ceil(font.measureText(line).width) + 8),
+  );
+  const height =
+    lines.length === 1 ? Math.ceil(size * 1.45) : Math.ceil(size * 1.08 + (lines.length - 1) * lineHeight + size * 0.37);
   const stops = onAmber
     ? {
         colors: dark
@@ -413,18 +458,26 @@ export function V2Slogan({
   const sparkColor = onAmber ? '#FFF7E0' : dark ? '#f6bd60' : '#dd8a0b';
   return (
     <Animated.View
-      style={[{ width, height, alignItems: 'center' }, style]}
+      style={[{ width, height, alignItems: lines.length === 1 ? 'center' : 'flex-start' }, style]}
       accessibilityLabel={text}
     >
       <Canvas style={{ width, height }}>
-        <SkiaText x={4} y={size * 1.08} text={text} font={font}>
-          <LinearGradient
-            start={gradientStart}
-            end={gradientEnd}
-            colors={stops.colors}
-            positions={stops.positions}
-          />
-        </SkiaText>
+        {lines.map((line, index) => (
+          <SkiaText
+            key={line}
+            x={4}
+            y={size * 1.08 + index * lineHeight}
+            text={line}
+            font={font}
+          >
+            <LinearGradient
+              start={gradientStart}
+              end={gradientEnd}
+              colors={stops.colors}
+              positions={stops.positions}
+            />
+          </SkiaText>
+        ))}
       </Canvas>
       <Spark delay={0} size={11} color={sparkColor} style={{ top: -9, right: 6 }} />
       <Spark delay={900} size={9} color={sparkColor} style={{ bottom: -9, right: 34 }} />
@@ -482,9 +535,12 @@ const KEY_ROWS: readonly (readonly AmountKey[])[] = [
 export function NumericKeypad({
   pal,
   onKey,
+  compact = false,
 }: {
   readonly pal: V2Pal;
   readonly onKey: (key: AmountKey) => void;
+  /** Shorter keys (a photo above leaves less room in the sheet). */
+  readonly compact?: boolean;
 }) {
   const { t } = useI18n();
   return (
@@ -500,7 +556,7 @@ export function NumericKeypad({
               onPress={() => onKey(key)}
               style={{
                 flex: 1,
-                height: 40,
+                height: compact ? 33 : 40,
                 borderRadius: 12,
                 backgroundColor: pal.surface3,
                 borderWidth: 1,

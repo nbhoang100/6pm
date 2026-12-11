@@ -1,7 +1,7 @@
 import { getLocales } from 'expo-localization';
 import { useRouter } from 'expo-router';
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Linking, Platform, Text, View } from 'react-native';
+import { Alert, Linking, Modal, Platform, Text, View } from 'react-native';
 import Animated, { type AnimatedRef } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -9,6 +9,13 @@ import { newYearJarOf } from '@6pm/domain';
 import { pickLanguage, t as translate, type Language } from '@6pm/i18n';
 
 import { deviceAlertReadsWaiting } from '../../data/device-alert-read-waiting';
+import {
+  ANALYSIS_DEFAULT_T1,
+  ANALYSIS_DEFAULT_T2,
+  shortThreshold,
+  useAnalysisSettings,
+} from '../../data/analysis-settings';
+import { useCategoryOrder } from '../../data/category-order';
 import { deviceCaptureLog } from '../../data/device-capture-log';
 import { useCategoryActions, type CategoryInput } from '../../data/category-actions';
 import { useMoney, useMoneyStore } from '../../data/money-provider';
@@ -51,7 +58,23 @@ import {
   type V2LanguageChoice,
 } from './settings-v2-model';
 import { ProBanner, SettingsFooter, V2Group, V2Row } from './settings-v2-parts';
-import { CategoriesPanel, LanguagePanel, PrivacyPanel, ThemesPanel } from './settings-v2-panels';
+import {
+  isSettingsPanelRequest,
+  onSettingsPanelRequest,
+  requestSettingsPanel,
+  takePendingSettingsPanel,
+  type SettingsPanelRequest,
+} from './settings-panel-request';
+import {
+  AnalysisPanel,
+  CategoriesPanel,
+  LanguagePanel,
+  PrivacyPanel,
+  QrBanksPanel,
+  ThemesPanel,
+  UtilitiesPanel,
+  WidgetPanel,
+} from './settings-v2-panels';
 import { CategorySheet, type CategorySheetMode } from './settings-v2-category-sheet';
 import {
   CurrencySheet,
@@ -61,7 +84,7 @@ import {
   ThemeSheet,
 } from './settings-v2-sheets';
 
-type SettingsPanel = 'categories' | 'language' | 'privacy' | 'themes' | null;
+type SettingsPanel = SettingsPanelRequest | null;
 type SettingsSheet = 'name' | 'currency' | 'theme' | 'delete' | 'export' | null;
 
 /**
@@ -105,6 +128,13 @@ export function SettingsContent({
 
   const [panel, setPanel] = useState<SettingsPanel>(null);
   const [sheet, setSheet] = useState<SettingsSheet>(null);
+  // A widget's link to a panel reaches Settings as a request: take the one asked for
+  // while this tab was away, and turn to any asked for while it is open.
+  useEffect(() => {
+    const pendingPanel = takePendingSettingsPanel();
+    if (pendingPanel !== null) setPanel(pendingPanel);
+    return onSettingsPanelRequest(setPanel);
+  }, []);
   const [catMode, setCatMode] = useState<CategorySheetMode | null>(null);
   const [langDraft, setLangDraft] = useState<V2LanguageChoice>(chosen);
   const [deleting, setDeleting] = useState(false);
@@ -152,7 +182,13 @@ export function SettingsContent({
     () => snap.categories.filter((category) => category.archivedAt === null),
     [snap.categories],
   );
-  const cells = useMemo(() => settingsCategoryCells(snap.categories), [snap.categories]);
+  const categoryOrder = useCategoryOrder();
+  const cells = useMemo(
+    () => settingsCategoryCells(snap.categories, categoryOrder),
+    [snap.categories, categoryOrder],
+  );
+  const analysisSettings = useAnalysisSettings();
+  const analysisChip = `${shortThreshold(analysisSettings?.t1 ?? ANALYSIS_DEFAULT_T1)} · ${shortThreshold(analysisSettings?.t2 ?? ANALYSIS_DEFAULT_T2)}`;
 
   /** The notification master switch: on while the phone allows them and any kind is on. */
   const masterNotifOn =
@@ -390,7 +426,7 @@ export function SettingsContent({
           pal={pal}
           number="01"
           title={t('settings.group.money')}
-          countLabel={t('v2.settings.countItems', { count: 3 })}
+          countLabel={t('v2.settings.countItems', { count: 2 })}
         >
           <V2Row
             {...rowProps}
@@ -414,14 +450,6 @@ export function SettingsContent({
             chipUpdate
             chevron={false}
             onPress={() => soon(t('settings.group.budget'))}
-          />
-          <V2Row
-            {...rowProps}
-            tone="mint"
-            icon="currency_exchange"
-            label={t('settings.currency')}
-            chip="VND (đ)"
-            onPress={() => setSheet('currency')}
           />
         </V2Group>
 
@@ -466,7 +494,7 @@ export function SettingsContent({
           pal={pal}
           number="03"
           title={t('v2.settings.group.general')}
-          countLabel={t('v2.settings.countItems', { count: 5 })}
+          countLabel={t('v2.settings.countItems', { count: 4 })}
         >
           <V2Row
             {...rowProps}
@@ -480,12 +508,12 @@ export function SettingsContent({
           />
           <V2Row
             {...rowProps}
-            tone="purple"
-            icon={dark ? 'bedtime' : 'flare'}
-            label={t('v2.settings.look')}
-            sub={t('v2.settings.lookSub')}
-            chip={dark ? t('looks.variant.basic.2') : t('looks.variant.basic.1')}
-            onPress={() => setSheet('theme')}
+            tone="pink"
+            icon="trending_up"
+            label={t('v2.settings.analysisTitle')}
+            sub={t('v2.settings.analysisSubtitle')}
+            chip={analysisChip}
+            onPress={() => setPanel('analysis')}
           />
           <V2Row
             {...rowProps}
@@ -503,17 +531,6 @@ export function SettingsContent({
             sub={t('v2.settings.yourNameSub')}
             chip={snap.plan?.displayName ?? t('v2.settings.nameNotSet')}
             onPress={() => setSheet('name')}
-          />
-          <V2Row
-            {...rowProps}
-            tone="peach"
-            icon="calendar_month"
-            label={t('v2.settings.calendarSettings')}
-            sub={t('v2.settings.comingSoonSub')}
-            chip={t('v2.settings.comingSoon')}
-            chipUpdate
-            chevron={false}
-            onPress={() => soon(t('v2.settings.calendarSettings'))}
           />
         </V2Group>
 
@@ -545,11 +562,9 @@ export function SettingsContent({
             tone="blue"
             icon="widgets"
             label={t('settings.group.spendmateUtilities')}
-            sub={t('v2.settings.comingSoonSub')}
-            chip={t('v2.settings.comingSoon')}
-            chipUpdate
-            chevron={false}
-            onPress={() => soon(t('settings.group.spendmateUtilities'))}
+            sub={t('v2.settings.utilitiesRowSub')}
+            chip={t('v2.settings.countItems', { count: 5 })}
+            onPress={() => setPanel('utilities')}
           />
         </V2Group>
 
@@ -656,6 +671,32 @@ export function SettingsContent({
           onPick={(theme) => soon(t('v2.settings.themeComing', { name: t(theme.nameKey) }))}
         />
       ) : null}
+      {panel === 'analysis' ? (
+        <AnalysisPanel pal={pal} onBack={() => setPanel(null)} />
+      ) : null}
+      {panel === 'qrBanks' ? (
+        <QrBanksPanel pal={pal} onBack={() => setPanel(null)} />
+      ) : null}
+      {panel === 'utilities' ? (
+        <UtilitiesPanel
+          {...rowProps}
+          onBack={() => setPanel(null)}
+          onOpenQrBanks={() => setPanel('qrBanks')}
+          onOpenWidget={() => setPanel('widget')}
+          onOpenTheme={() => {
+            setPanel(null);
+            setSheet('theme');
+          }}
+          onOpenCurrency={() => {
+            setPanel(null);
+            setSheet('currency');
+          }}
+          onSoon={soon}
+        />
+      ) : null}
+      {panel === 'widget' ? (
+        <WidgetPanel pal={pal} dark={dark} onBack={() => setPanel(null)} />
+      ) : null}
 
       {sheet === 'name' ? (
         <NameSheet
@@ -707,18 +748,25 @@ export function SettingsContent({
         />
       ) : null}
       {catMode !== null ? (
-        <CategorySheet
-          {...sheetProps}
-          mode={catMode}
-          liveCategories={liveCategories}
-          onClose={() => setCatMode(null)}
-          onSave={saveCategory}
-          onDelete={
-            catMode.kind === 'edit'
-              ? () => deleteCategory(catMode.cell)
-              : () => Promise.resolve(false)
-          }
-        />
+        // A real Modal, so the sheet covers the floating tab bar and its Hủy / Lưu sit
+        // low at the foot, as the sketch draws them — an in-page sheet would have to
+        // clear the bar by 106 pt. The Modal's own animation is none: SheetShell animates.
+        <Modal transparent animationType="none" visible onRequestClose={() => setCatMode(null)}>
+          <CategorySheet
+            pal={pal}
+            dark={dark}
+            bottomPadding={12 + safe.bottom}
+            mode={catMode}
+            liveCategories={liveCategories}
+            onClose={() => setCatMode(null)}
+            onSave={saveCategory}
+            onDelete={
+              catMode.kind === 'edit'
+                ? () => deleteCategory(catMode.cell)
+                : () => Promise.resolve(false)
+            }
+          />
+        </Modal>
       ) : null}
     </View>
   );

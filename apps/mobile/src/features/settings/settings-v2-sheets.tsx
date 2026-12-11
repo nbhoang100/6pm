@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import Animated, {
+  Easing,
   FadeIn,
   FadeOut,
   ReduceMotion,
@@ -58,8 +59,8 @@ export function SheetShell({
       style={{ position: 'absolute', inset: 0, zIndex: 60, justifyContent: 'flex-end' }}
     >
       <Animated.View
-        entering={FadeIn.duration(220).reduceMotion(ReduceMotion.System)}
-        exiting={FadeOut.duration(180).reduceMotion(ReduceMotion.System)}
+        entering={FadeIn.duration(350).reduceMotion(ReduceMotion.System)}
+        exiting={FadeOut.duration(300).reduceMotion(ReduceMotion.System)}
         style={{
           position: 'absolute',
           inset: 0,
@@ -74,8 +75,12 @@ export function SheetShell({
         />
       </Animated.View>
       <Animated.View
-        entering={SlideInDown.duration(320).reduceMotion(ReduceMotion.System)}
-        exiting={SlideOutDown.duration(240).reduceMotion(ReduceMotion.System)}
+        entering={SlideInDown.duration(460)
+          .easing(Easing.bezier(0.32, 0.72, 0.24, 1))
+          .reduceMotion(ReduceMotion.System)}
+        exiting={SlideOutDown.duration(460)
+          .easing(Easing.bezier(0.32, 0.72, 0.24, 1))
+          .reduceMotion(ReduceMotion.System)}
         accessibilityViewIsModal
         style={{
           maxHeight: '92%',

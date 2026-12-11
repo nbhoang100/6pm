@@ -38,6 +38,7 @@ import { usePhoneColumn } from '../../ui/layout/phone-column';
 import { SystemBars } from '../../ui/layout/system-bars';
 import { PressScale } from '../../ui/primitives/press-scale';
 import { useToast } from '../../ui/toast/toast-host';
+import { useClock } from '../../ui/theme/clock';
 import { body } from '../../ui/type/fonts';
 import { askForReminders } from './close-reminder';
 import { stepEntering } from './onboarding-motion';
@@ -99,7 +100,16 @@ function pathOf(d: string) {
 }
 
 /** The orange coin-hugging cat from the sketch (viewBox 128x158), drawn with Skia. */
-function Cat({ width, wave = false }: { readonly width: number; readonly wave?: boolean }) {
+function Cat({
+  width,
+  wave = false,
+  openEyes = false,
+}: {
+  readonly width: number;
+  readonly wave?: boolean;
+  /** Open eyes and a smile (the 6.0.2 welcome cat) instead of the usual closed eyes. */
+  readonly openEyes?: boolean;
+}) {
   const { t } = useI18n();
   const reduce = useReducedMotion();
   const bob = useSharedValue(0);
@@ -141,21 +151,42 @@ function Cat({ width, wave = false }: { readonly width: number; readonly wave?: 
           />
           <Oval x={32.0} y={61.0} width={16.0} height={10.0} color="rgba(255,157,138,.8)" />
           <Oval x={80.0} y={61.0} width={16.0} height={10.0} color="rgba(255,157,138,.8)" />
-          <Path
-            path={pathOf('M42 54 q7 6 14 0 M72 54 q7 6 14 0')}
-            color="#59360a"
-            style="stroke"
-            strokeWidth={3.6}
-            strokeCap="round"
-          />
+          {openEyes ? (
+            <>
+              <Oval x={42.8} y={50.2} width={10.4} height={13.6} color="#2b1d08" />
+              <Oval x={74.8} y={50.2} width={10.4} height={13.6} color="#2b1d08" />
+              <Circle cx={49.8} cy={54.2} r={1.9} color="#ffffff" />
+              <Circle cx={81.8} cy={54.2} r={1.9} color="#ffffff" />
+              <Circle cx={46.4} cy={59.6} r={1} color="#ffffff" opacity={0.85} />
+              <Circle cx={78.4} cy={59.6} r={1} color="#ffffff" opacity={0.85} />
+            </>
+          ) : (
+            <Path
+              path={pathOf('M42 54 q7 6 14 0 M72 54 q7 6 14 0')}
+              color="#59360a"
+              style="stroke"
+              strokeWidth={3.6}
+              strokeCap="round"
+            />
+          )}
           <Path path={pathOf('M59 63 h10 l-5 6 Z')} color="#e86a7a" />
-          <Path
-            path={pathOf('M64 69 q0 6 -7 6 M64 69 q0 6 7 6')}
-            color="#8a5a12"
-            style="stroke"
-            strokeWidth={2.4}
-            strokeCap="round"
-          />
+          {openEyes ? (
+            <Path
+              path={pathOf('M57 70 Q64 77 71 70')}
+              color="#8a5a12"
+              style="stroke"
+              strokeWidth={2.7}
+              strokeCap="round"
+            />
+          ) : (
+            <Path
+              path={pathOf('M64 69 q0 6 -7 6 M64 69 q0 6 7 6')}
+              color="#8a5a12"
+              style="stroke"
+              strokeWidth={2.4}
+              strokeCap="round"
+            />
+          )}
           <Path
             path={pathOf('M24 62 h16 M26 70 l14 -3 M104 62 H88 M102 70 l-14 -3')}
             color="#8a5a12"
@@ -311,6 +342,15 @@ function IconBox({
   );
 }
 
+/** The welcome cat's greeting by the real hour: morning 5–11, afternoon 11–18, evening else. */
+export function greetingKeyForHour(
+  hour: number,
+): 'v2.opening.greetingMorning' | 'v2.opening.greetingAfternoon' | 'v2.opening.greetingEvening' {
+  if (hour >= 5 && hour < 11) return 'v2.opening.greetingMorning';
+  if (hour >= 11 && hour < 18) return 'v2.opening.greetingAfternoon';
+  return 'v2.opening.greetingEvening';
+}
+
 export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) {
   const router = useRouter();
   const store = useMoneyStore();
@@ -318,6 +358,7 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
   const { t, language } = useI18n();
   const toast = useToast();
   const reduce = useReducedMotion();
+  const { now } = useClock();
   const { top, bottom } = useDesignInsets();
   const column = usePhoneColumn();
   const [dark, setDark] = useState(false);
@@ -606,7 +647,41 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
           </View>
         </View>
         <View style={{ position: 'absolute', right: -2, top: 6, zIndex: 3 }}>
-          <Cat width={138} />
+          <Cat width={138} openEyes />
+        </View>
+        <View
+          style={{
+            position: 'absolute',
+            right: 84,
+            top: 2,
+            zIndex: 4,
+            backgroundColor: pal.surface,
+            borderWidth: 1.5,
+            borderColor: pal.line,
+            borderRadius: 16,
+            borderBottomLeftRadius: 5,
+            paddingVertical: 8,
+            paddingHorizontal: 13,
+            boxShadow: '0 8px 20px rgba(120,80,10,.14)',
+          }}
+        >
+          <Text style={{ ...body(13.5, 800), color: pal.ink }}>
+            {t(greetingKeyForHour(now.getHours()))}
+          </Text>
+          <View
+            style={{
+              position: 'absolute',
+              right: 20,
+              bottom: -6.5,
+              width: 11,
+              height: 11,
+              backgroundColor: pal.surface,
+              borderRightWidth: 1.5,
+              borderBottomWidth: 1.5,
+              borderColor: pal.line,
+              transform: [{ rotate: '45deg' }],
+            }}
+          />
         </View>
         <View
           style={{
@@ -680,7 +755,7 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
           </View>
         ))}
       </View>
-      <View style={{ paddingTop: 16 }}>
+      <View style={{ marginTop: 'auto', paddingTop: 16 }}>
         <Primary pal={pal} label={t('v2.opening.start')} onPress={() => go(1)} />
       </View>
     </View>

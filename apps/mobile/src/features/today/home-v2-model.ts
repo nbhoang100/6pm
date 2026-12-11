@@ -182,10 +182,13 @@ export function specForCategory(category: CategoryRow | undefined): V2CategorySp
  * The eight sketch categories, then the person's own extra ones (seeded or added in
  * Settings), each with the row it saves to. The extras wear the "Khác" pastel and their
  * own icon, so the list Add Expense shows is the list Settings shows: one shared list,
- * never two. The eight keep their order; extras follow in the person's order.
+ * never two. With no arranged order, the eight keep their sketch order and extras follow
+ * in the person's order; an arranged order (long-press drag in Add Expense) puts the
+ * named keys first, in that order, and the rest keep their relative order after them.
  */
 export function resolveV2CategoriesWithExtras(
   categories: readonly CategoryRow[],
+  order: readonly string[] = [],
 ): ResolvedV2Category[] {
   const resolved = resolveV2Categories(categories);
   const resolvedIds = new Set(resolved.map(({ row }) => row.id));
@@ -213,7 +216,13 @@ export function resolveV2CategoriesWithExtras(
       row,
     });
   }
-  return resolved;
+  if (order.length === 0) return resolved;
+  const rank = new Map(order.map((key, index) => [key, index] as const));
+  return [...resolved].sort((a, b) => {
+    const ra = rank.get(a.spec.key) ?? rank.get(a.row.id) ?? Number.POSITIVE_INFINITY;
+    const rb = rank.get(b.spec.key) ?? rank.get(b.row.id) ?? Number.POSITIVE_INFINITY;
+    return ra - rb;
+  });
 }
 
 /**

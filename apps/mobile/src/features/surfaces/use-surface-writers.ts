@@ -5,7 +5,11 @@ import { AppState } from 'react-native';
 
 import { surfaces } from '../../../modules/surfaces';
 import { deviceCaptureLog } from '../../data/device-capture-log';
+import { useCategoryLimits } from '../../data/category-limits';
+import { readSpendsBetween, useStoreQuery } from '../../data/diary-queries';
 import { useMoney, useMoneyStore } from '../../data/money-provider';
+import type { MoneyStore } from '../../data/money-store';
+import { useWidgetStyle } from '../../data/widget-style';
 import { useI18n } from '../../i18n/i18n';
 import { phoneNumberStyle } from '../../money/device-money';
 import { useMoneyFormat } from '../../money/use-money-format';
@@ -59,6 +63,34 @@ export function useSurfaceWriters() {
   const [hideAmounts] = useHideAmounts();
   const history = useClosedHistory();
   const { now } = useClock();
+  // The SpendMate widget's month numbers come from the calendar month's own spends —
+  // the cycle's list can straddle two months — and its limit from the category limits
+  // added up. Until the query answers, the cycle's spends stand in.
+  const widgetStyle = useWidgetStyle();
+  const limits = useCategoryLimits();
+  const monthLimit = useMemo(() => {
+    const values = Object.values(limits).filter((v) => typeof v === 'number' && v > 0);
+    return values.length === 0 ? null : values.reduce((sum, v) => sum + v, 0);
+  }, [limits]);
+  const monthKey = money.today.slice(0, 7);
+  const monthDays = new Date(
+    Number(monthKey.slice(0, 4)),
+    Number(monthKey.slice(5, 7)),
+    0,
+  ).getDate();
+  const monthFrom = `${monthKey}-01`;
+  const monthTo = `${monthKey}-${String(monthDays).padStart(2, '0')}`;
+  const monthRangeKey = `${monthFrom}:${monthTo}`;
+  const monthQuery = useCallback(
+    async (s: MoneyStore) => ({
+      rangeKey: monthRangeKey,
+      spends: await readSpendsBetween(s, monthFrom, monthTo),
+    }),
+    [monthFrom, monthRangeKey, monthTo],
+  );
+  const monthResult = useStoreQuery(monthQuery, undefined, true);
+  const monthSpends =
+    monthResult?.rangeKey === monthRangeKey ? monthResult.spends : money.cycleSpends;
   // The pinned minute moves the widgets along with the app, in development only.
   const pinnedNow = __DEV__ && pinnedClock() !== null ? now : null;
   const snapshot = useMemo(
@@ -76,8 +108,26 @@ export function useSurfaceWriters() {
         hideAmounts,
         pinnedAt: pinnedNow,
         scan: nativeReach.scan,
+        monthSpends,
+        widgetStyle,
+        monthLimit,
       }),
-    [money, widget, max, worn, t, format, language, history, tradition, hideAmounts, pinnedNow],
+    [
+      money,
+      widget,
+      max,
+      worn,
+      t,
+      format,
+      language,
+      history,
+      tradition,
+      hideAmounts,
+      pinnedNow,
+      monthSpends,
+      widgetStyle,
+      monthLimit,
+    ],
   );
   const key = snapshotKey(snapshot);
 

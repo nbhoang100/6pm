@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { useI18n } from '../../i18n/i18n';
-import { ScrollView, Text, TextInput, View } from 'react-native';
+import { ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
 
 import type { CategoryInput } from '../../data/category-actions';
 import { haptics } from '../../ui/haptics';
@@ -53,7 +53,13 @@ export function CategorySheet({
 }) {
   const { t } = useI18n();
   const toast = useToast();
+  const { width: windowWidth } = useWindowDimensions();
   const isNew = mode.kind === 'add';
+  // The grid is four rows of six: a definite height, so it draws instead of collapsing
+  // to zero (a flex:1 ScrollView inside a card of indefinite height has no space to
+  // take). It scrolls inside itself when the screen is short, keeping Hủy / Lưu visible.
+  const gridCell = (windowWidth - 40 - 4 - 5 * 7) / 6;
+  const gridHeight = Math.ceil(4 * gridCell + 3 * 7 + 4);
   const editing = isNew ? null : mode.cell;
   const initialOption: V2CategoryIconOption = editing
     ? (iconOptionBySymbol(editing.row.icon) ?? iconOptionById('tag'))
@@ -133,13 +139,13 @@ export function CategorySheet({
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
         <View
           style={{
-            width: 74,
+            width: 58,
             borderWidth: 1.5,
             borderColor: pal.amber,
             backgroundColor: pal.amberSoft,
-            borderRadius: 16,
-            paddingHorizontal: 4,
-            paddingVertical: 7,
+            borderRadius: 14,
+            paddingHorizontal: 3,
+            paddingVertical: 6,
             alignItems: 'center',
             justifyContent: 'center',
             gap: 3,
@@ -147,20 +153,20 @@ export function CategorySheet({
         >
           <View
             style={{
-              width: 34,
-              height: 34,
-              borderRadius: 12,
+              width: 28,
+              height: 28,
+              borderRadius: 10,
               backgroundColor: previewPair.bg,
               alignItems: 'center',
               justifyContent: 'center',
               boxShadow: `0 0 0 1.5px ${pal.amber2}`,
             }}
           >
-            <Symbol name={picked.symbol} size={19} color={previewPair.fg} />
+            <Symbol name={picked.symbol} size={16} color={previewPair.fg} />
           </View>
           <Text
             numberOfLines={2}
-            style={{ ...body(10.5, 700), color: pal.amberDeep, textAlign: 'center' }}
+            style={{ ...body(9, 700), color: pal.amberDeep, textAlign: 'center' }}
           >
             {previewName}
           </Text>
@@ -177,12 +183,13 @@ export function CategorySheet({
           style={{
             flex: 1,
             minWidth: 0,
+            minHeight: 58,
             borderWidth: 1.5,
             borderColor: pal.line,
-            borderRadius: 16,
+            borderRadius: 14,
             backgroundColor: pal.surface3,
-            paddingHorizontal: 16,
-            fontSize: 16,
+            paddingHorizontal: 14,
+            fontSize: 15.5,
             fontWeight: '700',
             color: pal.ink,
           }}
@@ -201,7 +208,7 @@ export function CategorySheet({
         <Text style={{ ...body(12, 700), color: pal.ink2 }}>{t(picked.labelKey)}</Text>
       </View>
       <ScrollView
-        style={{ flex: 1, minHeight: 0 }}
+        style={{ height: gridHeight }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >

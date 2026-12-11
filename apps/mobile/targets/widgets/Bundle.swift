@@ -13,6 +13,7 @@ struct SixpmWidgets: WidgetBundle {
     ReceiptWidget()
     TodayListWidget()
     MonthWidget()
+    SpendMateWidget()
     SurfaceActivityWidget()
     if #available(iOS 18.0, *) {
       ScanQRControl()

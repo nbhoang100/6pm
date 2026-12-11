@@ -32,6 +32,8 @@ import { glyphOf } from './surface-glyph';
 import { surfaceJars } from './surface-jars';
 import { surfaceLook } from './surface-look';
 import { displayFamily, hourlyPalettes, tileColours, type WidgetLook } from './surface-palette';
+import { getWidgetStyle, type WidgetStyle } from '../../data/widget-style';
+import { widgetDataOf } from './widget-data';
 
 export { glyphOf } from './surface-glyph';
 export { moneyDayStart } from './surface-cards';
@@ -170,6 +172,16 @@ export interface SnapshotInput {
   readonly pinnedAt?: Date | null;
   /** The phone has Scan's camera: the medium and large widgets then carry a Scan button. */
   readonly scan?: boolean;
+  /**
+   * The calendar month's spends, for the SpendMate widget's month numbers (a pay cycle
+   * can straddle two months, so the cycle's own list is not the month). Without them the
+   * widget section is left out and the widget asks to open SpendMate.
+   */
+  readonly monthSpends?: readonly SpendRow[];
+  /** The SpendMate widget's style, from Settings > Cài đặt widget. */
+  readonly widgetStyle?: WidgetStyle;
+  /** The month limit: the user's per-category limits added up, null when none are set. */
+  readonly monthLimit?: number | null;
 }
 
 /**
@@ -300,12 +312,29 @@ export function surfaceSnapshot(input: SnapshotInput): SurfaceSnapshot {
       format,
     }),
     look: surfaceLook(look),
+    // The SpendMate widget's three styles, from the month's real spends: only when the
+    // month is set up and the month's spends were handed in; otherwise the widget shows
+    // the "open SpendMate to set up" card like the others.
+    ...(today !== null && input.monthSpends
+      ? {
+          widget: widgetDataOf({
+            money,
+            spends: input.monthSpends,
+            monthLimit: input.monthLimit ?? null,
+            style: input.widgetStyle ?? getWidgetStyle(),
+            t,
+            language,
+            format,
+          }),
+        }
+      : {}),
     links: {
       today: '/app?tab=today',
       month: '/app?tab=diary',
       streak: '/app?tab=diary',
       ...(input.scan ? { scan: '/app/scan' } : {}),
       add: '/app/quick-add',
+      widgetSettings: '/app?tab=settings&panel=widget',
     },
     ...(input.pinnedAt ? { pinnedAt: input.pinnedAt.toISOString() } : {}),
   };

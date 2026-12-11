@@ -1,6 +1,10 @@
 import { maxCodeFromRoute } from '@6pm/domain';
 
 import { requestHomeTab } from '../features/home/home-tab-request';
+import {
+  isSettingsPanelRequest,
+  requestSettingsPanel,
+} from '../features/settings/settings-panel-request';
 import { isHomeTab } from '../features/home/home-tabs';
 import { stripAppPrefix } from '../features/links/strip-app-prefix';
 
@@ -23,5 +27,9 @@ export function redirectSystemPath({ path }: { path: string; initial: boolean })
   }
   const tab = /[?&]tab=([a-z]+)/.exec(route)?.[1];
   if (isHomeTab(tab)) requestHomeTab(tab);
+  // A widget's link to a settings panel (`/app?tab=settings&panel=widget`): the panel
+  // request waits for Settings when the app was on another tab.
+  const panel = /[?&]panel=([a-zA-Z]+)/.exec(route)?.[1];
+  if (tab === 'settings' && isSettingsPanelRequest(panel)) requestSettingsPanel(panel);
   return route;
 }

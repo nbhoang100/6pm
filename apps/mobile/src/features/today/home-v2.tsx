@@ -14,6 +14,12 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import {
+  ANALYSIS_DEFAULT_T1,
+  ANALYSIS_DEFAULT_T2,
+  analysisLevel,
+  useAnalysisSettings,
+} from '../../data/analysis-settings';
 import { readSpendsBetween, useStoreQuery } from '../../data/diary-queries';
 import { photoUri } from '../../data/device-photo-files';
 import { homeMonthOf, setHomeMonth, useHomeMonth } from '../../data/home-month';
@@ -144,26 +150,26 @@ export function HomeV2() {
   const onScroll = useAnimatedScrollHandler((event) => {
     scrollY.value = event.contentOffset.y;
   });
-  // The sketch folds the top stack over ~100 pt of scroll: the header row shrinks away, the big
-  // card folds from its open height to the mini bar, and the two crossfade — the big card is gone
-  // by p≈0.55 while the mini bar only starts in at p≈0.34, so the slogan is never read twice and
-  // nothing ghosts over the calendar.
+  // The sketch folds the top stack over ~162 pt of scroll: the header row shrinks away,
+  // the big card folds from its open height to the mini bar, and the two never read at
+  // once — the big card is gone by p≈0.42 while the mini bar only starts in at p≈0.48,
+  // so the slogan is never read twice and nothing ghosts over the calendar.
   const [rowH, setRowH] = useState(40);
   const heroWrapStyle = useAnimatedStyle(() => ({
-    height: interpolate(scrollY.value, [0, 100], [HERO_OPEN_HEIGHT, HERO_MIN_HEIGHT], 'clamp'),
+    height: interpolate(scrollY.value, [0, 162], [HERO_OPEN_HEIGHT, HERO_MIN_HEIGHT], 'clamp'),
   }));
   const heroCardStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(scrollY.value, [5, 55], [1, 0], 'clamp'),
-    transform: [{ translateY: interpolate(scrollY.value, [0, 100], [0, -8], 'clamp') }],
+    opacity: interpolate(scrollY.value, [8, 68], [1, 0], 'clamp'),
+    transform: [{ translateY: interpolate(scrollY.value, [0, 162], [0, -8], 'clamp') }],
   }));
   const headerRowStyle = useAnimatedStyle(() => ({
-    height: interpolate(scrollY.value, [0, 100], [rowH, 0], 'clamp'),
-    opacity: interpolate(scrollY.value, [0, 55], [1, 0], 'clamp'),
-    transform: [{ translateY: interpolate(scrollY.value, [0, 100], [0, -8], 'clamp') }],
+    height: interpolate(scrollY.value, [0, 162], [rowH, 0], 'clamp'),
+    opacity: interpolate(scrollY.value, [0, 88], [1, 0], 'clamp'),
+    transform: [{ translateY: interpolate(scrollY.value, [0, 162], [0, -8], 'clamp') }],
   }));
   const collapsedStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(scrollY.value, [34, 64], [0, 1], 'clamp'),
-    transform: [{ translateY: interpolate(scrollY.value, [34, 64], [8, 0], 'clamp') }],
+    opacity: interpolate(scrollY.value, [78, 120], [0, 1], 'clamp'),
+    transform: [{ translateY: interpolate(scrollY.value, [78, 120], [8, 0], 'clamp') }],
   }));
   // The + turns into × while its menu is open, on the sketch's curve.
   const fabSpin = useSharedValue(0);
@@ -240,6 +246,24 @@ export function HomeV2() {
   }, [photosBySpend, spends]);
 
   const monthTotal = monthExpenseTotal(spends, monthKey);
+  // The analysis card reads today's spend, not the month's: its sentence follows the
+  // thresholds and wording from Settings > Phân tích chi tiêu (defaults 500.000đ /
+  // 1.000.000đ with Boss's three sentences), never a level picker on this screen.
+  const todayTotal = dayTotals.get(snap.today)?.total ?? 0;
+  const analysisSettings = useAnalysisSettings();
+  const analysisT1 = analysisSettings?.t1 ?? ANALYSIS_DEFAULT_T1;
+  const analysisT2 = analysisSettings?.t2 ?? ANALYSIS_DEFAULT_T2;
+  const analysisTier = analysisLevel(todayTotal, analysisT1, analysisT2);
+  const analysisSentence =
+    analysisSettings !== null
+      ? [analysisSettings.s1, analysisSettings.s2, analysisSettings.s3][analysisTier - 1] ?? ''
+      : analysisTier === 1
+        ? t('v2.analysis.sentence1')
+        : analysisTier === 2
+          ? t('v2.analysis.sentence2')
+          : t('v2.analysis.sentence3');
+  const analysisColor =
+    analysisTier === 3 ? '#d33a3f' : analysisTier === 2 ? pal.amberDeep : pal.ink;
   const monthPhotoCount = useMemo(
     () =>
       spends.filter(
@@ -431,10 +455,11 @@ export function HomeV2() {
                 <V2Slogan
                   dark={dark}
                   onAmber
-                  size={Math.min(20, Math.max(15, (windowWidth - 190) / 13))}
+                  size={33}
+                  wrapWidth={Math.max(140, windowWidth - 180)}
                 />
               </View>
-              <V2Cat width={104} burstKey={burstKey} />
+              <V2Cat width={104} burstKey={burstKey} openEyes smile />
               <HeartBurst burstKey={burstKey} />
             </PressScale>
           </Animated.View>
@@ -685,12 +710,10 @@ export function HomeV2() {
             boxShadow: pal.shadow,
           }}
         >
-          <Text style={{ ...body(13.5, 600), lineHeight: 20, color: pal.ink }}>
-            {t('v2.today.analysisBefore')}{' '}
-            <Text style={{ ...body(13.5, 800), color: pal.amberDeep }}>
-              {moneyText(monthTotal)}
-            </Text>{' '}
-            {t('v2.today.analysisAfter')}
+          <Text style={{ ...body(13.5, 600), lineHeight: 20, color: analysisColor }}>
+            {t('v2.today.analysisSpent', { amount: moneyText(todayTotal) })}
+            {', '}
+            <Text style={{ ...body(13.5, 800), color: analysisColor }}>{analysisSentence}</Text>
           </Text>
         </View>
 
@@ -906,8 +929,8 @@ export function HomeV2() {
               boxShadow: pal.shadow,
             }}
           >
-            <V2Cat width={30} burstKey={burstKey} />
-            <V2Slogan dark={dark} size={14.5} />
+            <V2Cat width={30} burstKey={burstKey} openEyes smile />
+            <V2Slogan dark={dark} size={18} />
             <HeartBurst burstKey={burstKey} />
           </PressScale>
         </Animated.View>
@@ -1081,7 +1104,7 @@ function ScrollCollapseWatcher({
   readonly onChange: (collapsed: boolean) => void;
 }) {
   useAnimatedReaction(
-    () => scrollY.get() > 55,
+    () => scrollY.get() > 78,
     (next, was) => {
       if (was !== null && next !== was) scheduleOnRN(onChange, next);
     },

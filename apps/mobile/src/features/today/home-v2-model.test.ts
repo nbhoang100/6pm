@@ -111,6 +111,29 @@ describe('resolveV2CategoriesWithExtras', () => {
     ]);
   });
 
+  it('puts an arranged order first and keeps the rest in their relative order', () => {
+    const resolved = resolveV2CategoriesWithExtras(
+      [
+        category({}),
+        category({ id: 'drinks', name: 'Đồ uống', icon: 'local_cafe', sort: 2 }),
+        category({ id: 'gifts', name: 'Quà tặng', icon: 'card_giftcard', sort: 1 }),
+      ],
+      ['shopping', 'food', 'gifts'],
+    );
+    expect(resolved.map((item) => item.spec.key)).toEqual([
+      'shopping',
+      'food',
+      'gifts',
+      'home',
+      'transport',
+      'fun',
+      'health',
+      'bills',
+      'other',
+      'drinks',
+    ]);
+  });
+
   it('gives an extra the row’s own name and icon, on the “Khác” pastel', () => {
     const rows = [category({ id: 'custom-1', name: 'Cà phê', icon: 'local_cafe', sort: 0 })];
     const extras = resolveV2CategoriesWithExtras(rows).slice(8);

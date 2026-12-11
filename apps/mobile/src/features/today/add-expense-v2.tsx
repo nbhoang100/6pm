@@ -1,10 +1,19 @@
-import { useRef, useState } from 'react';
-import { Image, Platform, ScrollView, Text, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Image, Platform, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  type SharedValue,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useI18n } from '../../i18n/i18n';
 import { useHomeDark } from '../../data/home-theme';
 import { useMoney, useMoneyActions } from '../../data/money-provider';
+import { setCategoryOrder, useCategoryOrder } from '../../data/category-order';
 import { useToast } from '../../ui/toast/toast-host';
 import { haptics } from '../../ui/haptics';
 import { Symbol } from '../../ui/icons/symbol';
@@ -19,8 +28,158 @@ import {
   pressAmountKey,
   resolveV2CategoriesWithExtras,
   type AmountKey,
+  type ResolvedV2Category,
 } from './home-v2-model';
-import { CancelSaveRow, CategoryBadge, NumericKeypad, v2Pal } from './spendmate-v2-ui';
+import { CancelSaveRow, CategoryBadge, NumericKeypad, v2Pal, type V2Pal } from './spendmate-v2-ui';
+
+/** How long a press must hold before a category tile lifts for dragging. */
+const LIFT_MS = 380;
+/** A tile is 76 wide with an 8 gap, so one slot is 84 across. */
+const TILE_W = 84;
+
+/**
+ * One category tile in the sheet's sideways row: a tap picks it, a long-press lifts it
+ * and a sideways drag moves it to another slot, saving the new order for every screen
+ * that shows the same list. The row does not scroll while a tile is lifted.
+ */
+function ReorderCategoryTile({
+  category,
+  selected,
+  badgeSize,
+  dark,
+  pal,
+  slots,
+  lifted,
+  count,
+  onSelect,
+  onDragging,
+  onReorder,
+}: {
+  readonly category: ResolvedV2Category;
+  readonly selected: boolean;
+  readonly badgeSize: number;
+  readonly dark: boolean;
+  readonly pal: V2Pal;
+  readonly slots: SharedValue<Record<string, number>>;
+  readonly lifted: SharedValue<string | null>;
+  readonly count: number;
+  readonly onSelect: (key: string) => void;
+  readonly onDragging: (dragging: boolean) => void;
+  readonly onReorder: (keys: readonly string[]) => void;
+}) {
+  const { t } = useI18n();
+  const key = category.spec.key;
+  const x = useSharedValue(0);
+  const startX = useSharedValue(0);
+  const drag = useMemo(
+    () =>
+      Gesture.Pan()
+        .activateAfterLongPress(LIFT_MS)
+        .onStart(() => {
+          const at = (slots.value[key] ?? 0) * TILE_W;
+          startX.value = at;
+          x.value = at;
+          lifted.value = key;
+          scheduleOnRN(haptics.tap);
+          scheduleOnRN(onDragging, true);
+        })
+        .onUpdate((e) => {
+          const last = Math.max(0, count - 1);
+          const next = Math.min(Math.max(startX.value + e.translationX, 0), last * TILE_W);
+          x.value = next;
+          const slot = Math.round(next / TILE_W);
+          if (slot !== slots.value[key]) {
+            const ordered = Object.entries(slots.value)
+              .sort((a, b) => a[1] - b[1])
+              .map(([k]) => k);
+            const from = ordered.indexOf(key);
+            if (from !== -1) ordered.splice(from, 1);
+            ordered.splice(slot, 0, key);
+            const nextSlots: Record<string, number> = {};
+            ordered.forEach((k, i) => {
+              nextSlots[k] = i;
+            });
+            slots.value = nextSlots;
+            scheduleOnRN(haptics.tick);
+          }
+        })
+        .onFinalize(() => {
+          if (lifted.value !== key) return;
+          const target = (slots.value[key] ?? 0) * TILE_W;
+          x.value = withSpring(target, { damping: 20, stiffness: 300 });
+          lifted.value = null;
+          scheduleOnRN(onDragging, false);
+          const ordered = Object.entries(slots.value)
+            .sort((a, b) => a[1] - b[1])
+            .map(([k]) => k);
+          scheduleOnRN(onReorder, ordered);
+        }),
+    [key, slots, lifted, count, onDragging, onReorder],
+  );
+  const tap = useMemo(
+    () =>
+      Gesture.Tap().onEnd((_e, success) => {
+        if (success) scheduleOnRN(onSelect, key);
+      }),
+    [key, onSelect],
+  );
+  const gesture = useMemo(() => Gesture.Race(drag, tap), [drag, tap]);
+  const place = useAnimatedStyle(() => {
+    const slotX = (slots.value[key] ?? 0) * TILE_W;
+    const isLifted = lifted.value === key;
+    return {
+      zIndex: isLifted ? 2 : 0,
+      transform: [
+        {
+          translateX: isLifted
+            ? x.value
+            : withSpring(slotX, { damping: 20, stiffness: 300 }),
+        },
+        { scale: isLifted ? withSpring(1.08) : withSpring(1) },
+      ],
+    };
+  });
+  return (
+    <Animated.View style={[{ width: 76 }, place]}>
+      <GestureDetector gesture={gesture}>
+        <PressScale
+          scaleTo={0.96}
+          accessibilityRole="button"
+          accessibilityState={{ selected }}
+          accessibilityLabel={
+            category.spec.labelKey ? t(category.spec.labelKey) : category.spec.label
+          }
+          style={{
+            width: 76,
+            minHeight: 72,
+            borderRadius: 18,
+            paddingVertical: 9,
+            paddingHorizontal: 4,
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 6,
+            backgroundColor: selected ? pal.amberSoft : pal.surface,
+            borderWidth: selected ? 1.5 : 1,
+            borderColor: selected ? pal.amber : pal.line,
+          }}
+        >
+          <CategoryBadge spec={category.spec} dark={dark} size={badgeSize} />
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            style={{
+              ...body(12, selected ? 800 : 700),
+              color: selected ? pal.amberDeep : pal.ink,
+              textAlign: 'center',
+            }}
+          >
+            {category.spec.labelKey ? t(category.spec.labelKey) : category.spec.label}
+          </Text>
+        </PressScale>
+      </GestureDetector>
+    </Animated.View>
+  );
+}
 
 const pad = (value: number) => String(value).padStart(2, '0');
 export const dayKeyOf = (date: Date) =>
@@ -53,7 +212,25 @@ export function AddExpenseV2({
   const dark = useHomeDark();
   const pal = v2Pal(dark);
   const safe = useSafeAreaInsets();
-  const categories = resolveV2CategoriesWithExtras(snap.categories);
+  const { width: windowWidth } = useWindowDimensions();
+  // The row shows the person's arranged order (long-press drag saves it); Reports keeps
+  // its own sketch order, so this order only moves the sheets that share this list.
+  const order = useCategoryOrder();
+  const categories = resolveV2CategoriesWithExtras(snap.categories, order);
+  const [draggingCategory, setDraggingCategory] = useState(false);
+  const slots = useSharedValue<Record<string, number>>({});
+  const lifted = useSharedValue<string | null>(null);
+  useEffect(() => {
+    const next: Record<string, number> = {};
+    categories.forEach((category, index) => {
+      next[category.spec.key] = index;
+    });
+    slots.value = next;
+  }, [categories, slots]);
+  const selectCategory = useCallback((key: string) => {
+    haptics.tick();
+    setCategoryKey(key);
+  }, []);
   const [digits, setDigits] = useState('');
   const [categoryKey, setCategoryKey] = useState(categories[0]?.spec.key ?? 'food');
   const [day, setDay] = useState(() =>
@@ -208,7 +385,7 @@ export function AddExpenseV2({
           numberOfLines={1}
           adjustsFontSizeToFit
           style={{
-            ...body(40, 800),
+            ...body(waitingPhoto.photo ? 34 : 40, 800),
             fontWeight: '900',
             letterSpacing: -0.8,
             color: amount > 0 ? pal.red : pal.ink3,
@@ -233,8 +410,10 @@ export function AddExpenseV2({
         {waitingPhoto.photo ? (
           <View
             style={{
-              height: 168,
-              borderRadius: 20,
+              width: Math.min(232, windowWidth * 0.64),
+              aspectRatio: 1,
+              alignSelf: 'center',
+              borderRadius: 22,
               overflow: 'hidden',
               borderWidth: 1,
               borderColor: pal.line,
@@ -272,52 +451,25 @@ export function AddExpenseV2({
           horizontal
           showsHorizontalScrollIndicator={false}
           nestedScrollEnabled
+          scrollEnabled={!draggingCategory}
           contentContainerStyle={{ gap: 8, paddingHorizontal: 2 }}
         >
-          {categories.map((category) => {
-            const selected = category.spec.key === categoryKey;
-            return (
-              <PressScale
-                key={category.spec.key}
-                scaleTo={0.96}
-                accessibilityRole="button"
-                accessibilityState={{ selected }}
-                accessibilityLabel={
-                  category.spec.labelKey ? t(category.spec.labelKey) : category.spec.label
-                }
-                onPress={() => {
-                  haptics.tick();
-                  setCategoryKey(category.spec.key);
-                }}
-                style={{
-                  width: 76,
-                  minHeight: 72,
-                  borderRadius: 18,
-                  paddingVertical: 9,
-                  paddingHorizontal: 4,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 6,
-                  backgroundColor: selected ? pal.amberSoft : pal.surface,
-                  borderWidth: selected ? 1.5 : 1,
-                  borderColor: selected ? pal.amber : pal.line,
-                }}
-              >
-                <CategoryBadge spec={category.spec} dark={dark} size={38} />
-                <Text
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  style={{
-                    ...body(12, selected ? 800 : 700),
-                    color: selected ? pal.amberDeep : pal.ink,
-                    textAlign: 'center',
-                  }}
-                >
-                  {category.spec.labelKey ? t(category.spec.labelKey) : category.spec.label}
-                </Text>
-              </PressScale>
-            );
-          })}
+          {categories.map((category) => (
+            <ReorderCategoryTile
+              key={category.spec.key}
+              category={category}
+              selected={category.spec.key === categoryKey}
+              badgeSize={waitingPhoto.photo ? 28 : 38}
+              dark={dark}
+              pal={pal}
+              slots={slots}
+              lifted={lifted}
+              count={categories.length}
+              onSelect={selectCategory}
+              onDragging={setDraggingCategory}
+              onReorder={setCategoryOrder}
+            />
+          ))}
         </ScrollView>
       </EdgeSheetScroll>
 
@@ -334,6 +486,7 @@ export function AddExpenseV2({
       >
         <NumericKeypad
           pal={pal}
+          compact={waitingPhoto.photo !== null}
           onKey={(key: AmountKey) => {
             haptics.tick();
             setDigits((current) => pressAmountKey(current, key));

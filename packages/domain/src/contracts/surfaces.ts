@@ -460,6 +460,50 @@ export const surfaceSnapshotSchema = z.object({
     .optional(),
   look: surfaceLookSchema.optional(),
   /**
+   * The SpendMate widget (Cài đặt widget's three styles): every number and word decided
+   * by the app, in its language, so the widget only draws. Absent before the month is
+   * set up — the widget then asks to open SpendMate, like the others.
+   */
+  widget: z
+    .object({
+      /** The style picked in Settings > Cài đặt widget. */
+      style: z.enum(['today', 'month', 'quick']),
+      /** "185.000đ" — today's spend, already formatted. */
+      todayTotalText: z.string(),
+      todayCount: z.number().int().nonnegative(),
+      /** "HÔM NAY · THỨ SÁU 11/12". */
+      todayLabel: z.string(),
+      /** "4 giao dịch hôm nay · gần nhất Cà phê 45.000đ", or the empty line. */
+      todaySub: z.string(),
+      /** "1.367.444đ" — the month's spend, already formatted. */
+      monthTotalText: z.string(),
+      /** "1,37M" — the month's spend, short, for the chip beside the big number. */
+      monthTotalShort: z.string(),
+      /** "THÁNG 12, 2026 · TỔNG CHI THÁNG NÀY". */
+      monthLabel: z.string(),
+      /** "Tháng 12 đã chi" — the footer's left half. */
+      monthFooterLabel: z.string(),
+      /** "Chi nhiều nhất: Ăn uống · 512.000đ", or the empty line. */
+      monthSub: z.string(),
+      /** The month limit, formatted — null when no category limit is set. */
+      monthLimitText: z.string().nullable(),
+      /** The month's spend as a share of the limit, 0–1 — null with no limit. */
+      monthUsedFraction: z.number().min(0).max(1).nullable(),
+      /** "Đã dùng 68% ngưỡng tháng" — null with no limit. */
+      monthUsedLabel: z.string().nullable(),
+      /** "124.313đ" — the month's spend over the days so far. */
+      avgPerDayText: z.string(),
+      /** "Trung bình mỗi ngày 124.313đ" — the month footer's line. */
+      avgPerDayLabel: z.string(),
+      /** "+ Thêm chi tiêu" — the Nhanh style's button. */
+      quickAddLabel: z.string(),
+      /** "Thêm nhanh" — the Nhanh style's first line. */
+      quickLabel: z.string(),
+      /** "Hôm nay đã chi 185.000đ · 4 giao dịch" — the Nhanh style's middle line. */
+      quickSub: z.string(),
+    })
+    .optional(),
+  /**
    * The app's links: Today, the Diary's month, the streak's share, and the two buttons on the
    * medium and large widgets: Scan (only on a phone that can scan) and Quick add.
    */
@@ -470,6 +514,8 @@ export const surfaceSnapshotSchema = z.object({
       streak: z.string(),
       scan: z.string().optional(),
       add: z.string().optional(),
+      /** The SpendMate widget's settings screen. */
+      widgetSettings: z.string().optional(),
     })
     .optional(),
   /** Development builds only: the clock the app was pinned to, which the widgets then follow. */

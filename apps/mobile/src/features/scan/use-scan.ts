@@ -170,7 +170,7 @@ export function useScan() {
           capture,
         };
         setPhase({ kind: 'handoff', payment, handoff: null });
-        const handoff = await handOff(null, qr, amount).catch((): Handoff => ({
+        const handoff = await handOff(bank, qr, amount).catch((): Handoff => ({
           result: 'manual',
           qrSaved: false,
         }));

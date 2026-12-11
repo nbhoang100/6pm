@@ -189,6 +189,34 @@ export const V2_CURRENCIES: readonly V2CurrencyOption[] = [
 ];
 
 /* ------------------------------------------------------------------ */
+/* QR thanh toán: the bank apps Boss can pick from, in the sketch's order. */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The 16 banks on the QR thanh toán screen, in the sketch's order: the codes
+ * `findBank` in `@6pm/domain` knows (VietinBank is ICB, Agribank is VBA).
+ * The badge shows the code — "MoMo" for the wallet — on the bank's own color.
+ */
+export const QR_BANK_IDS: readonly string[] = [
+  'VCB',
+  'MOMO',
+  'BIDV',
+  'ICB',
+  'TCB',
+  'TPB',
+  'VBA',
+  'STB',
+  'MB',
+  'ACB',
+  'VPB',
+  'HDB',
+  'VIB',
+  'SHB',
+  'OCB',
+  'LPB',
+];
+
+/* ------------------------------------------------------------------ */
 /* Ngôn ngữ: follow the phone, or one of the ten languages 6pm speaks. */
 /* ------------------------------------------------------------------ */
 
@@ -596,8 +624,11 @@ export interface SettingsCategoryCell {
   readonly exists: boolean;
 }
 
-export function settingsCategoryCells(categories: readonly CategoryRow[]): SettingsCategoryCell[] {
-  const resolved = resolveV2CategoriesWithExtras(categories);
+export function settingsCategoryCells(
+  categories: readonly CategoryRow[],
+  order: readonly string[] = [],
+): SettingsCategoryCell[] {
+  const resolved = resolveV2CategoriesWithExtras(categories, order);
   const symbolOf = (row: CategoryRow, fallback: SymbolName): SymbolName =>
     row.icon in symbolCodepoints ? (row.icon as SymbolName) : fallback;
   return resolved.map(({ spec, row, makeCategory }) => {

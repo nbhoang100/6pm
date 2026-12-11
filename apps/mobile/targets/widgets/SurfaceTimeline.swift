@@ -132,6 +132,30 @@ struct SurfaceSnapshot: Decodable {
     let scan: String?
     /// Quick add.
     let add: String?
+    /// The SpendMate widget's settings screen.
+    let widgetSettings: String?
+  }
+
+  /// The SpendMate widget's three styles: every number and word decided by the app.
+  struct SpendMateWidget: Decodable {
+    let style: String
+    let todayTotalText: String
+    let todayCount: Int
+    let todayLabel: String
+    let todaySub: String
+    let monthTotalText: String
+    let monthTotalShort: String
+    let monthLabel: String
+    let monthFooterLabel: String
+    let monthSub: String
+    let monthLimitText: String?
+    let monthUsedFraction: Double?
+    let monthUsedLabel: String?
+    let avgPerDayText: String
+    let avgPerDayLabel: String
+    let quickAddLabel: String
+    let quickLabel: String
+    let quickSub: String
   }
 
   let v: Int
@@ -149,6 +173,7 @@ struct SurfaceSnapshot: Decodable {
   let receipt: Receipt?
   let look: PostcardLook?
   let links: Links?
+  let widget: SpendMateWidget?
   let pinnedAt: String?
 
   static let version = 1

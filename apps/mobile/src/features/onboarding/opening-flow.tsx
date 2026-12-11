@@ -100,6 +100,7 @@ function pathOf(d: string) {
 
 /** The orange coin-hugging cat from the sketch (viewBox 128x158), drawn with Skia. */
 function Cat({ width, wave = false }: { readonly width: number; readonly wave?: boolean }) {
+  const { t } = useI18n();
   const reduce = useReducedMotion();
   const bob = useSharedValue(0);
   useEffect(() => {
@@ -116,7 +117,7 @@ function Cat({ width, wave = false }: { readonly width: number; readonly wave?: 
   const height = (width * 158) / 128;
   const font = matchFont({ fontFamily: 'System', fontSize: 17, fontWeight: '900' });
   return (
-    <Animated.View style={[{ width, height }, style]} accessibilityLabel="Mèo SpendMate ôm xu">
+    <Animated.View style={[{ width, height }, style]} accessibilityLabel={t('v2.common.catLabel')}>
       <Canvas style={{ width, height }}>
         <Group transform={[{ scale: width / 128 }]}>
           <Oval x={26.0} y={141.0} width={76.0} height={14.0} color="rgba(124,77,2,.18)" />
@@ -253,6 +254,31 @@ function Ghost({
   );
 }
 
+/**
+ * Bar-chart mark drawn with plain Views. The stock Material Symbols font in
+ * this repo has no bar-chart glyph (only `trending_up`, the up-arrow Boss
+ * already rejected for this row), so the sketch's three-bar icon is drawn
+ * instead of shipping a rebuilt binary font for one glyph.
+ */
+function BarChartMark({ color, size }: { readonly color: string; readonly size: number }) {
+  const bar = size * 0.09;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: size * 0.07 }}>
+      {[0.34, 0.58, 0.82].map((h) => (
+        <View
+          key={h}
+          style={{
+            width: bar,
+            height: size * h * 0.62,
+            borderRadius: bar / 2,
+            backgroundColor: color,
+          }}
+        />
+      ))}
+    </View>
+  );
+}
+
 function IconBox({
   kind,
   icon,
@@ -260,7 +286,7 @@ function IconBox({
   size = 42,
 }: {
   readonly kind: Pastel;
-  readonly icon: SymbolName;
+  readonly icon: SymbolName | 'bar_chart';
   readonly dark: boolean;
   readonly size?: number;
 }) {
@@ -276,7 +302,11 @@ function IconBox({
         justifyContent: 'center',
       }}
     >
-      <Symbol name={icon} size={size * 0.5} color={t.fg} />
+      {icon === 'bar_chart' ? (
+        <BarChartMark color={t.fg} size={size} />
+      ) : (
+        <Symbol name={icon} size={size * 0.5} color={t.fg} />
+      )}
     </View>
   );
 }
@@ -285,7 +315,7 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
   const router = useRouter();
   const store = useMoneyStore();
   const snap = useMoney();
-  const { language } = useI18n();
+  const { t, language } = useI18n();
   const toast = useToast();
   const reduce = useReducedMotion();
   const { top, bottom } = useDesignInsets();
@@ -323,21 +353,21 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
             identifier: 'spendmate-opening-test',
             content: {
               title: 'SpendMate',
-              body: 'Thông báo đã bật — tui sẽ nhắc Boss ghi chi tiêu nhé',
+              body: t('v2.opening.testNotifBody'),
             },
             trigger: null,
           });
         } catch {
           /* Permission is real even if the test banner cannot be posted. */
         }
-        toast('Đã bật thông báo');
+        toast(t('v2.opening.notifEnabled'));
       } else {
         setNotification('denied');
-        toast('Máy chưa cấp quyền thông báo — bật lại trong Cài đặt của máy nhé', 4600);
+        toast(t('v2.opening.notifDenied'), 4600);
       }
     } catch {
       setNotification('denied');
-      toast('Máy chưa cấp quyền thông báo — bật lại trong Cài đặt của máy nhé', 4600);
+      toast(t('v2.opening.notifDenied'), 4600);
     } finally {
       setAsking(false);
       setPermissionOpen(false);
@@ -375,7 +405,7 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
     } catch {
       busy.current = false;
       setFinishing(false);
-      toast('Chưa lưu được, Boss thử lại nhé');
+      toast(t('v2.common.saveFailed'));
     }
   };
 
@@ -394,7 +424,7 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
           <PressScale
             scaleTo={0.9}
             accessibilityRole="button"
-            accessibilityLabel="Quay lại"
+            accessibilityLabel={t('v2.opening.back')}
             onPress={() => go((step - 1) as Step)}
             style={{
               width: 33,
@@ -436,7 +466,7 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
       <PressScale
         scaleTo={0.9}
         accessibilityRole="button"
-        accessibilityLabel="Đổi sáng tối"
+        accessibilityLabel={t('v2.common.toggleTheme')}
         onPress={() => setDark((v) => !v)}
         style={{
           width: 33,
@@ -508,7 +538,9 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
             boxShadow: '0 14px 32px rgba(120,80,10,.12)',
           }}
         >
-          <Text style={{ ...body(12.5, 600), color: pal.ink2 }}>Chi tiêu tháng này</Text>
+          <Text style={{ ...body(12.5, 600), color: pal.ink2 }}>
+            {t('v2.opening.demoMonthSpend')}
+          </Text>
           <Text
             style={{ ...body(27, 800), fontWeight: '900', color: pal.ink, letterSpacing: -0.4 }}
           >
@@ -520,7 +552,7 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
               flexDirection: 'row',
               alignItems: 'flex-end',
               gap: 7,
-              marginTop: 8,
+              marginTop: 12,
             }}
           >
             {[
@@ -530,7 +562,6 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
               ['#F0A24A', 38],
               ['#F19A8A', 32],
               ['#A98BDB', 46],
-              ['#F2C184', 30],
             ].map(([color, height], i) => (
               <View
                 key={i}
@@ -549,12 +580,29 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
               gap: 14,
               borderTopWidth: 1,
               borderTopColor: pal.line,
-              paddingTop: 9,
-              marginTop: 9,
+              paddingTop: 10,
+              marginTop: 11,
             }}
           >
-            <Text style={{ ...body(12, 600), color: pal.ink2 }}>● Ăn uống · 850k</Text>
-            <Text style={{ ...body(12, 600), color: pal.ink2 }}>● Đi lại · 420k</Text>
+            {(
+              [
+                ['#F0A24A', `${t('v2.today.category.food')} · 850k`],
+                ['#A98BDB', `${t('v2.today.category.transport')} · 420k`],
+              ] as const
+            ).map(([dot, label]) => (
+              <View key={label} style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <View
+                  style={{
+                    width: 8,
+                    height: 8,
+                    borderRadius: 4,
+                    backgroundColor: dot,
+                    marginRight: 5,
+                  }}
+                />
+                <Text style={{ ...body(12, 600), color: pal.ink2 }}>{label}</Text>
+              </View>
+            ))}
           </View>
         </View>
         <View style={{ position: 'absolute', right: -2, top: 6, zIndex: 3 }}>
@@ -577,7 +625,7 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
           }}
         >
           <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: pal.red }} />
-          <Text style={{ ...body(12.5, 700), color: pal.ink }}>Hóa đơn điện</Text>
+          <Text style={{ ...body(12.5, 700), color: pal.ink }}>{t('v2.opening.demoBill')}</Text>
           <Text style={{ ...body(12.5, 600), color: pal.ink2 }}>320k</Text>
         </View>
         {[
@@ -612,17 +660,18 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
           marginTop: 14,
         }}
       >
-        Chào mừng đến{'\n'}với Spend<Text style={{ color: pal.amber }}>Mate</Text>
+        {t('v2.opening.welcomeTitle').split('SpendMate')[0]}Spend
+        <Text style={{ color: pal.amber }}>Mate</Text>
       </Text>
       <Text style={{ ...body(15, 500), color: pal.ink2, marginTop: 6 }}>
-        Đồng hành quản lý chi tiêu
+        {t('v2.opening.welcomeSub')}
       </Text>
       <View style={{ gap: 11, marginTop: 16 }}>
         {(
           [
-            ['food', 'bolt', 'Ghi chi tiêu dễ dàng'],
-            ['shop', 'receipt_long', 'Quản lý hóa đơn cố định'],
-            ['fun', 'trending_up', 'Hiểu rõ chi tiêu mỗi ngày'],
+            ['food', 'bolt', t('v2.opening.featLog')],
+            ['shop', 'receipt_long', t('v2.opening.featBills')],
+            ['fun', 'bar_chart', t('v2.opening.featUnderstand')],
           ] as const
         ).map(([kind, icon, label]) => (
           <View key={label} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -631,8 +680,8 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
           </View>
         ))}
       </View>
-      <View style={{ marginTop: 'auto', paddingTop: 16 }}>
-        <Primary pal={pal} label="Bắt đầu thôi" onPress={() => go(1)} />
+      <View style={{ paddingTop: 16 }}>
+        <Primary pal={pal} label={t('v2.opening.start')} onPress={() => go(1)} />
       </View>
     </View>
   );
@@ -671,7 +720,7 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
               SPEND<Text style={{ color: pal.amber }}>MATE</Text>
             </Text>
             <Text style={{ ...body(12, 800), letterSpacing: 1.6, color: pal.ink3 }}>
-              BƯỚC 2 / 4
+              {t('v2.opening.stepOf', { step: 2, total: 4 })}
             </Text>
           </View>
           <View style={{ marginTop: 12 }}>
@@ -686,10 +735,10 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
               marginTop: 8,
             }}
           >
-            Bạn tên gì?
+            {t('v2.opening.nameTitle')}
           </Text>
           <Text style={{ ...body(14.5, 500), lineHeight: 22, color: pal.ink2, marginTop: 6 }}>
-            Cho SpendMate biết tên để gọi bạn cho thân — tên này sẽ hiện ngay trên trang chính.
+            {t('v2.opening.nameSub')}
           </Text>
           <Text
             style={{
@@ -700,7 +749,7 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
               marginBottom: 8,
             }}
           >
-            TÊN CỦA BẠN
+            {t('v2.opening.nameLabel')}
           </Text>
           <TextInput
             value={name}
@@ -709,8 +758,8 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
             autoCapitalize="words"
             autoCorrect={false}
             returnKeyType="done"
-            accessibilityLabel="Tên của bạn"
-            placeholder="Ví dụ: Hoàng"
+            accessibilityLabel={t('v2.opening.nameA11y')}
+            placeholder={t('v2.opening.namePlaceholder')}
             placeholderTextColor={pal.ink3}
             onSubmitEditing={() => {
               if (trimmed) go(2);
@@ -728,7 +777,9 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
             }}
           />
           <Text style={{ ...body(13, 500), lineHeight: 20, color: pal.ink2, marginTop: 10 }}>
-            Để trống cũng được — khi đó trang chính giữ tiêu đề cũ “Sổ của tháng {month}”.
+            {t('v2.opening.nameEmptyNote', {
+              subtitle: t('v2.today.subtitleMonth', { month }),
+            })}
           </Text>
           <View
             style={{
@@ -741,17 +792,26 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
           >
             <Text style={{ ...body(13.5, 700), color: pal.amberDeep }}>
               {trimmed
-                ? `Trang chính sẽ hiện: “Chi tiêu của ${trimmed}”`
-                : `Chưa nhập tên — trang chính giữ nguyên: “Sổ của tháng ${month}”`}
+                ? t('v2.opening.namePreview', {
+                    subtitle: t('v2.today.subtitleNamed', { name: trimmed }),
+                  })
+                : t('v2.opening.namePreviewEmpty', {
+                    subtitle: t('v2.today.subtitleMonth', { month }),
+                  })}
             </Text>
           </View>
         </View>
       </ScrollView>
       <View style={{ paddingTop: 16 }}>
-        <Primary pal={pal} label="Tiếp tục →" disabled={!trimmed} onPress={() => go(2)} />
+        <Primary
+          pal={pal}
+          label={t('v2.opening.continue')}
+          disabled={!trimmed}
+          onPress={() => go(2)}
+        />
         <Ghost
           pal={pal}
-          label="Bỏ qua"
+          label={t('v2.opening.skip')}
           onPress={() => {
             setName('');
             go(2);
@@ -771,16 +831,18 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
           <Text style={{ ...body(12, 800), letterSpacing: 2.2, color: pal.ink2 }}>
             SPEND<Text style={{ color: pal.amber }}>MATE</Text>
           </Text>
-          <Text style={{ ...body(12, 800), letterSpacing: 1.6, color: pal.ink3 }}>BƯỚC 3 / 4</Text>
+          <Text style={{ ...body(12, 800), letterSpacing: 1.6, color: pal.ink3 }}>
+            {t('v2.opening.stepOf', { step: 3, total: 4 })}
+          </Text>
         </View>
         <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center', marginTop: 12 }}>
           <Cat width={82} />
           <View style={{ flex: 1 }}>
             <Text style={{ ...body(27, 800), fontWeight: '900', lineHeight: 31, color: pal.ink }}>
-              Hóa đơn cố định
+              {t('v2.opening.billsTitle')}
             </Text>
             <Text style={{ ...body(13.5, 500), lineHeight: 20, color: pal.ink2 }}>
-              Điện, nước, thuê nhà, internet… những khoản đều đặn mỗi tháng.
+              {t('v2.opening.billsSub')}
             </Text>
           </View>
         </View>
@@ -813,31 +875,31 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
                 color: '#FFFFFF',
               }}
             >
-              SẮP RA MẮT
+              {t('v2.opening.comingSoonChip')}
             </Text>
           </View>
           <Text style={{ ...body(17, 800), fontWeight: '900', color: pal.ink, marginTop: 9 }}>
-            Đang cập nhật
+            {t('v2.opening.comingSoonTitle')}
           </Text>
           <Text style={{ ...body(13, 500), lineHeight: 20, color: pal.ink2 }}>
-            Tính năng này sẽ có ở phiên bản sau — mèo đang chuẩn bị để nhắc bạn đúng hạn nhé.
+            {t('v2.opening.comingSoonBody')}
           </Text>
         </View>
         <View style={{ gap: 9, marginTop: 14 }}>
           {(
             [
-              ['bill', 'bolt', 'Điện'],
-              ['water', 'water_drop', 'Nước'],
-              ['home', 'home', 'Thuê nhà'],
-              ['fun', 'wifi', 'Internet'],
+              ['bill', 'bolt', t('v2.opening.billElectricity')],
+              ['water', 'water_drop', t('v2.opening.billWater')],
+              ['home', 'home', t('v2.opening.billRent')],
+              ['fun', 'wifi', t('v2.opening.billInternet')],
             ] as const
           ).map(([kind, icon, label]) => (
             <PressScale
               key={label}
               scaleTo={0.985}
               accessibilityRole="button"
-              accessibilityLabel={`${label} — đang cập nhật`}
-              onPress={() => toast('Đang cập nhật — phiên bản sau nhé')}
+              accessibilityLabel={t('v2.opening.billA11y', { label })}
+              onPress={() => toast(t('v2.opening.billToast'))}
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
@@ -854,7 +916,9 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
               <IconBox kind={kind} icon={icon} dark={dark} size={40} />
               <View style={{ flex: 1 }}>
                 <Text style={{ ...body(14.5, 800), color: pal.ink }}>{label}</Text>
-                <Text style={{ ...body(12, 500), color: pal.ink2 }}>Hàng tháng · chưa đặt</Text>
+                <Text style={{ ...body(12, 500), color: pal.ink2 }}>
+                  {t('v2.opening.billMonthly')}
+                </Text>
               </View>
               <Symbol name="lock" size={16} color={pal.ink3} />
             </PressScale>
@@ -862,20 +926,20 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
         </View>
       </ScrollView>
       <View style={{ paddingTop: 16 }}>
-        <Primary pal={pal} label="Tiếp tục" onPress={() => go(3)} />
-        <Ghost pal={pal} label="Bỏ qua" onPress={() => go(3)} />
+        <Primary pal={pal} label={t('v2.opening.continue')} onPress={() => go(3)} />
+        <Ghost pal={pal} label={t('v2.opening.skip')} onPress={() => go(3)} />
       </View>
     </View>
   );
 
   const notifCopy =
     notification === 'granted'
-      ? ['Đã bật', 'Nhắc ghi chi tiêu và hóa đơn sắp đến']
+      ? [t('v2.opening.notifOn'), t('v2.opening.notifOnSub')]
       : notification === 'denied'
-        ? ['Chưa bật', 'Máy chưa cấp quyền — bật lại trong Cài đặt của máy']
+        ? [t('v2.opening.notifOff'), t('v2.opening.notifOffSub')]
         : notification === 'later'
-          ? ['Để sau', 'Bật lại bất cứ lúc nào trong Cài đặt']
-          : ['Chưa bật', 'Nhắc ghi chi tiêu và hóa đơn sắp đến'];
+          ? [t('v2.opening.notifLater'), t('v2.opening.notifLaterSub')]
+          : [t('v2.opening.notifOff'), t('v2.opening.notifOnSub')];
 
   const readyStep = (
     <View style={{ flex: 1 }}>
@@ -896,7 +960,9 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
             marginTop: 14,
           }}
         >
-          {trimmed ? `Sẵn sàng rồi, ${trimmed}!` : 'Sẵn sàng rồi!'}
+          {trimmed
+            ? t('v2.opening.readyTitle', { name: trimmed })
+            : t('v2.opening.readyTitleNoName')}
         </Text>
         <Text
           style={{
@@ -907,7 +973,7 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
             marginTop: 6,
           }}
         >
-          Mọi thứ đã sẵn sàng. Ghi khoản chi đầu tiên{'\n'}để mèo bắt đầu đồng hành cùng bạn nhé.
+          {t('v2.opening.readyBody')}
         </Text>
         <View
           style={{
@@ -922,13 +988,15 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
           }}
         >
           <Text style={{ ...body(11, 800), letterSpacing: 1.4, color: pal.ink3 }}>
-            TRANG CHÍNH SẼ HIỆN
+            {t('v2.opening.readyPreviewLabel')}
           </Text>
           <Text style={{ ...body(20, 800), fontWeight: '900', color: pal.ink, marginTop: 5 }}>
             Spend<Text style={{ color: pal.amber }}>Mate</Text>
           </Text>
           <Text style={{ ...body(12.5, 600), color: pal.ink2 }}>
-            {trimmed ? `Chi tiêu của ${trimmed}` : `Sổ của tháng ${month}`}
+            {trimmed
+              ? t('v2.today.subtitleNamed', { name: trimmed })
+              : t('v2.today.subtitleMonth', { month })}
           </Text>
         </View>
         <View
@@ -948,7 +1016,9 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
         >
           <IconBox kind="bill" icon="notifications" dark={dark} size={38} />
           <View style={{ flex: 1 }}>
-            <Text style={{ ...body(14.5, 800), color: pal.ink }}>Thông báo</Text>
+            <Text style={{ ...body(14.5, 800), color: pal.ink }}>
+              {t('v2.opening.notifRowTitle')}
+            </Text>
             <Text style={{ ...body(12.5, 500), color: pal.ink2 }}>{notifCopy[1]}</Text>
           </View>
           <View
@@ -973,7 +1043,7 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
       <View style={{ paddingTop: 16 }}>
         <Primary
           pal={pal}
-          label={finishing ? 'Đang chuẩn bị…' : 'Vào SpendMate'}
+          label={finishing ? t('v2.opening.preparing') : t('v2.opening.enterApp')}
           disabled={finishing}
           onPress={() => void finish()}
         />
@@ -1066,7 +1136,7 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
                 marginTop: 10,
               }}
             >
-              SpendMate muốn gửi{'\n'}thông báo cho bạn
+              {t('v2.opening.permTitle')}
             </Text>
             <Text
               style={{
@@ -1077,7 +1147,7 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
                 marginTop: 8,
               }}
             >
-              Để nhắc bạn ghi chi tiêu mỗi ngày và báo trước khi hóa đơn sắp đến hạn.
+              {t('v2.opening.permBody')}
             </Text>
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 20, alignSelf: 'stretch' }}>
               <PressScale
@@ -1099,7 +1169,9 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
                   justifyContent: 'center',
                 }}
               >
-                <Text style={{ ...body(15.5, 800), color: pal.ink2 }}>Để sau</Text>
+                <Text style={{ ...body(15.5, 800), color: pal.ink2 }}>
+                  {t('v2.opening.notifLater')}
+                </Text>
               </PressScale>
               <PressScale
                 scaleTo={0.97}
@@ -1117,7 +1189,7 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
                 }}
               >
                 <Text style={{ ...body(15.5, 800), color: '#FFFFFF' }}>
-                  {asking ? 'Đang xin quyền…' : 'Bật'}
+                  {asking ? t('v2.opening.permAsking') : t('v2.opening.permEnable')}
                 </Text>
               </PressScale>
             </View>

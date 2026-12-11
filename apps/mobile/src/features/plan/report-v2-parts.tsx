@@ -12,6 +12,8 @@ import { Canvas, Circle, Path, Skia } from '@shopify/react-native-skia';
 import { Symbol } from '../../ui/icons/symbol';
 import { PressScale } from '../../ui/primitives/press-scale';
 import { body, mono } from '../../ui/type/fonts';
+import { useI18n } from '../../i18n/i18n';
+import { monthNarrow, monthTitle } from '../../i18n/month-labels';
 import { CategoryBadge, type V2Pal } from '../today/spendmate-v2-ui';
 import { limitProgress, type TrendPoint } from './report-v2-model';
 
@@ -28,11 +30,6 @@ export const shortMoney = (amount: number) => {
   if (value >= 1_000) return `${Math.round(value / 1_000)}k`;
   return `${Math.round(value)}đ`;
 };
-export const monthTitle = (monthKey: string) =>
-  `Tháng ${Number(monthKey.slice(5, 7))}, ${monthKey.slice(0, 4)}`;
-export const monthPill = (monthKey: string) =>
-  `Thg ${Number(monthKey.slice(5, 7))}, ${monthKey.slice(0, 4)}`;
-
 export interface ReportCategoryRow {
   readonly id: string;
   readonly name: string;
@@ -77,6 +74,7 @@ export function ReportDonutV2({
   readonly total: number;
   readonly onPress: () => void;
 }) {
+  const { t } = useI18n();
   const progress = useSharedValue(0);
   const signature = rows.map((row) => `${row.id}:${row.total}`).join('|');
   useEffect(() => {
@@ -94,12 +92,12 @@ export function ReportDonutV2({
     <PressScale
       scaleTo={0.98}
       accessibilityRole="button"
-      accessibilityLabel={`Tổng đã chi tiêu ${moneyText(total)}. Chạm để xem danh mục chi nhiều nhất`}
+      accessibilityLabel={t('v2.report.donutA11y', { amount: moneyText(total) })}
       onPress={onPress}
       style={{ width: 168, height: 168, alignItems: 'center', justifyContent: 'center' }}
     >
       <Canvas style={{ position: 'absolute', width: 168, height: 168 }}>
-        <Circle cx={84} cy={84} r={66} color={pal.surface2} style="stroke" strokeWidth={21} />
+        <Circle cx={84} cy={84} r={66} color={pal.track} style="stroke" strokeWidth={21} />
         {total > 0
           ? rows
               .filter((row) => row.total > 0)
@@ -129,7 +127,7 @@ export function ReportDonutV2({
             textAlign: 'center',
           }}
         >
-          TỔNG ĐÃ CHI TIÊU
+          {t('v2.report.donutTotal')}
         </Text>
         <Text
           numberOfLines={1}
@@ -139,7 +137,7 @@ export function ReportDonutV2({
           {shortMoney(total)}
         </Text>
         <Text style={{ ...body(11, 600), color: pal.ink2 }}>
-          {total > 0 ? 'Chạm để xem' : 'Tháng trống'}
+          {total > 0 ? t('v2.report.donutTap') : t('v2.report.donutEmpty')}
         </Text>
       </View>
     </PressScale>
@@ -157,6 +155,7 @@ export function TrendChart({
   readonly selectedMonth: string;
   readonly onSelect: (monthKey: string) => void;
 }) {
+  const { t, language } = useI18n();
   const max = Math.max(0, ...points.map((point) => point.total));
   return (
     <View>
@@ -181,14 +180,17 @@ export function TrendChart({
               scaleTo={0.96}
               accessibilityRole="button"
               accessibilityState={{ selected }}
-              accessibilityLabel={`${monthTitle(point.monthKey)}, đã chi ${moneyText(point.total)}`}
+              accessibilityLabel={t('v2.report.trendBarA11y', {
+                month: monthTitle(point.monthKey, language),
+                amount: moneyText(point.total),
+              })}
               onPress={() => onSelect(point.monthKey)}
               style={{ flex: 1, height: 168, alignItems: 'center', justifyContent: 'flex-end' }}
             >
               <Text
                 numberOfLines={1}
                 adjustsFontSizeToFit
-                style={{ ...mono(9.5, 600), color: pal.ink2, marginBottom: 4, minHeight: 13 }}
+                style={{ ...mono(9.5, 600), color: pal.ink, marginBottom: 4, minHeight: 13 }}
               >
                 {point.total > 0 ? shortMoney(point.total) : ' '}
               </Text>
@@ -203,8 +205,7 @@ export function TrendChart({
                   borderBottomLeftRadius: 2,
                   borderBottomRightRadius: 2,
                   backgroundColor: pal.red,
-                  borderWidth: selected ? 2 : 0,
-                  borderColor: pal.amber,
+                  boxShadow: selected ? `0 0 0 2px ${pal.amber}` : 'none',
                 }}
               />
             </PressScale>
@@ -222,7 +223,7 @@ export function TrendChart({
               color: point.monthKey === selectedMonth ? pal.amberDeep : pal.ink2,
             }}
           >
-            T{point.month}
+            {monthNarrow(point.month, language)}
           </Text>
         ))}
       </View>
@@ -235,11 +236,13 @@ export function StatCard({
   label,
   value,
   color,
+  size = 19,
 }: {
   readonly pal: V2Pal;
   readonly label: string;
   readonly value: string;
   readonly color: string;
+  readonly size?: number;
 }) {
   return (
     <View
@@ -258,7 +261,7 @@ export function StatCard({
       <Text
         numberOfLines={1}
         adjustsFontSizeToFit
-        style={{ ...mono(19, 600), color, marginTop: 3 }}
+        style={{ ...mono(size, 600), color, marginTop: 3 }}
       >
         {value}
       </Text>
@@ -281,6 +284,7 @@ export function CategoryCard({
   readonly onLimit: () => void;
   readonly onDeleteLimit: () => void;
 }) {
+  const { t } = useI18n();
   const progress = limitProgress(row.total, row.limit);
   const barPercent = row.limit ? Math.min(100, progress.percent ?? 100) : row.share;
   const barColor = progress.over ? pal.red : row.color;
@@ -288,7 +292,11 @@ export function CategoryCard({
     <PressScale
       scaleTo={0.985}
       accessibilityRole="button"
-      accessibilityLabel={`${row.name}, đã chi ${moneyText(row.total)}, ${Math.round(row.share)}%`}
+      accessibilityLabel={t('v2.report.categoryA11y', {
+        name: row.name,
+        amount: moneyText(row.total),
+        share: Math.round(row.share),
+      })}
       onPress={onPress}
       style={{
         backgroundColor: pal.surface,
@@ -317,7 +325,7 @@ export function CategoryCard({
         style={{
           height: 7,
           borderRadius: 99,
-          backgroundColor: pal.surface2,
+          backgroundColor: pal.track,
           marginTop: 11,
           overflow: 'hidden',
         }}
@@ -339,17 +347,17 @@ export function CategoryCard({
             marginTop: 8,
           }}
         >
-          Hạn mức{' '}
+          {t('v2.report.limitLabel')}{' '}
           <Text style={{ ...mono(12, 600), color: progress.over ? pal.red : pal.ink }}>
             {moneyText(row.limit)}
-          </Text>{' '}
-          · đã chi {Math.round(progress.percent ?? 0)}%
+          </Text>
+          {t('v2.report.limitSpent', { percent: Math.round(progress.percent ?? 0) })}
         </Text>
       ) : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 9 }}>
         <LimitChip
           pal={pal}
-          label={row.limit ? 'Sửa hạn mức' : 'Đặt hạn mức'}
+          label={row.limit ? t('v2.report.editLimit') : t('v2.report.setLimit')}
           icon={row.limit ? 'edit' : 'sell'}
           active={Boolean(row.limit)}
           onPress={onLimit}
@@ -357,7 +365,7 @@ export function CategoryCard({
         {row.limit ? (
           <LimitChip
             pal={pal}
-            label="Xóa hạn mức"
+            label={t('v2.report.deleteLimit')}
             icon="delete"
             danger
             dark={dark}
@@ -437,6 +445,7 @@ export function TrendSection({
   readonly selectedTotal: number;
   readonly onSelect: (monthKey: string) => void;
 }) {
+  const { t, language } = useI18n();
   const trendPoints = points;
   const setRange = onRange;
   const chooseMonth = onSelect;
@@ -456,8 +465,8 @@ export function TrendSection({
         >
           {(
             [
-              ['six', '6 Tháng'],
-              ['year', 'Cả năm'],
+              ['six', t('v2.report.rangeSix')],
+              ['year', t('v2.report.rangeYear')],
             ] as const
           ).map(([value, label]) => (
             <PressScale
@@ -496,13 +505,13 @@ export function TrendSection({
           }}
         >
           <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: pal.red }} />
-          <Text style={{ ...body(12.5, 600), color: pal.ink2 }}>Chi tiêu</Text>
+          <Text style={{ ...body(12.5, 600), color: pal.ink2 }}>{t('v2.report.spendLegend')}</Text>
         </View>
       </View>
 
-      <View style={cardStyle(pal, 8)}>
+      <View style={{ ...cardStyle(pal, 8), paddingTop: 18, marginTop: 2 }}>
         <Text style={{ ...body(12, 800), letterSpacing: 0.5, color: pal.ink, marginBottom: 6 }}>
-          CHI TIÊU THEO THÁNG
+          {t('v2.report.trendTitle')}
         </Text>
         <TrendChart
           pal={pal}
@@ -512,14 +521,22 @@ export function TrendSection({
         />
       </View>
 
-      <View style={{ ...cardStyle(pal, 8), paddingHorizontal: 18, paddingVertical: 17 }}>
+      <View
+        style={{
+          ...cardStyle(pal, 8),
+          paddingHorizontal: 18,
+          paddingTop: 17,
+          paddingBottom: 15,
+          marginTop: 2,
+        }}
+      >
         <Text style={{ ...body(15.5, 800), color: pal.ink, marginBottom: 12 }}>
-          {monthTitle(monthKey)}
+          {monthTitle(monthKey, language)}
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, flex: 1 }}>
             <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: pal.red }} />
-            <Text style={{ ...body(14, 600), color: pal.ink2 }}>Chi tiêu</Text>
+            <Text style={{ ...body(14, 600), color: pal.ink2 }}>{t('v2.report.spendLegend')}</Text>
           </View>
           <Text style={{ ...mono(14, 600), color: pal.red }}>{shortMoney(selectedTrend)}</Text>
         </View>
@@ -534,37 +551,39 @@ export function TrendSection({
           marginHorizontal: 2,
         }}
       >
-        LỊCH SỬ CHI TIÊU CÁC THÁNG
+        {t('v2.report.historyTitle')}
       </Text>
-      {trendPoints
-        .slice()
-        .reverse()
-        .map((point) => (
-          <PressScale
-            key={point.monthKey}
-            scaleTo={0.985}
-            accessibilityRole="button"
-            accessibilityState={{ selected: point.monthKey === monthKey }}
-            onPress={() => chooseMonth(point.monthKey)}
-            style={{
-              backgroundColor: pal.surface,
-              borderWidth: point.monthKey === monthKey ? 1.5 : 1,
-              borderColor: point.monthKey === monthKey ? pal.amber : pal.line,
-              borderRadius: 12,
-              paddingHorizontal: 16,
-              paddingVertical: 14,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 10,
-              boxShadow: pal.shadow,
-            }}
-          >
-            <Text style={{ ...body(14.5, 800), color: pal.ink, flex: 1 }}>
-              {monthTitle(point.monthKey)}
-            </Text>
-            <Text style={{ ...mono(14, 600), color: pal.ink }}>{moneyText(point.total)}</Text>
-          </PressScale>
-        ))}
+      <View style={{ gap: 10 }}>
+        {trendPoints
+          .slice()
+          .reverse()
+          .map((point) => (
+            <PressScale
+              key={point.monthKey}
+              scaleTo={0.985}
+              accessibilityRole="button"
+              accessibilityState={{ selected: point.monthKey === monthKey }}
+              onPress={() => chooseMonth(point.monthKey)}
+              style={{
+                backgroundColor: pal.surface,
+                borderWidth: 1,
+                borderColor: point.monthKey === monthKey ? pal.amber : pal.line,
+                borderRadius: 12,
+                paddingHorizontal: 16,
+                paddingVertical: 14,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 10,
+                boxShadow: pal.shadow,
+              }}
+            >
+              <Text style={{ ...body(14.5, 800), color: pal.ink, flex: 1 }}>
+                {monthTitle(point.monthKey, language)}
+              </Text>
+              <Text style={{ ...mono(14, 600), color: pal.ink }}>{moneyText(point.total)}</Text>
+            </PressScale>
+          ))}
+      </View>
     </>
   );
 }

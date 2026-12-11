@@ -61,6 +61,8 @@ import { importSketchEnglish, importSketchMomo } from '../en-import';
 export { zhHansAndroid } from './android';
 
 /** Simplified Chinese: every key of the English catalogue. */
+import { zhHansV2 } from './v2';
+
 export const zhHans: Catalogue = {
   ...zhHansMaxCodes,
   ...zhHansOnboarding,
@@ -120,6 +122,7 @@ export const zhHans: Catalogue = {
   ...zhHansSeason,
   ...zhHansNotifications,
   ...zhHansFunnel,
+  ...zhHansV2,
 };
 
 /**

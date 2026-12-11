@@ -28,8 +28,7 @@ export function NameForm({
   readonly name: string;
   readonly onName: (value: string) => void;
 }) {
-  const { language } = useI18n();
-  const vi = language === 'vi';
+  const { t } = useI18n();
   const reduceMotion = useReducedMotion();
 
   const [focused, setFocused] = useState(false);
@@ -54,14 +53,13 @@ export function NameForm({
 
   const trimmed = normalizeProfileName(name);
   const month = new Date().getMonth() + 1;
-  const monthName = new Date().toLocaleDateString('en', { month: 'long' });
   const preview = trimmed
-    ? vi
-      ? `Tiêu đề trang chính sẽ là: "Chi tiêu của ${trimmed} ✍️"`
-      : `The home title will be: "${trimmed}'s spending ✍️"`
-    : vi
-      ? `Chưa nhập tên — tiêu đề giữ nguyên: "Sổ của tháng ${month} ✍️"`
-      : `No name yet — the title stays: "${monthName}'s book ✍️"`;
+    ? t('v2.profile.namePreview', {
+        subtitle: t('v2.today.subtitleNamed', { name: trimmed }),
+      })
+    : t('v2.profile.namePreviewEmpty', {
+        subtitle: t('v2.today.subtitleMonth', { month }),
+      });
 
   // The preview line bumps when the name changes.
   const bump = useSharedValue(1);
@@ -99,23 +97,16 @@ export function NameForm({
       </Animated.View>
 
       <Animated.View entering={riseEntering(450, 120, reduceMotion, 10)}>
-        <Text style={{ ...body(24, 800), color: '#171717' }}>
-          {vi ? 'Bạn tên gì?' : "What's your name?"}
-        </Text>
+        <Text style={{ ...body(24, 800), color: '#171717' }}>{t('v2.opening.nameTitle')}</Text>
       </Animated.View>
 
       <Animated.View entering={riseEntering(450, 240, reduceMotion, 10)}>
         <Text style={{ ...body(13.5, 400), lineHeight: 19, color: '#7A756A' }}>
-          {vi
-            ? 'Cho SpendMate biết tên để gọi bạn cho thân — tên này sẽ hiện ngay trên trang chính.'
-            : 'Tell SpendMate your name so it can greet you — it will show right on the home screen.'}
+          {t('v2.opening.nameSub')}
         </Text>
       </Animated.View>
 
-      <Animated.View
-        entering={riseEntering(450, 360, reduceMotion, 10)}
-        style={{ gap: 6 }}
-      >
+      <Animated.View entering={riseEntering(450, 360, reduceMotion, 10)} style={{ gap: 6 }}>
         <Text
           style={{
             ...body(12.5, 700),
@@ -123,12 +114,12 @@ export function NameForm({
             color: '#171717',
           }}
         >
-          {vi ? 'TÊN CỦA BẠN' : 'YOUR NAME'}
+          {t('v2.opening.nameLabel')}
         </Text>
         <TextInput
           value={name}
           onChangeText={onName}
-          placeholder={vi ? 'Ví dụ: Hoàng' : 'For example: Hoàng'}
+          placeholder={t('v2.opening.namePlaceholder')}
           placeholderTextColor="#A8A29A"
           maxLength={24}
           autoCapitalize="words"
@@ -137,15 +128,9 @@ export function NameForm({
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           style={{
-            ...(inputFont.fontFamily !== undefined
-              ? { fontFamily: inputFont.fontFamily }
-              : {}),
-            ...(inputFont.fontSize !== undefined
-              ? { fontSize: inputFont.fontSize }
-              : {}),
-            ...(inputFont.fontWeight !== undefined
-              ? { fontWeight: inputFont.fontWeight }
-              : {}),
+            ...(inputFont.fontFamily !== undefined ? { fontFamily: inputFont.fontFamily } : {}),
+            ...(inputFont.fontSize !== undefined ? { fontSize: inputFont.fontSize } : {}),
+            ...(inputFont.fontWeight !== undefined ? { fontWeight: inputFont.fontWeight } : {}),
             ...(inputFont.fontVariationSettings !== undefined
               ? { fontVariationSettings: inputFont.fontVariationSettings }
               : {}),
@@ -165,9 +150,9 @@ export function NameForm({
           }}
         />
         <Text style={{ ...body(12.5, 400), lineHeight: 17, color: '#8A8172' }}>
-          {vi
-            ? `Để trống cũng được — khi đó trang chính giữ tiêu đề cũ "Sổ của tháng ${month}".`
-            : `You can leave it blank — the home screen then keeps its old title "${monthName}'s book".`}
+          {t('v2.opening.nameEmptyNote', {
+            subtitle: t('v2.today.subtitleMonth', { month }),
+          })}
         </Text>
       </Animated.View>
 

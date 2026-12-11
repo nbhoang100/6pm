@@ -32,8 +32,7 @@ export function NamePrompt({
   readonly allowSkip: boolean;
   readonly onClose: () => void;
 }) {
-  const { language } = useI18n();
-  const vi = language === 'vi';
+  const { t } = useI18n();
   const store = useMoneyStore();
   const snap = useMoney();
 
@@ -131,7 +130,7 @@ export function NamePrompt({
                 }}
               >
                 <Text style={{ ...body(16, 700), color: '#FFFDF6' }}>
-                  {vi ? 'Lưu tên' : 'Save name'}
+                  {t('v2.profile.saveName')}
                 </Text>
               </PressScale>
               <PressScale
@@ -151,7 +150,7 @@ export function NamePrompt({
                 }}
               >
                 <Text style={{ ...body(14, 500), color: '#7A756A' }}>
-                  {allowSkip ? (vi ? 'Bỏ qua' : 'Skip') : vi ? 'Huỷ' : 'Cancel'}
+                  {allowSkip ? t('v2.opening.skip') : t('v2.common.cancel')}
                 </Text>
               </PressScale>
             </View>
@@ -184,11 +183,6 @@ export function NamePromptHost() {
   }, [snap.plan]);
 
   return (
-    <NamePrompt
-      visible={visible}
-      initialName=""
-      allowSkip
-      onClose={() => setVisible(false)}
-    />
+    <NamePrompt visible={visible} initialName="" allowSkip onClose={() => setVisible(false)} />
   );
 }

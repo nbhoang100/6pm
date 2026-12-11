@@ -1,17 +1,18 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import Animated, {
+  Easing,
+  ReduceMotion,
   interpolate,
   useAnimatedReaction,
   useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
+  withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-
-import type { CategoryRow, SpendRow } from '@6pm/domain';
 
 import { readSpendsBetween, useStoreQuery } from '../../data/diary-queries';
 import { photoUri } from '../../data/device-photo-files';
@@ -19,9 +20,10 @@ import { homeMonthOf, setHomeMonth, useHomeMonth } from '../../data/home-month';
 import { setHomeDark, useHomeDark } from '../../data/home-theme';
 import { useMoney } from '../../data/money-provider';
 import type { MoneyStore } from '../../data/money-store';
+import { useI18n } from '../../i18n/i18n';
+import { monthAbbrev, monthName, monthPill, weekdayHeaderLabels } from '../../i18n/month-labels';
 import { haptics } from '../../ui/haptics';
 import { Symbol } from '../../ui/icons/symbol';
-import type { SymbolName } from '../../ui/icons/symbols.generated';
 import { useDesignInsets } from '../../ui/layout/design-insets';
 import { SystemBars } from '../../ui/layout/system-bars';
 import { PressScale } from '../../ui/primitives/press-scale';
@@ -37,6 +39,7 @@ import {
 } from '../details/photo-sources';
 import { dayKeyOf } from './add-expense-v2';
 import { DayDetail } from './day-detail-v2';
+import { HomeFabMenu, type FabMenuItem } from './home-fab-menu';
 import {
   displayCategoryName,
   isExpense,
@@ -44,6 +47,7 @@ import {
   monthExpenseTotal,
   shortDayTotal,
   shortTotalChip,
+  spendTitle,
 } from './home-v2-model';
 import {
   categoryIconName,
@@ -55,14 +59,15 @@ import {
 } from './spendmate-v2-ui';
 
 const pad = (value: number) => String(value).padStart(2, '0');
+/** The big cat card open (cat 128 pt + the card's padding) and folded to the mini bar. */
+const HERO_OPEN_HEIGHT = 158;
+const HERO_MIN_HEIGHT = 54;
 const dateOfDay = (day: string) => new Date(`${day}T12:00:00`);
 const moneyText = (amount: number) => `${Math.abs(amount).toLocaleString('vi-VN')}đ`;
 const timeText = (iso: string) => {
   const date = new Date(iso);
   return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 };
-const spendTitle = (spend: SpendRow, category: CategoryRow | undefined) =>
-  spend.note?.trim() || spend.merchant?.trim() || displayCategoryName(category);
 
 interface DayTotal {
   total: number;
@@ -111,6 +116,7 @@ function SectionHeading({
 }
 
 export function HomeV2() {
+  const { t, language } = useI18n();
   const router = useRouter();
   const snap = useMoney();
   const toast = useToast();
@@ -138,10 +144,40 @@ export function HomeV2() {
   const onScroll = useAnimatedScrollHandler((event) => {
     scrollY.value = event.contentOffset.y;
   });
-  const collapsedStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(scrollY.value, [42, 88], [0, 1], 'clamp'),
-    transform: [{ translateY: interpolate(scrollY.value, [42, 88], [-10, 0], 'clamp') }],
+  // The sketch folds the top stack over ~100 pt of scroll: the header row shrinks away, the big
+  // card folds from its open height to the mini bar, and the two crossfade — the big card is gone
+  // by p≈0.55 while the mini bar only starts in at p≈0.34, so the slogan is never read twice and
+  // nothing ghosts over the calendar.
+  const [rowH, setRowH] = useState(40);
+  const heroWrapStyle = useAnimatedStyle(() => ({
+    height: interpolate(scrollY.value, [0, 100], [HERO_OPEN_HEIGHT, HERO_MIN_HEIGHT], 'clamp'),
   }));
+  const heroCardStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(scrollY.value, [5, 55], [1, 0], 'clamp'),
+    transform: [{ translateY: interpolate(scrollY.value, [0, 100], [0, -8], 'clamp') }],
+  }));
+  const headerRowStyle = useAnimatedStyle(() => ({
+    height: interpolate(scrollY.value, [0, 100], [rowH, 0], 'clamp'),
+    opacity: interpolate(scrollY.value, [0, 55], [1, 0], 'clamp'),
+    transform: [{ translateY: interpolate(scrollY.value, [0, 100], [0, -8], 'clamp') }],
+  }));
+  const collapsedStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(scrollY.value, [34, 64], [0, 1], 'clamp'),
+    transform: [{ translateY: interpolate(scrollY.value, [34, 64], [8, 0], 'clamp') }],
+  }));
+  // The + turns into × while its menu is open, on the sketch's curve.
+  const fabSpin = useSharedValue(0);
+  useEffect(() => {
+    fabSpin.value = withTiming(menuOpen ? 1 : 0, {
+      duration: 340,
+      easing: Easing.bezier(0.34, 1.3, 0.4, 1),
+      reduceMotion: ReduceMotion.System,
+    });
+  }, [fabSpin, menuOpen]);
+  const fabIconStyle = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${fabSpin.value * 45}deg` }],
+  }));
+  const fabOpenStyle = useAnimatedStyle(() => ({ opacity: fabSpin.value }));
 
   const leading = (anchor.getDay() + 6) % 7;
   const monthDays = new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0).getDate();
@@ -235,8 +271,10 @@ export function HomeV2() {
 
   const headerHeight = insets.top + 62;
   const name = snap.plan?.displayName?.trim();
-  const subtitle = name ? `Chi tiêu của ${name} ✍️` : `Sổ của tháng ${anchor.getMonth() + 1}`;
-  const monthLabel = `Thg ${anchor.getMonth() + 1}, ${anchor.getFullYear()}`;
+  const subtitle = name
+    ? t('v2.today.subtitleNamed', { name })
+    : t('v2.today.subtitleMonth', { month: anchor.getMonth() + 1 });
+  const monthLabel = monthPill(monthKey, language);
 
   const moveMonth = (by: number) => {
     haptics.tick();
@@ -273,31 +311,21 @@ export function HomeV2() {
       openAdd(day, uri);
     } catch (error) {
       dropWaitingPhoto(uri);
-      toast(
-        error instanceof CameraOff
-          ? 'SpendMate chưa được dùng camera — bật lại trong Cài đặt của máy nhé'
-          : 'Chưa lấy được ảnh, Boss thử lại nhé',
-        4200,
-      );
+      toast(error instanceof CameraOff ? t('v2.today.cameraOff') : t('v2.today.photoFailed'), 4200);
     } finally {
       picking.current = false;
     }
   };
 
-  const menuItems: readonly {
-    key: string;
-    label: string;
-    icon: SymbolName;
-    bg: string;
-    fg: string;
-    onPress: () => void;
-  }[] = [
+  // The four options in sketch order, each in its pastel badge from the sketch.
+  const menuItems: readonly FabMenuItem[] = [
     {
       key: 'qr',
-      label: 'Quét QR',
+      label: t('v2.today.menuQr'),
       icon: 'qr_code_scanner',
       bg: dark ? '#38300F' : '#FBF0C8',
       fg: dark ? '#E8C95A' : '#9A7200',
+      border: dark ? '#55491A' : '#F0DFA8',
       onPress: () => {
         setMenuOpen(false);
         router.push('/scan');
@@ -305,26 +333,29 @@ export function HomeV2() {
     },
     {
       key: 'camera',
-      label: 'Chụp ảnh',
+      label: t('v2.today.menuCamera'),
       icon: 'photo_camera',
-      bg: dark ? '#3D2712' : '#FDE8D7',
-      fg: dark ? '#F2A65A' : '#C75B12',
+      bg: dark ? '#1B2E40' : '#DDEBF7',
+      fg: dark ? '#8FC3E8' : '#2F6FA3',
+      border: dark ? '#2A465E' : '#C4DDF0',
       onPress: () => void pickAndAdd('camera', snap.today),
     },
     {
       key: 'photos',
-      label: 'Chọn ảnh',
+      label: t('v2.today.menuPhotos'),
       icon: 'photo_library',
       bg: dark ? '#2B2140' : '#E9E2F7',
       fg: dark ? '#C0AEE8' : '#6D4FA1',
+      border: dark ? '#42335E' : '#D8CBF0',
       onPress: () => void pickAndAdd('photos', snap.today),
     },
     {
       key: 'add',
-      label: 'Thêm chi tiêu',
-      icon: 'add',
-      bg: dark ? '#17301F' : '#DFF2E2',
-      fg: dark ? '#8FD3A4' : '#2E7D46',
+      label: t('v2.today.menuAdd'),
+      icon: 'edit',
+      bg: dark ? '#3D2712' : '#FDE8D7',
+      fg: dark ? '#F2A65A' : '#C75B12',
+      border: dark ? '#5A3A1C' : '#F6D3B4',
       onPress: () => openAdd(snap.today),
     },
   ];
@@ -344,68 +375,77 @@ export function HomeV2() {
         }}
         onScrollBeginDrag={() => setMenuOpen(false)}
       >
-        <PressScale
-          scaleTo={0.99}
-          accessibilityRole="button"
-          accessibilityLabel="Mèo SpendMate — chạm để mèo thả trái tim"
-          onPress={() => {
-            haptics.tap();
-            setBurstKey((value) => value + 1);
-          }}
-          style={{
-            minHeight: 148,
-            borderRadius: 28,
-            borderWidth: 1,
-            borderColor: pal.line,
-            overflow: 'hidden',
-            flexDirection: 'row',
-            alignItems: 'center',
-            paddingTop: 16,
-            paddingBottom: 14,
-            paddingHorizontal: 18,
-            experimental_backgroundImage: pal.gradient,
-            boxShadow: pal.shadow,
-          }}
+        <Animated.View
+          pointerEvents={collapsed ? 'none' : 'auto'}
+          style={[{ overflow: 'hidden' }, heroWrapStyle]}
         >
-          <View
-            pointerEvents="none"
-            style={{
-              position: 'absolute',
-              width: 150,
-              height: 150,
-              borderRadius: 75,
-              left: -58,
-              top: -62,
-              backgroundColor: dark ? 'rgba(246,189,96,.10)' : 'rgba(255,255,255,.48)',
-            }}
-          />
-          <View
-            pointerEvents="none"
-            style={{
-              position: 'absolute',
-              width: 118,
-              height: 118,
-              borderRadius: 59,
-              right: -42,
-              bottom: -52,
-              backgroundColor: dark ? 'rgba(242,120,159,.10)' : 'rgba(251,224,230,.72)',
-            }}
-          />
-          <View style={{ flex: 1, minWidth: 0, alignItems: 'flex-start' }}>
-            <V2Slogan
-              dark={dark}
-              onAmber
-              size={Math.min(20, Math.max(15, (windowWidth - 190) / 13))}
-            />
-          </View>
-          <V2Cat width={104} burstKey={burstKey} />
-          <HeartBurst burstKey={burstKey} />
-        </PressScale>
+          <Animated.View style={heroCardStyle}>
+            <PressScale
+              scaleTo={0.99}
+              accessibilityRole="button"
+              accessibilityLabel={t('v2.common.catLabel')}
+              onPress={() => {
+                haptics.tap();
+                setBurstKey((value) => value + 1);
+              }}
+              style={{
+                minHeight: 148,
+                borderRadius: 28,
+                borderWidth: 1,
+                borderColor: pal.line,
+                overflow: 'hidden',
+                flexDirection: 'row',
+                alignItems: 'center',
+                paddingTop: 16,
+                paddingBottom: 14,
+                paddingHorizontal: 18,
+                experimental_backgroundImage: pal.gradient,
+                boxShadow: pal.shadow,
+              }}
+            >
+              <View
+                pointerEvents="none"
+                style={{
+                  position: 'absolute',
+                  width: 150,
+                  height: 150,
+                  borderRadius: 75,
+                  left: -58,
+                  top: -62,
+                  backgroundColor: dark ? 'rgba(246,189,96,.10)' : 'rgba(255,255,255,.48)',
+                }}
+              />
+              <View
+                pointerEvents="none"
+                style={{
+                  position: 'absolute',
+                  width: 118,
+                  height: 118,
+                  borderRadius: 59,
+                  right: -42,
+                  bottom: -52,
+                  backgroundColor: dark ? 'rgba(242,120,159,.10)' : 'rgba(251,224,230,.72)',
+                }}
+              />
+              <View style={{ flex: 1, minWidth: 0, alignItems: 'flex-start' }}>
+                <V2Slogan
+                  dark={dark}
+                  onAmber
+                  size={Math.min(20, Math.max(15, (windowWidth - 190) / 13))}
+                />
+              </View>
+              <V2Cat width={104} burstKey={burstKey} />
+              <HeartBurst burstKey={burstKey} />
+            </PressScale>
+          </Animated.View>
+        </Animated.View>
 
         <SectionHeading
           pal={pal}
-          title="📅 LỊCH CHI TIÊU"
-          chip={monthPhotoCount > 0 ? `📷 ${monthPhotoCount} Ảnh` : undefined}
+          title={t('v2.today.calendarTitle')}
+          chip={
+            monthPhotoCount > 0 ? t('v2.today.photosChip', { count: monthPhotoCount }) : undefined
+          }
         />
         <View
           style={{
@@ -419,7 +459,7 @@ export function HomeV2() {
           }}
         >
           <View style={{ flexDirection: 'row' }}>
-            {['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((label) => (
+            {weekdayHeaderLabels(language).map((label) => (
               <Text
                 key={label}
                 style={{
@@ -464,9 +504,14 @@ export function HomeV2() {
                       key={day}
                       scaleTo={0.96}
                       accessibilityRole="button"
-                      accessibilityLabel={`Ngày ${date.getDate()} tháng ${date.getMonth() + 1}${
-                        total ? `, đã chi ${moneyText(total.total)}` : ''
-                      }${total?.photoCount ? `, ${total.photoCount} ảnh` : ''}`}
+                      accessibilityLabel={`${t('v2.today.dayCell', {
+                        day: date.getDate(),
+                        month: date.getMonth() + 1,
+                      })}${total ? t('v2.today.dayCellSpent', { amount: moneyText(total.total) }) : ''}${
+                        total?.photoCount
+                          ? t('v2.today.dayCellPhotos', { count: total.photoCount })
+                          : ''
+                      }`}
                       onPress={() => {
                         haptics.tick();
                         if (!inMonth) {
@@ -606,8 +651,8 @@ export function HomeV2() {
             <PressScale
               scaleTo={0.9}
               accessibilityRole="button"
-              accessibilityLabel="Cài đặt hiển thị lịch"
-              onPress={() => toast('Cài đặt hiển thị lịch — đang cập nhật')}
+              accessibilityLabel={t('v2.today.calendarSettingsLabel')}
+              onPress={() => toast(t('v2.today.calendarSettingsSoon'))}
               style={{
                 width: 34,
                 height: 34,
@@ -624,7 +669,11 @@ export function HomeV2() {
           </View>
         </View>
 
-        <SectionHeading pal={pal} title="✨ PHÂN TÍCH CHI TIÊU" chip={shortTotalChip(monthTotal)} />
+        <SectionHeading
+          pal={pal}
+          title={t('v2.today.analysisTitle')}
+          chip={shortTotalChip(monthTotal, language)}
+        />
         <View
           style={{
             backgroundColor: pal.surface,
@@ -637,15 +686,15 @@ export function HomeV2() {
           }}
         >
           <Text style={{ ...body(13.5, 600), lineHeight: 20, color: pal.ink }}>
-            💡 Bạn đã chi{' '}
+            {t('v2.today.analysisBefore')}{' '}
             <Text style={{ ...body(13.5, 800), color: pal.amberDeep }}>
               {moneyText(monthTotal)}
             </Text>{' '}
-            tháng này, hãy tiết kiệm nhé.
+            {t('v2.today.analysisAfter')}
           </Text>
         </View>
 
-        <SectionHeading pal={pal} title="GHI GẦN NHẤT" />
+        <SectionHeading pal={pal} title={t('v2.today.recentTitle')} />
         <View
           style={{
             backgroundColor: pal.surface,
@@ -661,7 +710,7 @@ export function HomeV2() {
             <View style={{ alignItems: 'center', paddingVertical: 14, gap: 6 }}>
               <V2Cat width={62} />
               <Text style={{ ...body(13.5, 600), color: pal.ink2, textAlign: 'center' }}>
-                Tháng này chưa có khoản chi nào
+                {t('v2.today.emptyMonth')}
               </Text>
             </View>
           ) : (
@@ -681,7 +730,7 @@ export function HomeV2() {
                     <PressScale
                       scaleTo={0.99}
                       accessibilityRole="button"
-                      accessibilityLabel={`${spendTitle(spend, category)}, ${moneyText(spend.amount)}`}
+                      accessibilityLabel={`${spendTitle(spend, category, language)}, ${moneyText(spend.amount)}`}
                       onPress={() => setSelectedDay(spend.day)}
                       style={{
                         height: 56,
@@ -704,11 +753,11 @@ export function HomeV2() {
                       </View>
                       <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                         <Text numberOfLines={1} style={{ ...body(13.5, 700), color: pal.ink }}>
-                          {spendTitle(spend, category)}
+                          {spendTitle(spend, category, language)}
                         </Text>
                         <Text numberOfLines={1} style={{ ...body(11.5, 600), color: pal.ink2 }}>
-                          {displayCategoryName(category)} · {date.getDate()} Thg{' '}
-                          {date.getMonth() + 1} · {timeText(spend.at)}
+                          {displayCategoryName(category, language)} · {date.getDate()}{' '}
+                          {monthAbbrev(date.getMonth() + 1, language)} · {timeText(spend.at)}
                         </Text>
                       </View>
                       <Text style={{ ...body(13.5, 800), color: pal.red }}>
@@ -736,126 +785,133 @@ export function HomeV2() {
           zIndex: 10,
         }}
       >
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
-            <Text
-              numberOfLines={1}
-              style={{ ...body(20, 800), fontWeight: '900', letterSpacing: -0.4, color: pal.ink }}
-            >
-              Spend<Text style={{ color: pal.amber }}>Mate</Text>
-            </Text>
-            <Text numberOfLines={1} style={{ ...body(11.5, 500), color: pal.ink2 }}>
-              {subtitle}
-            </Text>
-          </View>
-          <PressScale
-            scaleTo={0.9}
-            accessibilityRole="button"
-            accessibilityLabel="Đổi sáng tối"
-            onPress={() => {
-              haptics.tick();
-              setHomeDark(!dark);
-            }}
-            style={{
-              width: 33,
-              height: 33,
-              borderRadius: 17,
-              borderWidth: 1.5,
-              borderColor: pal.line,
-              backgroundColor: pal.surface,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Symbol name={dark ? 'light' : 'wb_twilight'} size={18} color={pal.ink} />
-          </PressScale>
+        <Animated.View style={[{ overflow: 'hidden' }, headerRowStyle]}>
           <View
+            onLayout={(e) => {
+              if (scrollY.value <= 0) setRowH(e.nativeEvent.layout.height);
+            }}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
+          >
+            <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
+              <Text
+                numberOfLines={1}
+                style={{ ...body(20, 800), fontWeight: '900', letterSpacing: -0.4, color: pal.ink }}
+              >
+                Spend<Text style={{ color: pal.amber }}>Mate</Text>
+              </Text>
+              <Text numberOfLines={1} style={{ ...body(11.5, 500), color: pal.ink2 }}>
+                {subtitle}
+              </Text>
+            </View>
+            <PressScale
+              scaleTo={0.9}
+              accessibilityRole="button"
+              accessibilityLabel={t('v2.common.toggleTheme')}
+              onPress={() => {
+                haptics.tick();
+                setHomeDark(!dark);
+              }}
+              style={{
+                width: 33,
+                height: 33,
+                borderRadius: 17,
+                borderWidth: 1.5,
+                borderColor: pal.line,
+                backgroundColor: pal.surface,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Symbol name={dark ? 'light' : 'wb_twilight'} size={18} color={pal.ink} />
+            </PressScale>
+            <View
+              style={{
+                height: 33,
+                borderRadius: 17,
+                borderWidth: 1.5,
+                borderColor: pal.line,
+                backgroundColor: pal.surface,
+                flexDirection: 'row',
+                alignItems: 'center',
+                paddingHorizontal: 3,
+              }}
+            >
+              <PressScale
+                scaleTo={0.9}
+                accessibilityRole="button"
+                accessibilityLabel={t('v2.common.prevMonth')}
+                onPress={() => moveMonth(-1)}
+                style={{ width: 25, height: 26, alignItems: 'center', justifyContent: 'center' }}
+              >
+                <Text style={{ ...body(14.5, 800), color: pal.ink2 }}>‹</Text>
+              </PressScale>
+              <PressScale
+                scaleTo={0.97}
+                accessibilityRole="button"
+                accessibilityLabel={t('v2.common.pickMonth', { month: monthLabel })}
+                onPress={() => {
+                  setPickerYear(anchor.getFullYear());
+                  setMonthPickerOpen(true);
+                }}
+                style={{ minWidth: 72, height: 26, alignItems: 'center', justifyContent: 'center' }}
+              >
+                <Text style={{ fontSize: 14, fontWeight: '800', color: pal.ink }}>
+                  {monthLabel}
+                </Text>
+              </PressScale>
+              <PressScale
+                scaleTo={0.9}
+                accessibilityRole="button"
+                accessibilityLabel={t('v2.common.nextMonth')}
+                onPress={() => moveMonth(1)}
+                style={{ width: 25, height: 26, alignItems: 'center', justifyContent: 'center' }}
+              >
+                <Text style={{ ...body(14.5, 800), color: pal.ink2 }}>›</Text>
+              </PressScale>
+            </View>
+          </View>
+        </Animated.View>
+        <Animated.View
+          pointerEvents={collapsed ? 'auto' : 'none'}
+          style={[
+            {
+              position: 'absolute',
+              left: 18,
+              right: 18,
+              bottom: 8,
+              height: 48,
+            },
+            collapsedStyle,
+          ]}
+        >
+          <PressScale
+            scaleTo={0.99}
+            accessibilityRole="button"
+            accessibilityLabel={t('v2.common.catLabel')}
+            onPress={() => {
+              haptics.tap();
+              setBurstKey((value) => value + 1);
+            }}
             style={{
-              height: 33,
-              borderRadius: 17,
-              borderWidth: 1.5,
+              height: 48,
+              borderRadius: 16,
+              borderWidth: 1,
               borderColor: pal.line,
               backgroundColor: pal.surface,
               flexDirection: 'row',
               alignItems: 'center',
-              paddingHorizontal: 3,
+              justifyContent: 'center',
+              gap: 8,
+              overflow: 'hidden',
+              boxShadow: pal.shadow,
             }}
           >
-            <PressScale
-              scaleTo={0.9}
-              accessibilityRole="button"
-              accessibilityLabel="Tháng trước"
-              onPress={() => moveMonth(-1)}
-              style={{ width: 25, height: 26, alignItems: 'center', justifyContent: 'center' }}
-            >
-              <Text style={{ ...body(14.5, 800), color: pal.ink2 }}>‹</Text>
-            </PressScale>
-            <PressScale
-              scaleTo={0.97}
-              accessibilityRole="button"
-              accessibilityLabel={`Chọn tháng, đang là ${monthLabel}`}
-              onPress={() => {
-                setPickerYear(anchor.getFullYear());
-                setMonthPickerOpen(true);
-              }}
-              style={{ minWidth: 72, height: 26, alignItems: 'center', justifyContent: 'center' }}
-            >
-              <Text style={{ fontSize: 14, fontWeight: '800', color: pal.ink }}>{monthLabel}</Text>
-            </PressScale>
-            <PressScale
-              scaleTo={0.9}
-              accessibilityRole="button"
-              accessibilityLabel="Tháng sau"
-              onPress={() => moveMonth(1)}
-              style={{ width: 25, height: 26, alignItems: 'center', justifyContent: 'center' }}
-            >
-              <Text style={{ ...body(14.5, 800), color: pal.ink2 }}>›</Text>
-            </PressScale>
-          </View>
-        </View>
+            <V2Cat width={30} burstKey={burstKey} />
+            <V2Slogan dark={dark} size={14.5} />
+            <HeartBurst burstKey={burstKey} />
+          </PressScale>
+        </Animated.View>
       </View>
-
-      <Animated.View
-        pointerEvents={collapsed ? 'auto' : 'none'}
-        style={[
-          {
-            position: 'absolute',
-            top: headerHeight + 2,
-            left: 18,
-            right: 18,
-            zIndex: 9,
-          },
-          collapsedStyle,
-        ]}
-      >
-        <PressScale
-          scaleTo={0.99}
-          accessibilityRole="button"
-          accessibilityLabel="Mèo SpendMate — chạm để mèo thả trái tim"
-          onPress={() => {
-            haptics.tap();
-            setBurstKey((value) => value + 1);
-          }}
-          onLayout={() => undefined}
-          style={{
-            height: 48,
-            borderRadius: 16,
-            borderWidth: 1,
-            borderColor: pal.line,
-            backgroundColor: pal.surface,
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 8,
-            overflow: 'hidden',
-            boxShadow: pal.shadow,
-          }}
-        >
-          <V2Cat width={30} burstKey={burstKey} />
-          <V2Slogan dark={dark} size={14.5} />
-          <HeartBurst burstKey={burstKey} />
-        </PressScale>
-      </Animated.View>
       <ScrollCollapseWatcher scrollY={scrollY} onChange={setCollapsed} />
 
       {monthPickerOpen ? (
@@ -871,7 +927,7 @@ export function HomeV2() {
         >
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Đóng chọn tháng"
+            accessibilityLabel={t('v2.today.closeMonthPicker')}
             onPress={() => setMonthPickerOpen(false)}
             style={{ position: 'absolute', inset: 0 }}
           />
@@ -890,7 +946,7 @@ export function HomeV2() {
               <PressScale
                 scaleTo={0.9}
                 accessibilityRole="button"
-                accessibilityLabel="Năm trước"
+                accessibilityLabel={t('v2.common.prevYear')}
                 onPress={() => setPickerYear((year) => year - 1)}
                 style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}
               >
@@ -902,7 +958,7 @@ export function HomeV2() {
               <PressScale
                 scaleTo={0.9}
                 accessibilityRole="button"
-                accessibilityLabel="Năm sau"
+                accessibilityLabel={t('v2.common.nextYear')}
                 onPress={() => setPickerYear((year) => year + 1)}
                 style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}
               >
@@ -943,7 +999,7 @@ export function HomeV2() {
                             color: selected ? pal.amberDeep : pal.ink,
                           }}
                         >
-                          Tháng {month + 1}
+                          {monthName(month + 1, language)}
                         </Text>
                       </PressScale>
                     );
@@ -956,72 +1012,19 @@ export function HomeV2() {
       ) : null}
 
       {menuOpen ? (
-        <View style={{ position: 'absolute', inset: 0, zIndex: 25 }}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Đóng menu thêm"
-            onPress={() => setMenuOpen(false)}
-            style={{
-              position: 'absolute',
-              inset: 0,
-              backgroundColor: dark ? 'rgba(0,0,0,.42)' : 'rgba(43,29,8,.24)',
-            }}
-          />
-          <View
-            style={{
-              position: 'absolute',
-              right: 18,
-              bottom: bottom(176),
-              width: 252,
-              backgroundColor: pal.surface,
-              borderWidth: 1,
-              borderColor: pal.line,
-              borderRadius: 24,
-              padding: 8,
-              gap: 2,
-              boxShadow: pal.shadow,
-            }}
-          >
-            {menuItems.map((item) => (
-              <PressScale
-                key={item.key}
-                scaleTo={0.98}
-                accessibilityRole="button"
-                accessibilityLabel={item.label}
-                onPress={item.onPress}
-                style={{
-                  minHeight: 48,
-                  borderRadius: 17,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 11,
-                  paddingHorizontal: 10,
-                }}
-              >
-                <View
-                  style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 14,
-                    backgroundColor: item.bg,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Symbol name={item.icon} size={21} color={item.fg} />
-                </View>
-                <Text style={{ ...body(15, 800), color: pal.ink, flex: 1 }}>{item.label}</Text>
-                <Symbol name="chevron_right" size={19} color={pal.ink3} />
-              </PressScale>
-            ))}
-          </View>
-        </View>
+        <HomeFabMenu
+          items={menuItems}
+          fabBottom={bottom(108)}
+          dark={dark}
+          pal={pal}
+          onClose={() => setMenuOpen(false)}
+        />
       ) : null}
 
       <PressScale
         scaleTo={0.94}
         accessibilityRole="button"
-        accessibilityLabel={menuOpen ? 'Đóng menu thêm' : 'Mở menu thêm'}
+        accessibilityLabel={menuOpen ? t('v2.today.closeMenu') : t('v2.today.openMenu')}
         accessibilityState={{ expanded: menuOpen }}
         onPress={() => {
           haptics.tap();
@@ -1037,12 +1040,18 @@ export function HomeV2() {
           borderRadius: 29,
           alignItems: 'center',
           justifyContent: 'center',
+          overflow: 'hidden',
           experimental_backgroundImage: pal.gradient,
           boxShadow: '0 14px 28px rgba(185,110,4,.38)',
-          transform: [{ rotate: menuOpen ? '45deg' : '0deg' }],
         }}
       >
-        <Symbol name="add" size={30} color="#FFFFFF" />
+        <Animated.View
+          pointerEvents="none"
+          style={[{ position: 'absolute', inset: 0, backgroundColor: '#33270f' }, fabOpenStyle]}
+        />
+        <Animated.View style={fabIconStyle}>
+          <Symbol name="add" size={30} color="#FFFFFF" />
+        </Animated.View>
       </PressScale>
 
       {selectedDay ? (
@@ -1072,7 +1081,7 @@ function ScrollCollapseWatcher({
   readonly onChange: (collapsed: boolean) => void;
 }) {
   useAnimatedReaction(
-    () => scrollY.get() > 72,
+    () => scrollY.get() > 55,
     (next, was) => {
       if (was !== null && next !== was) scheduleOnRN(onChange, next);
     },

@@ -1,11 +1,13 @@
 import { useEffect } from 'react';
-import { Text, View } from 'react-native';
+import { Text, View, type ViewStyle } from 'react-native';
 import Animated, {
   Easing,
   cancelAnimation,
   useAnimatedStyle,
+  useDerivedValue,
   useReducedMotion,
   useSharedValue,
+  withDelay,
   withRepeat,
   withSequence,
   withSpring,
@@ -26,6 +28,7 @@ import {
 
 import type { CategoryRow } from '@6pm/domain';
 
+import { useI18n } from '../../i18n/i18n';
 import { Symbol, isSymbolName } from '../../ui/icons/symbol';
 import { PressScale } from '../../ui/primitives/press-scale';
 import { body } from '../../ui/type/fonts';
@@ -40,6 +43,7 @@ export const V2_LIGHT = {
   ink2: '#7A6748',
   ink3: '#AE9A72',
   line: '#EADFC6',
+  track: '#ECE3CB',
   amber: '#dd8a0b',
   amber2: '#f6bd60',
   amberDeep: '#b96e04',
@@ -60,6 +64,7 @@ export const V2_DARK = {
   ink2: '#C4A97A',
   ink3: '#8A744C',
   line: '#3A2C15',
+  track: '#383126',
   amber: '#f0a832',
   amberDeep: '#f6bd60',
   amberSoft: '#3A2A10',
@@ -89,6 +94,7 @@ export function V2Cat({
   /** The gold crown with pink/teal/purple gems, worn tilted (the Pro banner cat). */
   readonly crowned?: boolean;
 }) {
+  const { t } = useI18n();
   const reduce = useReducedMotion();
   const bob = useSharedValue(0);
   const jump = useSharedValue(0);
@@ -116,7 +122,7 @@ export function V2Cat({
   const height = (width * 158) / 128;
   const font = matchFont({ fontFamily: 'System', fontSize: 17, fontWeight: '900' });
   return (
-    <Animated.View style={[{ width, height }, style]} accessibilityLabel="Mèo SpendMate ôm xu">
+    <Animated.View style={[{ width, height }, style]} accessibilityLabel={t('v2.common.catLabel')}>
       <Canvas style={{ width, height }}>
         <Group transform={[{ scale: width / 128 }]}>
           <Oval x={26} y={141} width={76} height={14} color="rgba(124,77,2,.18)" />
@@ -207,10 +213,7 @@ export function V2Cat({
                 color="#f59e0b"
                 opacity={0.55}
               />
-              <Path
-                path={pathOf('M40 46 Q64 54 88 46 L87 52 Q64 60 41 52Z')}
-                color="#f59e0b"
-              />
+              <Path path={pathOf('M40 46 Q64 54 88 46 L87 52 Q64 60 41 52Z')} color="#f59e0b" />
               <Path
                 path={pathOf('M40 46 Q64 54 88 46 L87 52 Q64 60 41 52Z')}
                 color="#b45309"
@@ -304,7 +307,50 @@ export function HeartBurst({ burstKey }: { readonly burstKey: number }) {
   );
 }
 
-/** “Đồng hành chi tiêu cùng bạn” in the sketch's amber–orange–pink gradient, gently bobbing. */
+/** One of the sketch's twinkling sparks: fades and grows in, then out, on a 2.8 s loop. */
+function Spark({
+  delay,
+  size,
+  color,
+  style,
+}: {
+  readonly delay: number;
+  readonly size: number;
+  readonly color: string;
+  readonly style: Pick<ViewStyle, 'top' | 'bottom' | 'left' | 'right'>;
+}) {
+  const reduce = useReducedMotion();
+  const tw = useSharedValue(0);
+  useEffect(() => {
+    if (reduce) return;
+    tw.value = withDelay(
+      delay,
+      withRepeat(withTiming(1, { duration: 1400, easing: Easing.inOut(Easing.ease) }), -1, true),
+    );
+    return () => cancelAnimation(tw);
+  }, [delay, reduce, tw]);
+  const animated = useAnimatedStyle(() => ({
+    opacity: reduce ? 0.85 : tw.value,
+    transform: [
+      { scale: reduce ? 0.8 : 0.35 + 0.65 * tw.value },
+      { rotate: `${reduce ? 0 : 35 * tw.value}deg` },
+    ],
+  }));
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[{ position: 'absolute', width: size, height: size }, style, animated]}
+    >
+      <Symbol name="auto_awesome" size={size} color={color} />
+    </Animated.View>
+  );
+}
+
+/**
+ * “Đồng hành chi tiêu cùng bạn” in the sketch's amber–orange–pink gradient: the light slides
+ * across the words over 7 s each way (the gradient is 2.2× the text wide, so its window travels),
+ * the line bobs gently, and three sparks twinkle around it.
+ */
 export function V2Slogan({
   dark,
   size = 19,
@@ -314,29 +360,57 @@ export function V2Slogan({
   readonly size?: number;
   readonly onAmber?: boolean;
 }) {
+  const { t } = useI18n();
   const reduce = useReducedMotion();
   const bob = useSharedValue(0);
+  const shine = useSharedValue(0);
   useEffect(() => {
     if (reduce) return;
     bob.value = withRepeat(
       withSequence(
-        withTiming(-2, { duration: 1600, easing: Easing.inOut(Easing.ease) }),
-        withTiming(0, { duration: 1600, easing: Easing.inOut(Easing.ease) }),
+        withTiming(-2.5, { duration: 1900, easing: Easing.inOut(Easing.ease) }),
+        withTiming(0, { duration: 1900, easing: Easing.inOut(Easing.ease) }),
       ),
       -1,
     );
     return () => cancelAnimation(bob);
   }, [bob, reduce]);
+  useEffect(() => {
+    if (reduce) {
+      shine.value = 0.5;
+      return;
+    }
+    shine.value = withRepeat(
+      withTiming(1, { duration: 7000, easing: Easing.inOut(Easing.ease) }),
+      -1,
+      true,
+    );
+    return () => cancelAnimation(shine);
+  }, [reduce, shine]);
   const style = useAnimatedStyle(() => ({ transform: [{ translateY: bob.value }] }));
-  const text = 'Đồng hành chi tiêu cùng bạn';
+  const text = t('v2.slogan');
   const font = matchFont({ fontFamily: 'System', fontSize: size, fontWeight: '900' });
   const width = Math.ceil(font.measureText(text).width) + 8;
   const height = Math.ceil(size * 1.45);
-  const colors = onAmber
-    ? ['#FFF7E0', '#FFE066', '#FFB3C7']
-    : dark
-      ? ['#f6bd60', '#f0a832', '#f2789f']
-      : ['#b96e04', '#dd8a0b', '#e86a7a'];
+  const stops = onAmber
+    ? {
+        colors: dark
+          ? ['#FFF6DE', '#FFD97E', '#FFBE78', '#FFABC2', '#FFE3A3', '#FFF6DE']
+          : ['#FFF9EA', '#FFE29A', '#FFC98F', '#FFC2D1', '#FFEDBE', '#FFF9EA'],
+        positions: [0, 0.24, 0.46, 0.66, 0.84, 1],
+      }
+    : {
+        colors: dark
+          ? ['#f6bd60', '#f0a832', '#f2789f', '#f0a832', '#f6bd60']
+          : ['#b96e04', '#dd8a0b', '#e86a7a', '#dd8a0b', '#b96e04'],
+        positions: [0, 0.25, 0.5, 0.75, 1],
+      };
+  const gradientStart = useDerivedValue(() => vec(-1.2 * width * shine.value, 0), [shine, width]);
+  const gradientEnd = useDerivedValue(
+    () => vec(2.2 * width - 1.2 * width * shine.value, height),
+    [height, shine, width],
+  );
+  const sparkColor = onAmber ? '#FFF7E0' : dark ? '#f6bd60' : '#dd8a0b';
   return (
     <Animated.View
       style={[{ width, height, alignItems: 'center' }, style]}
@@ -344,12 +418,17 @@ export function V2Slogan({
     >
       <Canvas style={{ width, height }}>
         <SkiaText x={4} y={size * 1.08} text={text} font={font}>
-          <LinearGradient start={vec(0, 0)} end={vec(width, height)} colors={colors} />
+          <LinearGradient
+            start={gradientStart}
+            end={gradientEnd}
+            colors={stops.colors}
+            positions={stops.positions}
+          />
         </SkiaText>
       </Canvas>
-      <View style={{ position: 'absolute', right: -4, top: -3 }}>
-        <Symbol name="auto_awesome" size={13} color={dark ? '#f6bd60' : '#dd8a0b'} />
-      </View>
+      <Spark delay={0} size={11} color={sparkColor} style={{ top: -9, right: 6 }} />
+      <Spark delay={900} size={9} color={sparkColor} style={{ bottom: -9, right: 34 }} />
+      <Spark delay={1700} size={8} color={sparkColor} style={{ top: '38%', left: -11 }} />
     </Animated.View>
   );
 }
@@ -407,6 +486,7 @@ export function NumericKeypad({
   readonly pal: V2Pal;
   readonly onKey: (key: AmountKey) => void;
 }) {
+  const { t } = useI18n();
   return (
     <View style={{ gap: 6 }}>
       {KEY_ROWS.map((row) => (
@@ -416,7 +496,7 @@ export function NumericKeypad({
               key={key}
               scaleTo={0.96}
               accessibilityRole="button"
-              accessibilityLabel={key === 'back' ? 'Xóa một số' : key}
+              accessibilityLabel={key === 'back' ? t('v2.common.deleteDigit') : key}
               onPress={() => onKey(key)}
               style={{
                 flex: 1,
@@ -456,6 +536,7 @@ export function CancelSaveRow({
   readonly onSave: () => void;
   readonly saveDisabled?: boolean;
 }) {
+  const { t } = useI18n();
   return (
     <View style={{ flexDirection: 'row', gap: 10 }}>
       <PressScale
@@ -473,7 +554,7 @@ export function CancelSaveRow({
           justifyContent: 'center',
         }}
       >
-        <Text style={{ ...body(15.5, 800), color: pal.ink2 }}>Hủy</Text>
+        <Text style={{ ...body(15.5, 800), color: pal.ink }}>{t('v2.common.cancel')}</Text>
       </PressScale>
       <PressScale
         scaleTo={0.97}

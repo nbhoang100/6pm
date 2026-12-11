@@ -1,12 +1,26 @@
 import type { CategoryRow, SpendRow } from '@6pm/domain';
+import { localeOf, t, type Language, type StringKey } from '@6pm/i18n';
 
-import type { SymbolName } from '../../ui/icons/symbols.generated';
+import { symbolCodepoints, type SymbolName } from '../../ui/icons/symbols.generated';
+
+/** The i18n keys of the eight sketch category labels (none take parameters). */
+export type V2CategoryLabelKey =
+  | 'v2.today.category.food'
+  | 'v2.today.category.home'
+  | 'v2.today.category.transport'
+  | 'v2.today.category.shopping'
+  | 'v2.today.category.fun'
+  | 'v2.today.category.health'
+  | 'v2.today.category.bills'
+  | 'v2.today.category.other';
 
 export interface V2CategorySpec {
   readonly key: string;
   readonly ids: readonly string[];
   readonly aliases: readonly string[];
   readonly label: string;
+  /** The i18n key for the sketch label; user-added extras have none. */
+  readonly labelKey?: V2CategoryLabelKey;
   readonly icon: SymbolName;
   readonly lightBg: string;
   readonly lightFg: string;
@@ -22,6 +36,7 @@ export const V2_CATEGORIES: readonly V2CategorySpec[] = [
     ids: ['food'],
     aliases: ['ăn uống'],
     label: 'Ăn uống',
+    labelKey: 'v2.today.category.food',
     icon: 'restaurant',
     lightBg: '#FDE8D7',
     lightFg: '#C75B12',
@@ -34,6 +49,7 @@ export const V2_CATEGORIES: readonly V2CategorySpec[] = [
     ids: ['home'],
     aliases: ['nhà cửa'],
     label: 'Nhà cửa',
+    labelKey: 'v2.today.category.home',
     icon: 'home',
     lightBg: '#E3EFD9',
     lightFg: '#4E7A3A',
@@ -46,6 +62,7 @@ export const V2_CATEGORIES: readonly V2CategorySpec[] = [
     ids: ['transport'],
     aliases: ['di chuyển', 'đi lại'],
     label: 'Di chuyển',
+    labelKey: 'v2.today.category.transport',
     icon: 'directions_car',
     lightBg: '#DDEBF7',
     lightFg: '#2F6FA3',
@@ -58,6 +75,7 @@ export const V2_CATEGORIES: readonly V2CategorySpec[] = [
     ids: ['shopping'],
     aliases: ['mua sắm'],
     label: 'Mua sắm',
+    labelKey: 'v2.today.category.shopping',
     icon: 'shopping_bag',
     lightBg: '#FBE0E6',
     lightFg: '#B83A5E',
@@ -70,6 +88,7 @@ export const V2_CATEGORIES: readonly V2CategorySpec[] = [
     ids: ['fun'],
     aliases: ['giải trí'],
     label: 'Giải trí',
+    labelKey: 'v2.today.category.fun',
     icon: 'music_note',
     lightBg: '#E9E2F7',
     lightFg: '#6D4FA1',
@@ -82,6 +101,7 @@ export const V2_CATEGORIES: readonly V2CategorySpec[] = [
     ids: ['health'],
     aliases: ['sức khỏe'],
     label: 'Sức khỏe',
+    labelKey: 'v2.today.category.health',
     icon: 'favorite',
     lightBg: '#DDF0EA',
     lightFg: '#1F7A6D',
@@ -94,6 +114,7 @@ export const V2_CATEGORIES: readonly V2CategorySpec[] = [
     ids: ['bills', 'bill'],
     aliases: ['hóa đơn', 'hoá đơn'],
     label: 'Hóa đơn',
+    labelKey: 'v2.today.category.bills',
     icon: 'receipt_long',
     lightBg: '#FBF0C8',
     lightFg: '#9A7200',
@@ -106,6 +127,7 @@ export const V2_CATEGORIES: readonly V2CategorySpec[] = [
     ids: ['other'],
     aliases: ['khác'],
     label: 'Khác',
+    labelKey: 'v2.today.category.other',
     icon: 'grid_view',
     lightBg: '#EDE6DA',
     lightFg: '#7A6748',
@@ -156,12 +178,78 @@ export function specForCategory(category: CategoryRow | undefined): V2CategorySp
   );
 }
 
-/** Sketch label for the eight known categories; a person's own renamed category keeps its name. */
-export function displayCategoryName(category: CategoryRow | undefined): string {
-  if (!category) return 'Khác';
+/**
+ * The eight sketch categories, then the person's own extra ones (seeded or added in
+ * Settings), each with the row it saves to. The extras wear the "Khác" pastel and their
+ * own icon, so the list Add Expense shows is the list Settings shows: one shared list,
+ * never two. The eight keep their order; extras follow in the person's order.
+ */
+export function resolveV2CategoriesWithExtras(
+  categories: readonly CategoryRow[],
+): ResolvedV2Category[] {
+  const resolved = resolveV2Categories(categories);
+  const resolvedIds = new Set(resolved.map(({ row }) => row.id));
+  const other = V2_CATEGORIES.find((spec) => spec.key === 'other');
+  const extras = categories
+    .filter(
+      (category) =>
+        category.archivedAt === null && category.countsDaily && !resolvedIds.has(category.id),
+    )
+    .sort((a, b) => a.sort - b.sort);
+  for (const row of extras) {
+    resolved.push({
+      spec: {
+        key: row.id,
+        ids: [row.id],
+        aliases: [fold(row.name)],
+        label: row.name,
+        icon: row.icon in symbolCodepoints ? (row.icon as SymbolName) : 'grid_view',
+        lightBg: other?.lightBg ?? '#EDE6DA',
+        lightFg: other?.lightFg ?? '#7A6748',
+        darkBg: other?.darkBg ?? '#322A1C',
+        darkFg: other?.darkFg ?? '#C4A97A',
+        hue: row.hue,
+      },
+      row,
+    });
+  }
+  return resolved;
+}
+
+/**
+ * Sketch label for the eight known categories, in the interface language; a person's own
+ * renamed category keeps its name, and a missing row reads as the Other category.
+ */
+export function displayCategoryName(
+  category: CategoryRow | undefined,
+  language: Language = 'vi',
+): string {
+  if (!category) return t(language, 'v2.today.otherCategory');
   const spec = specForCategory(category);
   if (!spec) return category.name;
-  return spec.aliases.includes(fold(category.name)) ? spec.label : category.name;
+  if (!spec.aliases.includes(fold(category.name))) return category.name;
+  return spec.labelKey ? t(language, spec.labelKey) : spec.label;
+}
+
+/**
+ * A spend's row title: the person's words first, then the shop — except a merchant that is
+ * only the sketch category label saved at add time, which reads in the interface language.
+ */
+export function spendTitle(
+  spend: SpendRow,
+  category: CategoryRow | undefined,
+  language: Language = 'vi',
+): string {
+  const note = spend.note?.trim();
+  if (note) return note;
+  const merchant = spend.merchant?.trim();
+  if (merchant) {
+    if (category && fold(merchant) === fold(displayCategoryName(category))) {
+      return displayCategoryName(category, language);
+    }
+    return merchant;
+  }
+  return displayCategoryName(category, language);
 }
 
 export const isExpense = (spend: SpendRow) => spend.direction !== 'in';
@@ -176,17 +264,22 @@ export function monthExpenseTotal(spends: readonly SpendRow[], monthKey: string)
 }
 
 /** The compact chip under the analysis card: 1.367.444 -> "1,4M tháng này". */
-export function shortTotalChip(total: number): string {
+export function shortTotalChip(total: number, language: Language = 'vi'): string {
+  // The decimal mark follows the interface language ("1,4M" in Vietnamese, "1.4M" in English).
+  const decimal = new Intl.NumberFormat(localeOf(language)).format(1.5).charAt(1);
+  let amount: string;
   if (total >= 1_000_000) {
     const millions = total / 1_000_000;
-    const text = millions
+    amount = `${millions
       .toFixed(millions >= 10 ? 0 : 1)
       .replace(/\.0$/, '')
-      .replace('.', ',');
-    return `${text}M tháng này`;
+      .replace('.', decimal)}M`;
+  } else if (total >= 1_000) {
+    amount = `${Math.round(total / 1_000)}k`;
+  } else {
+    amount = `${total}đ`;
   }
-  if (total >= 1_000) return `${Math.round(total / 1_000)}k tháng này`;
-  return `${total}đ tháng này`;
+  return t(language, 'v2.today.totalChip', { amount });
 }
 
 export type AmountKey = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '000' | 'back';

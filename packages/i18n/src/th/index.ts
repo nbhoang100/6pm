@@ -61,6 +61,8 @@ import { importSketchEnglish, importSketchMomo } from '../en-import';
 export { thAndroid } from './android';
 
 /** Thai: every key of the English catalogue. */
+import { thV2 } from './v2';
+
 export const th: Catalogue = {
   ...thMaxCodes,
   ...thOnboarding,
@@ -120,6 +122,7 @@ export const th: Catalogue = {
   ...thSeason,
   ...thNotifications,
   ...thFunnel,
+  ...thV2,
 };
 
 /**

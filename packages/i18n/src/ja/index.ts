@@ -61,6 +61,8 @@ import { importSketchEnglish, importSketchMomo } from '../en-import';
 export { jaAndroid } from './android';
 
 /** Japanese: every key of the English catalogue. */
+import { jaV2 } from './v2';
+
 export const ja: Catalogue = {
   ...jaMaxCodes,
   ...jaOnboarding,
@@ -120,6 +122,7 @@ export const ja: Catalogue = {
   ...jaSeason,
   ...jaNotifications,
   ...jaFunnel,
+  ...jaV2,
 };
 
 /**

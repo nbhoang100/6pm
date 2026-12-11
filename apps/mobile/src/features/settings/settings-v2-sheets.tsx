@@ -1,5 +1,13 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import Animated, {
   FadeIn,
   FadeOut,
@@ -8,6 +16,7 @@ import Animated, {
   SlideOutDown,
 } from 'react-native-reanimated';
 
+import { useI18n } from '../../i18n/i18n';
 import { Symbol } from '../../ui/icons/symbol';
 import { PressScale } from '../../ui/primitives/press-scale';
 import { body } from '../../ui/type/fonts';
@@ -16,24 +25,38 @@ import { CancelSaveRow, type V2Pal } from '../today/spendmate-v2-ui';
 import { V2_CURRENCIES } from './settings-v2-model';
 import { SheetChoiceRow } from './settings-v2-parts';
 
-/** The bottom sheet of the V2 screens: a scrim and a card sliding up from the bottom.
+/**
+ * The bottom sheet of the V2 screens: a scrim and a card sliding up from the bottom.
  * zIndex 60 sits above the slide-in panels (50) so a sheet opened from a panel —
- * the export sheet from Privacy, the category sheet from Categories — covers it. */
+ * the export sheet from Privacy, the category sheet from Categories — covers it.
+ * The card rises with the keyboard (iOS): without it the keyboard would cover the
+ * sheet's foot — the Hủy/Lưu of the name and category sheets — with no way to reach
+ * it, since the sheet's own scroll ends at the tab-bar clearance. `scrollable` is
+ * false for a sheet whose own body scrolls (the category sheet's icon grid) and
+ * whose actions stay fixed at the foot, as the sketch draws them.
+ */
 export function SheetShell({
   pal,
   dark,
   bottomPadding,
   onClose,
+  scrollable = true,
   children,
 }: {
   readonly pal: V2Pal;
   readonly dark: boolean;
   readonly bottomPadding: number;
   readonly onClose: () => void;
+  readonly scrollable?: boolean;
   readonly children: React.ReactNode;
 }) {
+  const { t } = useI18n();
+  const closeLabel = t('v2.common.close');
   return (
-    <View style={{ position: 'absolute', inset: 0, zIndex: 60, justifyContent: 'flex-end' }}>
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      style={{ position: 'absolute', inset: 0, zIndex: 60, justifyContent: 'flex-end' }}
+    >
       <Animated.View
         entering={FadeIn.duration(220).reduceMotion(ReduceMotion.System)}
         exiting={FadeOut.duration(180).reduceMotion(ReduceMotion.System)}
@@ -45,7 +68,7 @@ export function SheetShell({
       >
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Đóng"
+          accessibilityLabel={closeLabel}
           onPress={onClose}
           style={{ flex: 1 }}
         />
@@ -77,11 +100,15 @@ export function SheetShell({
             marginBottom: 14,
           }}
         />
-        <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-          {children}
-        </ScrollView>
+        {scrollable ? (
+          <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+            {children}
+          </ScrollView>
+        ) : (
+          children
+        )}
       </Animated.View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -94,6 +121,7 @@ export function SheetHead({
   readonly title: string;
   readonly onClose: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <View style={{ position: 'relative' }}>
       <Text
@@ -103,7 +131,7 @@ export function SheetHead({
       </Text>
       <PressScale
         accessibilityRole="button"
-        accessibilityLabel="Đóng"
+        accessibilityLabel={t('v2.common.close')}
         onPress={onClose}
         style={{
           position: 'absolute',
@@ -141,7 +169,12 @@ export function SheetHint({ pal, text }: { readonly pal: V2Pal; readonly text: s
   );
 }
 
-/** "Tên của bạn": a text field with Hủy on the left and Lưu on the right. */
+/**
+ * "Tên của bạn": a text field with Hủy on the left and Lưu on the right.
+ * The empty field shows an example name, never the sheet's own title: the title
+ * above already says "Tên của bạn", so repeating it as the placeholder put the
+ * same words twice on top of each other whenever the name was empty.
+ */
 export function NameSheet({
   pal,
   dark,
@@ -157,20 +190,21 @@ export function NameSheet({
   readonly onClose: () => void;
   readonly onSave: (name: string) => void;
 }) {
+  const { t } = useI18n();
   const toast = useToast();
   const [name, setName] = useState(initialName);
   const save = () => {
     const value = name.replace(/\s+/g, ' ').trim();
     if (!value) {
-      toast('Tên không được để trống');
+      toast(t('v2.settings.nameEmpty'));
       return;
     }
     onSave(value);
   };
   return (
     <SheetShell pal={pal} dark={dark} bottomPadding={bottomPadding} onClose={onClose}>
-      <SheetHead pal={pal} title="Tên của bạn" onClose={onClose} />
-      <SheetHint pal={pal} text="Tên này hiện trên trang chính." />
+      <SheetHead pal={pal} title={t('v2.settings.yourName')} onClose={onClose} />
+      <SheetHint pal={pal} text={t('v2.settings.yourNameHint')} />
       <TextInput
         autoFocus
         value={name}
@@ -178,7 +212,7 @@ export function NameSheet({
         onSubmitEditing={save}
         returnKeyType="done"
         maxLength={30}
-        placeholder="Tên của bạn"
+        placeholder={t('v2.opening.namePlaceholder')}
         placeholderTextColor={pal.ink3}
         style={{
           marginTop: 14,
@@ -194,7 +228,12 @@ export function NameSheet({
         }}
       />
       <View style={{ marginTop: 16 }}>
-        <CancelSaveRow pal={pal} saveLabel="Lưu" onCancel={onClose} onSave={save} />
+        <CancelSaveRow
+          pal={pal}
+          saveLabel={t('settings.page.save')}
+          onCancel={onClose}
+          onSave={save}
+        />
       </View>
     </SheetShell>
   );
@@ -212,11 +251,12 @@ export function CurrencySheet({
   readonly bottomPadding: number;
   readonly onClose: () => void;
 }) {
+  const { t } = useI18n();
   const toast = useToast();
   return (
     <SheetShell pal={pal} dark={dark} bottomPadding={bottomPadding} onClose={onClose}>
-      <SheetHead pal={pal} title="Đơn vị tiền" onClose={onClose} />
-      <SheetHint pal={pal} text="Đơn vị tiền hiển thị trong SpendMate." />
+      <SheetHead pal={pal} title={t('settings.currency')} onClose={onClose} />
+      <SheetHint pal={pal} text={t('v2.settings.currencyHint')} />
       {V2_CURRENCIES.map((currency) => (
         <SheetChoiceRow
           key={currency.code}
@@ -225,18 +265,18 @@ export function CurrencySheet({
           tone={currency.tone}
           symbolText={currency.symbol}
           title={`${currency.code} (${currency.symbol})`}
-          sub={currency.name}
+          sub={t(currency.nameKey)}
           selected={!currency.comingSoon}
           dimmed={currency.comingSoon}
-          chip={currency.comingSoon ? 'Đang cập nhật' : undefined}
+          chip={currency.comingSoon ? t('v2.settings.comingSoon') : undefined}
           chipUpdate={currency.comingSoon}
           onPress={() => {
             if (currency.comingSoon) {
-              toast(`${currency.code} đang cập nhật — phiên bản sau nhé`);
+              toast(t('v2.settings.comingSoonToast', { label: currency.code }));
               return;
             }
             onClose();
-            toast('Đơn vị tiền: VND (đ)');
+            toast(t('v2.settings.currencyToast', { code: 'VND', symbol: 'đ' }));
           }}
         />
       ))}
@@ -255,7 +295,7 @@ export function CurrencySheet({
             justifyContent: 'center',
           }}
         >
-          <Text style={{ ...body(15, 800), color: pal.ink }}>Hủy</Text>
+          <Text style={{ ...body(15, 800), color: pal.ink }}>{t('v2.common.cancel')}</Text>
         </PressScale>
       </View>
     </SheetShell>
@@ -278,17 +318,18 @@ export function ThemeSheet({
   readonly onPickDark: (next: boolean) => void;
   readonly onOpenThemes: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <SheetShell pal={pal} dark={dark} bottomPadding={bottomPadding} onClose={onClose}>
-      <SheetHead pal={pal} title="Giao diện" onClose={onClose} />
-      <SheetHint pal={pal} text="Chọn chế độ sáng hoặc tối cho SpendMate." />
+      <SheetHead pal={pal} title={t('v2.settings.look')} onClose={onClose} />
+      <SheetHint pal={pal} text={t('v2.settings.lookHint')} />
       <SheetChoiceRow
         pal={pal}
         dark={dark}
         tone="amber"
         icon="flare"
-        title="Sáng"
-        sub="Nền kem ấm, dễ đọc ban ngày"
+        title={t('looks.variant.basic.1')}
+        sub={t('v2.settings.lightSub')}
         selected={!dark}
         onPress={() => onPickDark(false)}
       />
@@ -297,8 +338,8 @@ export function ThemeSheet({
         dark={dark}
         tone="purple"
         icon="bedtime"
-        title="Tối"
-        sub="Nền nâu đậm, dịu mắt ban đêm"
+        title={t('looks.variant.basic.2')}
+        sub={t('v2.settings.darkSub')}
         selected={dark}
         onPress={() => onPickDark(true)}
       />
@@ -307,8 +348,8 @@ export function ThemeSheet({
         dark={dark}
         tone="pink"
         icon="palette"
-        title="Tuỳ chọn theme"
-        sub="10 phong cách giao diện"
+        title={t('v2.settings.themeOptions')}
+        sub={t('v2.settings.themeStyles', { count: 10 })}
         chip="10"
         chevron
         onPress={onOpenThemes}
@@ -328,7 +369,7 @@ export function ThemeSheet({
             justifyContent: 'center',
           }}
         >
-          <Text style={{ ...body(15, 800), color: pal.ink }}>Hủy</Text>
+          <Text style={{ ...body(15, 800), color: pal.ink }}>{t('v2.common.cancel')}</Text>
         </PressScale>
       </View>
     </SheetShell>
@@ -351,6 +392,7 @@ export function DeleteSheet({
   readonly onClose: () => void;
   readonly onConfirm: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <SheetShell pal={pal} dark={dark} bottomPadding={bottomPadding} onClose={onClose}>
       <View
@@ -370,12 +412,9 @@ export function DeleteSheet({
       <Text
         style={{ ...body(18, 800), color: pal.ink, textAlign: 'center', paddingHorizontal: 40 }}
       >
-        Xoá toàn bộ dữ liệu?
+        {t('v2.settings.deleteConfirmTitle')}
       </Text>
-      <SheetHint
-        pal={pal}
-        text="Toàn bộ chi tiêu, ảnh và cài đặt trên máy sẽ bị xoá. Hành động này không thể hoàn tác."
-      />
+      <SheetHint pal={pal} text={t('v2.settings.deleteConfirmBody')} />
       <View style={{ flexDirection: 'row', gap: 9, marginTop: 16 }}>
         <PressScale
           scaleTo={0.97}
@@ -392,7 +431,7 @@ export function DeleteSheet({
             justifyContent: 'center',
           }}
         >
-          <Text style={{ ...body(15, 800), color: pal.ink }}>Hủy</Text>
+          <Text style={{ ...body(15, 800), color: pal.ink }}>{t('v2.common.cancel')}</Text>
         </PressScale>
         <PressScale
           scaleTo={0.97}
@@ -412,7 +451,7 @@ export function DeleteSheet({
           }}
         >
           <Text style={{ ...body(15, 800), color: '#ffffff' }}>
-            {deleting ? 'Đang xoá…' : 'Xoá'}
+            {deleting ? t('settings.deleting') : t('v2.settings.deleteConfirm')}
           </Text>
         </PressScale>
       </View>
@@ -438,17 +477,18 @@ export function ExportSheet({
   readonly onCsv: () => void;
   readonly onSheets: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <SheetShell pal={pal} dark={dark} bottomPadding={bottomPadding} onClose={onClose}>
-      <SheetHead pal={pal} title="Xuất dữ liệu" onClose={onClose} />
-      <SheetHint pal={pal} text="Xuất lịch sử chi tiêu ra file để lưu hoặc chia sẻ." />
+      <SheetHead pal={pal} title={t('export.title')} onClose={onClose} />
+      <SheetHint pal={pal} text={t('v2.settings.exportHint')} />
       <SheetChoiceRow
         pal={pal}
         dark={dark}
         tone="mint"
         icon="download"
         title="CSV"
-        sub="Tải file .csv về máy"
+        sub={t('v2.settings.exportCsvSub')}
         chevron
         onPress={busy ? () => undefined : onCsv}
       />
@@ -458,7 +498,7 @@ export function ExportSheet({
         tone="blue"
         icon="grid_view"
         title="Sheets"
-        sub="Mở trong Google Sheets"
+        sub={t('v2.settings.exportSheetsSub')}
         chevron
         onPress={busy ? () => undefined : onSheets}
       />

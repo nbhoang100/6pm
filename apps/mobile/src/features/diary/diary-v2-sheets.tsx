@@ -12,6 +12,7 @@ import { PressScale } from '../../ui/primitives/press-scale';
 import { body } from '../../ui/type/fonts';
 import { displayCategoryName } from '../today/home-v2-model';
 import { CategoryBadge, type V2Pal } from '../today/spendmate-v2-ui';
+import { useI18n } from '../../i18n/i18n';
 import {
   diaryDayLabel,
   diaryMoneyText,
@@ -45,7 +46,9 @@ function SheetFrame({
   readonly onClose: () => void;
   readonly children: React.ReactNode;
 }) {
-  const { bottom } = useDesignInsets();
+  const { t } = useI18n();
+  // Drawn inside the diary page, under the floating tab bar: its foot clears the bar.
+  const { sheetBottom } = useDesignInsets();
   return (
     <View style={{ position: 'absolute', inset: 0, justifyContent: 'flex-end' }}>
       <Animated.View
@@ -58,7 +61,7 @@ function SheetFrame({
       >
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Đóng"
+          accessibilityLabel={t('v2.common.close')}
           onPress={onClose}
           style={{ flex: 1 }}
         />
@@ -73,7 +76,7 @@ function SheetFrame({
           borderTopRightRadius: 28,
           paddingHorizontal: 18,
           paddingTop: 10,
-          paddingBottom: bottom(16),
+          paddingBottom: sheetBottom,
           boxShadow: '0 -18px 44px rgba(0,0,0,.25)',
         }}
       >
@@ -98,7 +101,7 @@ function SheetFrame({
           <PressScale
             scaleTo={0.88}
             accessibilityRole="button"
-            accessibilityLabel="Đóng"
+            accessibilityLabel={t('v2.common.close')}
             onPress={onClose}
             style={{
               position: 'absolute',
@@ -138,13 +141,16 @@ function DaySheet({
   readonly spends: readonly SpendRow[];
   readonly onClose: () => void;
 }) {
+  const { t, language } = useI18n();
   const [mode, setMode] = useState<'list' | 'timeline'>('list');
   const total = spends.reduce((sum, spend) => sum + Math.abs(spend.amount), 0);
   const timeline = [...spends].sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id));
   return (
-    <SheetFrame pal={pal} dark={dark} title={diaryDayLabel(day)} onClose={onClose}>
+    <SheetFrame pal={pal} dark={dark} title={diaryDayLabel(day, language)} onClose={onClose}>
       <View style={{ alignItems: 'center', marginTop: 2, marginBottom: 12 }}>
-        <Text style={{ ...body(11, 800), letterSpacing: 1.3, color: pal.ink3 }}>TỔNG CHI NGÀY</Text>
+        <Text style={{ ...body(11, 800), letterSpacing: 1.3, color: pal.ink3 }}>
+          {t('v2.common.dayTotal')}
+        </Text>
         <Text style={{ ...body(27, 800), fontWeight: '900', color: pal.red, marginTop: 2 }}>
           −{diaryMoneyText(total)}
         </Text>
@@ -161,8 +167,8 @@ function DaySheet({
       >
         {(
           [
-            ['list', 'Danh sách'],
-            ['timeline', 'Timeline'],
+            ['list', t('v2.common.listTab')],
+            ['timeline', t('v2.common.timelineTab')],
           ] as const
         ).map(([value, label]) => {
           const selected = mode === value;
@@ -215,7 +221,7 @@ function DaySheet({
             : timeline.map((spend, index) => {
                 const category = categories.get(spend.categoryId);
                 const photos = photosBySpend.get(spend.id) ?? [];
-                const title = diarySpendTitle(spend, category);
+                const title = diarySpendTitle(spend, category, language);
                 return (
                   <View
                     key={spend.id}
@@ -261,7 +267,9 @@ function DaySheet({
                       <PressScale
                         scaleTo={0.93}
                         accessibilityRole="imagebutton"
-                        accessibilityLabel={`Xem ảnh lớn khoản chi lúc ${diaryTimeText(spend.at)}`}
+                        accessibilityLabel={t('v2.diary.viewLargePhotoAt', {
+                          time: diaryTimeText(spend.at),
+                        })}
                         onPress={() => onOpenPhoto({ spend, name: photos[0] as string })}
                         style={{ width: 46, height: 46, borderRadius: 13 }}
                       >
@@ -306,7 +314,10 @@ function DaySheet({
                     <PressScale
                       scaleTo={0.99}
                       accessibilityRole="button"
-                      accessibilityLabel={`${title}, trừ ${diaryMoneyText(spend.amount)}`}
+                      accessibilityLabel={t('v2.diary.rowA11yShort', {
+                        title,
+                        amount: diaryMoneyText(spend.amount),
+                      })}
                       onPress={() => onOpenSpend(spend)}
                       style={{
                         flex: 1,
@@ -327,7 +338,8 @@ function DaySheet({
                           numberOfLines={1}
                           style={{ ...body(12, 500), color: pal.ink2, marginTop: 2 }}
                         >
-                          {displayCategoryName(category)} · {diarySourceLabel(spend)}
+                          {displayCategoryName(category, language)} ·{' '}
+                          {diarySourceLabel(spend, language)}
                         </Text>
                       </View>
                       <Text style={{ ...body(15, 800), color: pal.red }}>
@@ -355,26 +367,27 @@ function TransactionSheet({
   readonly spend: SpendRow;
   readonly onClose: () => void;
 }) {
+  const { t, language } = useI18n();
   const category = categories.get(spend.categoryId);
   const photos = photosBySpend.get(spend.id) ?? [];
-  const title = diarySpendTitle(spend, category);
+  const title = diarySpendTitle(spend, category, language);
   const note = diarySpendNote(spend, category);
   return (
-    <SheetFrame pal={pal} dark={dark} title="Chi tiết giao dịch" onClose={onClose}>
+    <SheetFrame pal={pal} dark={dark} title={t('v2.diary.detailTitle')} onClose={onClose}>
       <ScrollView showsVerticalScrollIndicator={false}>
         {photos[0] ? (
           <>
             <PressScale
               scaleTo={0.985}
               accessibilityRole="imagebutton"
-              accessibilityLabel="Xem ảnh lớn khoản chi"
+              accessibilityLabel={t('v2.diary.viewLargePhoto')}
               onPress={() => onOpenPhoto({ spend, name: photos[0] as string })}
               style={{ borderRadius: 20, marginBottom: photos.length > 1 ? 10 : 16 }}
             >
               <Image
                 source={{ uri: photoUri(photos[0]) }}
                 resizeMode="cover"
-                accessibilityLabel={`Ảnh đính kèm ${title}`}
+                accessibilityLabel={t('v2.diary.photoA11y', { title })}
                 style={{
                   width: '100%',
                   height: 212,
@@ -394,7 +407,7 @@ function TransactionSheet({
                     key={name}
                     scaleTo={0.94}
                     accessibilityRole="imagebutton"
-                    accessibilityLabel={`Xem ảnh lớn ${index + 1} của khoản chi`}
+                    accessibilityLabel={t('v2.diary.viewLargePhotoN', { n: index + 1 })}
                     onPress={() => onOpenPhoto({ spend, name })}
                     style={{ width: 58, height: 58, borderRadius: 14 }}
                   >
@@ -439,23 +452,23 @@ function TransactionSheet({
         <View style={{ borderTopWidth: 1, borderTopColor: pal.line }}>
           <DiaryDetailRow
             icon="category"
-            label="Hạng mục"
-            value={displayCategoryName(category)}
+            label={t('v2.diary.rowCategory')}
+            value={displayCategoryName(category, language)}
             pal={pal}
             dark={dark}
             category={category}
           />
           <DiaryDetailRow
             icon="schedule"
-            label="Ngày giờ"
-            value={`${diaryDayLabel(spend.day)} · ${diaryTimeText(spend.at)}`}
+            label={t('v2.diary.rowDateTime')}
+            value={`${diaryDayLabel(spend.day, language)} · ${diaryTimeText(spend.at)}`}
             pal={pal}
             dark={dark}
           />
           <DiaryDetailRow
             icon="note"
-            label="Ghi chú"
-            value={note ?? 'Không có ghi chú'}
+            label={t('v2.diary.rowNote')}
+            value={note ?? t('v2.diary.noNote')}
             muted={!note}
             pal={pal}
             dark={dark}
@@ -476,7 +489,7 @@ function TransactionSheet({
             justifyContent: 'center',
           }}
         >
-          <Text style={{ ...body(15, 700), color: pal.ink }}>Đóng</Text>
+          <Text style={{ ...body(15, 700), color: pal.ink }}>{t('v2.common.close')}</Text>
         </PressScale>
       </ScrollView>
     </SheetFrame>

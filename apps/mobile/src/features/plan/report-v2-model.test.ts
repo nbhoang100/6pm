@@ -446,4 +446,28 @@ describe('monthExpenseCsv', () => {
     expect(csv).not.toContain('8000');
     expect(csv).not.toContain('7000');
   });
+
+  it('reads the header and the Other name in the interface language', () => {
+    const csv = monthExpenseCsv(
+      [
+        spend({
+          id: 'a',
+          day: '2026-12-01',
+          at: '2026-12-01T01:02:00.000Z',
+          amount: 1000,
+          categoryId: 'unknown',
+          merchant: 'Cà phê',
+        }),
+      ],
+      categories,
+      '2026-12',
+      new Map([['food', 'Food & drink']]),
+      'Date,Time,Category,Details,Amount (đ)',
+      'Other',
+    );
+    expect(csv).toContain('Date,Time,Category,Details,Amount (đ)');
+    // The unmapped category reads as Other; the stored merchant stays as typed.
+    expect(csv).toContain('2026-12-01,01:02,Other,Cà phê,1000');
+    expect(csv).not.toContain('Khác');
+  });
 });

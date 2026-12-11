@@ -61,6 +61,8 @@ import { importSketchEnglish, importSketchMomo } from '../en-import';
 export { frAndroid } from './android';
 
 /** French: every key of the English catalogue. */
+import { frV2 } from './v2';
+
 export const fr: Catalogue = {
   ...frMaxCodes,
   ...frOnboarding,
@@ -120,6 +122,7 @@ export const fr: Catalogue = {
   ...frSeason,
   ...frNotifications,
   ...frFunnel,
+  ...frV2,
 };
 
 /**
@@ -137,6 +140,8 @@ export const frSameAsEnglish: readonly string[] = [
   'Code',
   'Date',
   'Image',
+  // 'Internet' is the word French uses too.
+  'Internet',
   'Look',
   'Looks',
   'Messages',
@@ -153,6 +158,13 @@ export const frSameAsEnglish: readonly string[] = [
   'Sodium',
   'TOTAL',
   'Total',
+  // French spells 'photo' and 'transaction' the same as English.
+  '📷 {count} photo',
+  '📷 {count} photos',
+  ', {count} photo',
+  ', {count} photos',
+  '{count} transaction',
+  '{count} transactions',
   'Version {version}',
   'Widgets',
   'million',

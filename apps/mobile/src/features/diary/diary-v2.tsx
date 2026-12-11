@@ -21,6 +21,8 @@ import { useDesignInsets } from '../../ui/layout/design-insets';
 import { SystemBars } from '../../ui/layout/system-bars';
 import { PressScale } from '../../ui/primitives/press-scale';
 import { body } from '../../ui/type/fonts';
+import { useI18n } from '../../i18n/i18n';
+import { monthPill } from '../../i18n/month-labels';
 import { useHomePageScroll } from '../home/home-scroll';
 import { MonthPickerSheet } from '../plan/report-v2-sheets';
 import { monthRange } from '../plan/report-v2-model';
@@ -36,9 +38,6 @@ import {
 } from './diary-v2-model';
 import { DiarySpendRow } from './diary-v2-parts';
 import { DiaryOverlay } from './diary-v2-sheets';
-
-const monthPill = (monthKey: string) =>
-  `Thg ${Number(monthKey.slice(5, 7))}, ${monthKey.slice(0, 4)}`;
 
 function MonthArrow({
   label,
@@ -78,6 +77,7 @@ export function DiaryV2({
   readonly scrollRef: AnimatedRef<Animated.ScrollView>;
   readonly active?: boolean;
 }) {
+  const { t, language } = useI18n();
   const snap = useMoney();
   const dark = useHomeDark();
   const pal = v2Pal(dark);
@@ -220,7 +220,9 @@ export function DiaryV2({
               marginBottom: 2,
             }}
           >
-            {loading ? 'Đang tải…' : `${visible.length} giao dịch`}
+            {loading
+              ? t('v2.diary.loading')
+              : t('v2.diary.countTransactions', { count: visible.length })}
           </Text>
           {groups.map((group) => (
             <View key={group.day} style={{ marginTop: 16 }}>
@@ -235,7 +237,7 @@ export function DiaryV2({
                 }}
               >
                 <Text style={{ ...body(14, 700), color: pal.ink2 }}>
-                  {diaryDayLabel(group.day)}
+                  {diaryDayLabel(group.day, language)}
                 </Text>
                 <Text numberOfLines={1} style={{ ...body(14.5, 800), color: pal.ink }}>
                   −{diaryMoneyText(group.total)}
@@ -267,14 +269,18 @@ export function DiaryV2({
               <PressScale
                 scaleTo={0.97}
                 accessibilityRole="button"
-                accessibilityLabel={`Xem ngày ${diaryDayLabel(group.day)}`}
+                accessibilityLabel={t('v2.diary.viewDay', {
+                  day: diaryDayLabel(group.day, language),
+                })}
                 onPress={() => {
                   haptics.tap();
                   setSelectedDay(group.day);
                 }}
                 style={{ paddingTop: 11, paddingBottom: 2, alignItems: 'center' }}
               >
-                <Text style={{ ...body(14, 700), color: pal.amberDeep }}>Xem ngày ›</Text>
+                <Text style={{ ...body(14, 700), color: pal.amberDeep }}>
+                  {t('v2.diary.viewDayLink')}
+                </Text>
               </PressScale>
             </View>
           ))}
@@ -298,7 +304,7 @@ export function DiaryV2({
                   marginBottom: 5,
                 }}
               >
-                Không tìm thấy giao dịch nào
+                {t('v2.diary.noResults')}
               </Text>
               <Text
                 style={{
@@ -308,7 +314,7 @@ export function DiaryV2({
                   lineHeight: 20,
                 }}
               >
-                Thử đổi từ khóa hoặc bộ lọc khác nhé.
+                {t('v2.diary.noResultsHint')}
               </Text>
               <PressScale
                 scaleTo={0.95}
@@ -324,7 +330,9 @@ export function DiaryV2({
                   paddingVertical: 10,
                 }}
               >
-                <Text style={{ ...body(14, 800), color: pal.amberDeep }}>Xóa bộ lọc</Text>
+                <Text style={{ ...body(14, 800), color: pal.amberDeep }}>
+                  {t('v2.diary.clearFilters')}
+                </Text>
               </PressScale>
             </Animated.View>
           ) : null}
@@ -358,12 +366,12 @@ export function DiaryV2({
               flex: 1,
             }}
           >
-            Nhật ký
+            {t('v2.diary.title')}
           </Text>
           <PressScale
             scaleTo={0.9}
             accessibilityRole="button"
-            accessibilityLabel="Chuyển giao diện sáng / tối"
+            accessibilityLabel={t('v2.common.toggleTheme')}
             onPress={() => {
               haptics.tick();
               setHomeDark(!dark);
@@ -396,7 +404,7 @@ export function DiaryV2({
             }}
           >
             <MonthArrow
-              label="Tháng trước"
+              label={t('v2.common.prevMonth')}
               text="‹"
               pal={pal}
               onPress={() => {
@@ -407,7 +415,9 @@ export function DiaryV2({
             <PressScale
               scaleTo={0.97}
               accessibilityRole="button"
-              accessibilityLabel={`Chọn tháng, đang là ${monthPill(monthKey)}`}
+              accessibilityLabel={t('v2.common.pickMonth', {
+                month: monthPill(monthKey, language),
+              })}
               onPress={() => setMonthPickerOpen(true)}
               style={{
                 height: 26,
@@ -417,11 +427,11 @@ export function DiaryV2({
               }}
             >
               <Text style={{ fontSize: 14, fontWeight: '800', color: pal.ink }}>
-                {monthPill(monthKey)}
+                {monthPill(monthKey, language)}
               </Text>
             </PressScale>
             <MonthArrow
-              label="Tháng sau"
+              label={t('v2.common.nextMonth')}
               text="›"
               pal={pal}
               onPress={() => {
@@ -454,9 +464,9 @@ export function DiaryV2({
             onChangeText={setSearch}
             onFocus={() => setSearchFocused(true)}
             onBlur={() => setSearchFocused(false)}
-            placeholder="Tìm giao dịch..."
+            placeholder={t('v2.diary.searchPlaceholder')}
             placeholderTextColor={pal.ink3}
-            accessibilityLabel="Tìm giao dịch"
+            accessibilityLabel={t('v2.diary.searchA11y')}
             autoCorrect={false}
             returnKeyType="search"
             style={{
@@ -473,7 +483,7 @@ export function DiaryV2({
             <PressScale
               scaleTo={0.88}
               accessibilityRole="button"
-              accessibilityLabel="Xóa tìm kiếm"
+              accessibilityLabel={t('v2.diary.clearSearch')}
               onPress={() => setSearch('')}
               style={{
                 width: 32,
@@ -492,8 +502,8 @@ export function DiaryV2({
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
           {(
             [
-              ['chi', 'Đã chi'],
-              ['photo', 'Ảnh đính kèm'],
+              ['chi', t('v2.diary.filterSpent')],
+              ['photo', t('v2.diary.filterPhoto')],
             ] as const
           ).map(([value, label]) => {
             const selected = filter === value;

@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+
+import { useI18n } from '../../i18n/i18n';
+import { ScrollView, Text, TextInput, View } from 'react-native';
 
 import type { CategoryInput } from '../../data/category-actions';
 import { haptics } from '../../ui/haptics';
@@ -21,12 +23,14 @@ import {
 import { SheetHead, SheetHint, SheetShell } from './settings-v2-sheets';
 
 export type CategorySheetMode =
-  | { readonly kind: 'add' }
-  | { readonly kind: 'edit'; readonly cell: SettingsCategoryCell };
+  { readonly kind: 'add' } | { readonly kind: 'edit'; readonly cell: SettingsCategoryCell };
 
 /**
  * Add / edit a category: a live preview (icon + the name as typed), a 24-icon picker
  * in six columns, Hủy / Lưu, and "Xóa danh mục" while editing (never for "Khác").
+ * As the sketch draws it, only the icon grid scrolls: the name row and Hủy / Lưu stay
+ * fixed at the foot, so the buttons are always in reach — even with the keyboard up —
+ * and the label row can never slide over the name field while scrolling.
  */
 export function CategorySheet({
   pal,
@@ -47,6 +51,7 @@ export function CategorySheet({
   readonly onSave: (input: CategoryInput, id?: string) => Promise<boolean>;
   readonly onDelete: () => Promise<boolean>;
 }) {
+  const { t } = useI18n();
   const toast = useToast();
   const isNew = mode.kind === 'add';
   const editing = isNew ? null : mode.cell;
@@ -60,23 +65,19 @@ export function CategorySheet({
   const busy = saving || deleting;
 
   const previewPair = pastelForIcon(picked.symbol, dark);
-  const previewName = normalizeCategoryName(name) || 'Tên danh mục';
+  const previewName = normalizeCategoryName(name) || t('v2.settings.categoryNamePlaceholder');
   const deletable = !isNew && editing !== null && editing.row.id !== 'other' && editing.exists;
 
   const save = async () => {
     if (busy) return;
     const value = normalizeCategoryName(name);
-    const error = validateCategoryName(
-      value,
-      liveCategories,
-      editing ? editing.row.id : undefined,
-    );
+    const error = validateCategoryName(value, liveCategories, editing ? editing.row.id : undefined);
     if (error === 'empty') {
-      toast('Tên danh mục không được để trống');
+      toast(t('v2.settings.categoryNameEmpty'));
       return;
     }
     if (error === 'duplicate') {
-      toast(`Danh mục “${value}” đã có rồi`);
+      toast(t('v2.settings.categoryDuplicate', { name: value }));
       return;
     }
     setSaving(true);
@@ -109,14 +110,24 @@ export function CategorySheet({
   };
 
   return (
-    <SheetShell pal={pal} dark={dark} bottomPadding={bottomPadding} onClose={onClose}>
-      <SheetHead pal={pal} title={isNew ? 'Thêm danh mục' : 'Sửa danh mục'} onClose={onClose} />
+    <SheetShell
+      pal={pal}
+      dark={dark}
+      bottomPadding={bottomPadding}
+      onClose={onClose}
+      scrollable={false}
+    >
+      <SheetHead
+        pal={pal}
+        title={isNew ? t('v2.settings.addCategory') : t('v2.settings.editCategory')}
+        onClose={onClose}
+      />
       <SheetHint
         pal={pal}
         text={
           isNew
-            ? 'Danh mục mới sẽ hiện khi bạn thêm chi tiêu.'
-            : `Đổi tên hoặc icon của danh mục “${editing?.row.name ?? ''}”.`
+            ? t('v2.settings.addCategoryHint')
+            : t('v2.settings.editCategoryHint', { name: editing?.row.name ?? '' })
         }
       />
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
@@ -161,7 +172,7 @@ export function CategorySheet({
           onSubmitEditing={() => void save()}
           returnKeyType="done"
           maxLength={30}
-          placeholder="Tên danh mục"
+          placeholder={t('v2.settings.categoryNamePlaceholder')}
           placeholderTextColor={pal.ink3}
           style={{
             flex: 1,
@@ -186,60 +197,66 @@ export function CategorySheet({
           marginBottom: 8,
         }}
       >
-        <Text style={{ ...body(13.5, 800), color: pal.ink }}>Chọn icon</Text>
-        <Text style={{ ...body(12, 700), color: pal.ink2 }}>{picked.label}</Text>
+        <Text style={{ ...body(13.5, 800), color: pal.ink }}>{t('v2.settings.pickIcon')}</Text>
+        <Text style={{ ...body(12, 700), color: pal.ink2 }}>{t(picked.labelKey)}</Text>
       </View>
-      <View style={{ gap: 7 }}>
-        {[0, 1, 2, 3].map((rowIndex) => (
-          <View key={rowIndex} style={{ flexDirection: 'row', gap: 7 }}>
-            {V2_CATEGORY_ICONS.slice(rowIndex * 6, rowIndex * 6 + 6).map((option) => {
-              const on = option.id === picked.id;
-              const pair = pastelForIcon(option.symbol, dark);
-              return (
-                <PressScale
-                  key={option.id}
-                  scaleTo={0.92}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: on }}
-                  accessibilityLabel={`Icon ${option.label}`}
-                  onPress={() => {
-                    haptics.tick();
-                    setPicked(option);
-                  }}
-                  style={{
-                    flex: 1,
-                    aspectRatio: 1,
-                    borderWidth: 1.5,
-                    borderColor: on ? pal.amber : pal.line,
-                    backgroundColor: on ? pal.amberSoft : pal.surface3,
-                    borderRadius: 15,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <View
+      <ScrollView
+        style={{ flex: 1, minHeight: 0 }}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={{ gap: 7, padding: 2 }}>
+          {[0, 1, 2, 3].map((rowIndex) => (
+            <View key={rowIndex} style={{ flexDirection: 'row', gap: 7 }}>
+              {V2_CATEGORY_ICONS.slice(rowIndex * 6, rowIndex * 6 + 6).map((option) => {
+                const on = option.id === picked.id;
+                const pair = pastelForIcon(option.symbol, dark);
+                return (
+                  <PressScale
+                    key={option.id}
+                    scaleTo={0.92}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: on }}
+                    accessibilityLabel={t('v2.settings.iconLabel', { label: t(option.labelKey) })}
+                    onPress={() => {
+                      haptics.tick();
+                      setPicked(option);
+                    }}
                     style={{
-                      width: 36,
-                      height: 36,
-                      borderRadius: 12,
-                      backgroundColor: pair.bg,
+                      flex: 1,
+                      aspectRatio: 1,
+                      borderWidth: 1.5,
+                      borderColor: on ? pal.amber : pal.line,
+                      backgroundColor: on ? pal.amberSoft : pal.surface3,
+                      borderRadius: 15,
                       alignItems: 'center',
                       justifyContent: 'center',
-                      boxShadow: on ? `0 0 0 1.5px ${pal.amber2}` : 'none',
                     }}
                   >
-                    <Symbol name={option.symbol} size={20} color={pair.fg} />
-                  </View>
-                </PressScale>
-              );
-            })}
-          </View>
-        ))}
-      </View>
+                    <View
+                      style={{
+                        width: 36,
+                        height: 36,
+                        borderRadius: 12,
+                        backgroundColor: pair.bg,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        boxShadow: on ? `0 0 0 1.5px ${pal.amber2}` : 'none',
+                      }}
+                    >
+                      <Symbol name={option.symbol} size={20} color={pair.fg} />
+                    </View>
+                  </PressScale>
+                );
+              })}
+            </View>
+          ))}
+        </View>
+      </ScrollView>
       <View style={{ marginTop: 16 }}>
         <CancelSaveRow
           pal={pal}
-          saveLabel={saving ? 'Đang lưu…' : 'Lưu'}
+          saveLabel={saving ? t('v2.settings.savingCategory') : t('settings.page.save')}
           saveDisabled={busy}
           onCancel={onClose}
           onSave={() => void save()}
@@ -262,7 +279,7 @@ export function CategorySheet({
           }}
         >
           <Text style={{ ...body(15, 800), color: pal.red }}>
-            {deleting ? 'Đang xóa…' : 'Xóa danh mục'}
+            {deleting ? t('v2.settings.deletingCategory') : t('v2.settings.deleteCategory')}
           </Text>
         </PressScale>
       ) : null}

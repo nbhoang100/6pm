@@ -61,6 +61,8 @@ import { importSketchEnglish, importSketchMomo } from '../en-import';
 export { idAndroid } from './android';
 
 /** Indonesian: every key of the English catalogue. */
+import { idV2 } from './v2';
+
 export const id: Catalogue = {
   ...idMaxCodes,
   ...idOnboarding,
@@ -120,6 +122,7 @@ export const id: Catalogue = {
   ...idSeason,
   ...idNotifications,
   ...idFunnel,
+  ...idV2,
 };
 
 /**
@@ -131,7 +134,11 @@ export const idSameAsEnglish: readonly string[] = [
   'App',
   'Bank',
   'Edit',
+  // The currency name is spelled the same in Indonesian.
+  'Euro',
   'Gym',
+  // 'Internet' is the word Indonesian uses too.
+  'Internet',
   'Log a spend in ${applicationName}',
   'Log in ${applicationName}',
   'Quick add in ${applicationName}',

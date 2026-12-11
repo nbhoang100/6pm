@@ -55,6 +55,7 @@ import { enOwed } from './en-owed';
 import { enNotifications } from './en-notifications';
 import { enSeason } from './en-season';
 import { enFunnel } from './en-funnel';
+import { enV2 } from './en-v2';
 
 /** The source catalogue: every key the app uses, in English. */
 export const en = {
@@ -116,4 +117,5 @@ export const en = {
   ...enSeason,
   ...enNotifications,
   ...enFunnel,
+  ...enV2,
 } as const;

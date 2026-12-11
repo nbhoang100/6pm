@@ -7,13 +7,15 @@ import { scheduleOnUI } from 'react-native-worklets';
 
 import type { DailyNumber } from '@6pm/domain';
 
+import { useHomeDark } from '../../data/home-theme';
 import { haptics } from '../../ui/haptics';
-import { useDesignInsets } from '../../ui/layout/design-insets';
+import { TAB_BAR_BOTTOM, useDesignInsets } from '../../ui/layout/design-insets';
 import { useTheme } from '../../ui/theme/theme';
 import { DiaryV2 } from '../diary/diary-v2';
 import { PlanPage } from '../plan/plan-page';
 import { SettingsContent } from '../../app/settings';
 import { TodayPage } from '../today/today-page';
+import { v2Pal } from '../today/spendmate-v2-ui';
 import { onDiaryTabRequest } from '../today/diary-request';
 import { onHomeTabRequest } from './home-tab-request';
 import { HeaderMeasureProvider } from './header-measure';
@@ -53,6 +55,9 @@ function Shell({ day, initialTab }: { readonly day: DailyNumber; readonly initia
   const { bottom, rail, insets } = useDesignInsets();
   // On the iPhone Duo the pages stop at the side rail; the sky still runs under it. A folding
   // phone opened into two pages gives them the left one and the month fills the right one.
+  // The pages share one background (`v2Pal().bg`): the strip under the tab bar is painted
+  // with it, so scrolling content never shows below the bar on any tab.
+  const pageBg = v2Pal(useHomeDark()).bg;
   const form = useFoldForm();
   const spread = form.kind === 'spread' ? form : null;
   const windowWidth = useWindowDimensions().width;
@@ -234,16 +239,30 @@ function Shell({ day, initialTab }: { readonly day: DailyNumber; readonly initia
                   />
                 ) : (
                   // Without a rail the tabs and Scan stay under the pages they turn: the whole
-                  // screen, or the left page of two.
-                  <View
-                    pointerEvents="box-none"
-                    style={{ position: 'absolute', left: 0, width, bottom: bottom(26) }}
-                  >
-                    <TabBarRow>
-                      <TabBar active={tab} onSelect={goToTab} onReselect={scrollTop} />
-
-                    </TabBarRow>
-                  </View>
+                  // screen, or the left page of two. The pages scroll full-screen behind the
+                  // floating bar, so the strip under it is painted with the page background:
+                  // nothing scrolling may show below the bar on any tab.
+                  <>
+                    <View
+                      pointerEvents="none"
+                      style={{
+                        position: 'absolute',
+                        left: 0,
+                        width,
+                        bottom: 0,
+                        height: bottom(TAB_BAR_BOTTOM),
+                        backgroundColor: pageBg,
+                      }}
+                    />
+                    <View
+                      pointerEvents="box-none"
+                      style={{ position: 'absolute', left: 0, width, bottom: bottom(TAB_BAR_BOTTOM) }}
+                    >
+                      <TabBarRow>
+                        <TabBar active={tab} onSelect={goToTab} onReselect={scrollTop} />
+                      </TabBarRow>
+                    </View>
+                  </>
                 )}
                 <StandCounter day={day} />
               </View>

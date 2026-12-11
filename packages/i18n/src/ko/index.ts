@@ -61,6 +61,8 @@ import { importSketchEnglish, importSketchMomo } from '../en-import';
 export { koAndroid } from './android';
 
 /** Korean: every key of the English catalogue. */
+import { koV2 } from './v2';
+
 export const ko: Catalogue = {
   ...koMaxCodes,
   ...koOnboarding,
@@ -120,6 +122,7 @@ export const ko: Catalogue = {
   ...koSeason,
   ...koNotifications,
   ...koFunnel,
+  ...koV2,
 };
 
 /**

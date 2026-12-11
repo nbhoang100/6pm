@@ -22,7 +22,7 @@ const APPLE_TEAM_ID = process.env['APPLE_TEAM_ID'];
 const IOS_DEPLOYMENT_TARGET = '17.0';
 
 const APP_NAME = 'SpendMate';
-const APP_VERSION = '6.0.0';
+const APP_VERSION = '6.0.1';
 const APP_ID = 'com.nbhoang.spendmate';
 const APP_GROUP = 'group.com.nbhoang.spendmate';
 const APP_SCHEME = 'spendmate';

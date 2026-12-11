@@ -8,7 +8,7 @@
 
 Personal Finance Companion for iPhone
 
-![Version](https://img.shields.io/badge/Version-6.0.0-005548)
+![Version](https://img.shields.io/badge/Version-6.0.1-005548)
 ![Platform](https://img.shields.io/badge/Platform-iOS-black)
 ![License](https://img.shields.io/badge/License-Apache%202.0-orange)
 
@@ -22,9 +22,9 @@ Personal Finance Companion for iPhone
 
 SpendMate is a customized personal finance companion for iPhone, based on the open-source 6pm project.
 
-## ✅ Big Update V2 — 6.0.0 (ready to release)
+## ✅ Big Update V2 — 6.0.1 (ready to release)
 
-> **All six items are complete and merged into `spendmate`.** `APP_VERSION` is now **6.0.0** — tagging `spendmate-v6.0.0` will trigger the GitHub Actions IPA build and release. **6.0.0 has not been released yet** — the current release is still 5.0.5 until the tag is created.
+> **6.0.0 has been released. 6.0.1 is the correction release following Boss's approved fix list after testing 6.0.0 on a real iPhone.** `APP_VERSION` is now **6.0.1** — tagging `spendmate-v6.0.1` will trigger the GitHub Actions IPA build and release. The mandatory update mechanism is unchanged — installed 6.0.0 copies will show the forced update screen.
 
 Current progress:
 
@@ -33,10 +33,11 @@ Current progress:
 - ✅ **Item 3 Reports completed:** spending donut, daily average, top category, category search, per-category limits, Excel export and expense-only 6-month/full-year trends.
 - ✅ **Item 4 Journal completed:** accent-insensitive transaction search, Spent / With photos filters, expenses grouped by day, List/Timeline day view, transaction details and full-size photo viewing.
 - ✅ **Item 5 Settings completed:** SpendMate Pro card, 6 settings groups, Categories screen (add/edit/delete, 24 icons), Language, light/dark appearance with 10 theme previews, Privacy & security with CSV/Sheets export, update check and delete-all-data.
-- ✅ **All six items are complete and merged into `spendmate` — 6.0.0 has not been released yet, waiting for the `spendmate-v6.0.0` tag to trigger the build.**
-- ⏳ Tagging `spendmate-v6.0.0` will build and release **6.0.0**. Installed 5.0.5 copies will then show the mandatory update screen.
+- 🔧 **6.0.1 fixes per the approved list:** opening (6-column welcome chart, orange/purple legend dots, bar-chart icon, compact “Bắt đầu thôi” button); Today (smooth collapse animation, gradient slogan, fan-out + menu, taller photo in Add Expense, date row and example note removed, horizontally scrollable categories); Reports (stats card matching the sketch, working Set-limit sheet); Settings (smaller footer cat card, sheets no longer clipped, header no longer ghosting, single-select language with full 10-language translations, category add syncing to Add Expense, rename working, notification toggle in sync); bottom tab bar synced on every screen to cover content peeking below it.
+- ✅ **All six items are complete and merged into `spendmate` — 6.0.0 has been released; 6.0.1 is waiting for the `spendmate-v6.0.1` tag to trigger the build.**
+- ⏳ Tagging `spendmate-v6.0.1` will build and release **6.0.1**. Installed 6.0.0 copies will then show the mandatory update screen.
 
-These features will be included in 6.0.0 once the tag is created and the build finishes.
+These fixes will be included in 6.0.1 once the tag is created and the build finishes.
 
 ## Features
 

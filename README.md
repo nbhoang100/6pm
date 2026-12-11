@@ -8,7 +8,7 @@
 
 Personal Finance Companion for iPhone
 
-![Version](https://img.shields.io/badge/Version-6.0.0-005548)
+![Version](https://img.shields.io/badge/Version-6.0.1-005548)
 ![Platform](https://img.shields.io/badge/Platform-iOS-black)
 ![iOS](https://img.shields.io/badge/iOS-17%2B-blue)
 ![License](https://img.shields.io/badge/License-Apache%202.0-orange)
@@ -27,9 +27,9 @@ Personal Finance Companion for iPhone
 
 SpendMate là ứng dụng quản lý tài chính cá nhân dành cho iPhone, được phát triển dựa trên dự án mã nguồn mở 6pm.
 
-## ✅ Big Update V2 — 6.0.0 (sẵn sàng phát hành)
+## ✅ Big Update V2 — 6.0.1 (sẵn sàng phát hành)
 
-> **Đủ cả 6 mục và đã gộp về nhánh `spendmate`.** `APP_VERSION` đã là **6.0.0**, chỉ cần gắn tag `spendmate-v6.0.0` là GitHub Actions build IPA và phát hành. **6.0.0 chưa được phát hành** — bản phát hành hiện tại vẫn là 5.0.5 cho tới khi tag được gắn.
+> **6.0.0 đã phát hành. 6.0.1 là bản sửa theo list Boss duyệt sau khi test 6.0.0 trên iPhone thật.** `APP_VERSION` đã là **6.0.1**, chỉ cần gắn tag `spendmate-v6.0.1` là GitHub Actions build IPA và phát hành. Cơ chế bắt cập nhật được giữ nguyên — bản 6.0.0 đang cài sẽ hiện màn hình bắt cập nhật lên 6.0.1.
 
 Tiến độ hiện tại:
 
@@ -38,10 +38,11 @@ Tiến độ hiện tại:
 - ✅ **Mục 3 Báo cáo đã xong:** donut tổng chi, trung bình mỗi ngày, danh mục chi nhiều nhất, tìm danh mục, đặt/sửa/xóa hạn mức từng danh mục, xuất Excel và Xu hướng 6 tháng/Cả năm chỉ hiển thị chi tiêu.
 - ✅ **Mục 4 Nhật ký đã xong:** tìm giao dịch có/không dấu, hai bộ lọc Đã chi / Ảnh đính kèm, nhóm chi tiêu theo ngày, Xem ngày Danh sách/Timeline, chi tiết giao dịch và xem ảnh lớn.
 - ✅ **Mục 5 Cài đặt đã xong:** thẻ SpendMate Pro, 6 nhóm cài đặt, màn Danh mục (thêm/sửa/xóa, 24 icon), Ngôn ngữ, Giao diện sáng/tối với 10 theme xem trước, Quyền riêng tư và bảo mật với xuất CSV/Sheets, kiểm tra cập nhật và xoá toàn bộ dữ liệu.
-- ✅ **Đã đủ cả 6 mục và đã gộp về `spendmate` — 6.0.0 chưa được phát hành, đang chờ gắn tag `spendmate-v6.0.0` để build.**
-- ⏳ Khi gắn tag `spendmate-v6.0.0`, SpendMate sẽ build và phát hành **6.0.0**. Lúc đó, bản 5.0.5 đang cài sẽ hiện màn hình bắt cập nhật lên bản mới.
+- 🔧 **6.0.1 sửa theo list đã duyệt:** mục 6 (biểu đồ chào mừng 6 cột, chấm cam/tím, icon biểu đồ cột, nút Bắt đầu thôi gọn lại); mục 1 (animation thu gọn mượt, slogan gradient, menu + fan-out, Thêm chi tiêu ảnh cao, xoá ngày/ghi chú ví dụ, danh mục lướt ngang); mục 3 (thẻ thống kê giống phác thảo, Đặt hạn mức hết khuyết); mục 5 (thẻ mèo cuối trang thu nhỏ, các sheet hết khuyết, header hết trùng hình, ngôn ngữ chọn 1 và dịch đủ 10 ngôn ngữ, thêm danh mục đồng bộ sang Thêm chi tiêu, đổi tên được, thông báo đồng bộ); tab dưới đồng bộ mọi màn, che hẳn phần ló ra dưới tab.
+- ✅ **Đã đủ cả 6 mục và đã gộp về `spendmate` — 6.0.0 đã phát hành; 6.0.1 đang chờ gắn tag `spendmate-v6.0.1` để build.**
+- ⏳ Khi gắn tag `spendmate-v6.0.1`, SpendMate sẽ build và phát hành **6.0.1**. Lúc đó, bản 6.0.0 đang cài sẽ hiện màn hình bắt cập nhật lên bản mới.
 
-Các tính năng trên sẽ có trong bản 6.0.0 sau khi gắn tag và build xong.
+Các sửa trên sẽ có trong bản 6.0.1 sau khi gắn tag và build xong.
 
 ## SpendMate 5.0.5
 

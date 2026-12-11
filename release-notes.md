@@ -1,3 +1,13 @@
+# SpendMate 6.0.1
+
+Bản sửa theo list Boss duyệt sau khi test 6.0.0 trên iPhone thật. Cơ chế bắt cập nhật được giữ nguyên — bản 6.0.0 đang cài sẽ hiện màn hình bắt cập nhật lên 6.0.1.
+
+- Mở đầu: biểu đồ chào mừng về đúng 6 cột, chấm Ăn uống cam / Đi lại tím, icon “Hiểu rõ chi tiêu mỗi ngày” về biểu đồ cột, nút “Bắt đầu thôi” nằm sát dưới 3 dòng tính năng.
+- Hôm nay: animation lướt/thu gọn thẻ mèo mượt lại, không nhòe/trùng hình; không còn dãy nhỏ ló ra phía dưới khi lướt; dòng “Đồng hành chi tiêu cùng bạn” làm lại gradient cam–hồng có ánh sáng chạy; nút + mở menu mượt; Thêm chi tiêu gọn lại, ảnh đính kèm cao lên hiện đủ, xoá dòng ngày “Hôm nay” và ô ghi chú ví dụ, danh mục lướt được sang ngang để thêm.
+- Báo cáo: thẻ thống kê giống phác thảo; sheet “Đặt hạn mức” hết khuyết, bàn phím không chồng/nhòe, nút Hủy / Lưu hạn mức hiện đủ và thêm được.
+- Cài đặt: thẻ mèo cuối trang thu nhỏ; các sheet (Xoá toàn bộ dữ liệu, Xuất dữ liệu…) hết khuyết dưới và hết chồng hình; tiêu đề “Cài đặt” và ngày tháng tách ra, vuốt không đi theo/trùng hình; đổi ngôn ngữ chỉ chọn một cái và dịch đủ 10 ngôn ngữ (sửa 3 chuỗi bị xoay nhầm ngôn ngữ); thêm danh mục được và đồng bộ sang Thêm chi tiêu; đổi tên được, placeholder sửa thành ví dụ; thông báo đã bật ở mở đầu thì Cài đặt cũng hiện bật.
+- Đồng bộ chung: tab dưới đồng bộ mọi màn, che hẳn phần nội dung ló ra dưới thanh tab khi lướt.
+
 # SpendMate 6.0.0
 
 Big Update V2 — toàn bộ ứng dụng chỉ quản lý chi tiêu, không còn nhập thu nhập.

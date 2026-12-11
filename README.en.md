@@ -8,7 +8,7 @@
 
 A personal expense-management app for iPhone
 
-![Version](https://img.shields.io/badge/Version-6.0.2-005548)
+![Version](https://img.shields.io/badge/Version-6.0.5-005548)
 ![Platform](https://img.shields.io/badge/Platform-iOS-black)
 ![iOS](https://img.shields.io/badge/iOS-17%2B-blue)
 ![License](https://img.shields.io/badge/License-Apache%202.0-orange)
@@ -166,7 +166,12 @@ workflow builds and publishes the IPA. Current release branch: `spendmate`.
 
 ## Versions
 
-- **6.0.2** (2026-12-11) — current release: new welcome and Today screens, Spending
+- **6.0.5** (2026-12-11) — current release: fixes after testing 6.0.2 — lower welcome
+  cluster, bigger demo chart; Today gold card more prominent, Recent list stretched
+  toward the tab bar, Add Expense categories back to a 2-row grid; Settings animations
+  synced and buttons no longer hidden behind the tab bar; widget previews show real
+  data, only 3 styles remain.
+- **6.0.2** (2026-12-11) — new welcome and Today screens, Spending
   analysis, QR payment, SpendMate Utilities, widget in 3 styles with real data.
 - **6.0.1** (2026-12-11) — fixes after 6.0.0.
 - **6.0.0** (2026-12-11) — Big Update V2: expenses only, fully redesigned interface.

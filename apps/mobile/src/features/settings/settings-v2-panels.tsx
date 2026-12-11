@@ -522,7 +522,6 @@ export function PrivacyPanel({
               tone="blue"
               icon="cloud"
               label={t('backup.title')}
-              sub={t('v2.settings.comingSoonSub')}
               chip={t('v2.settings.comingSoon')}
               chipUpdate
               chevron={false}
@@ -535,7 +534,6 @@ export function PrivacyPanel({
               tone="tan"
               icon="history"
               label={t('v2.settings.carryHistory')}
-              sub={t('v2.settings.comingSoonSub')}
               chip={t('v2.settings.comingSoon')}
               chipUpdate
               chevron={false}
@@ -1277,7 +1275,6 @@ export function UtilitiesPanel({
               tone="peach"
               icon="calendar_month"
               label={t('v2.settings.calendarSettings')}
-              sub={t('v2.settings.comingSoonSub')}
               chip={t('v2.settings.comingSoon')}
               chipUpdate
               chevron={false}

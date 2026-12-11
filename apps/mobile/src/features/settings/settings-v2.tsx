@@ -442,7 +442,6 @@ export function SettingsContent({
             tone="peach"
             icon="receipt_long"
             label={t('plan.fixedBills.title')}
-            sub={t('v2.settings.comingSoonSub')}
             chip={t('v2.settings.comingSoon')}
             chipUpdate
             chevron={false}
@@ -454,7 +453,6 @@ export function SettingsContent({
             tone="amber"
             icon="target"
             label={t('settings.group.budget')}
-            sub={t('v2.settings.comingSoonSub')}
             chip={t('v2.settings.comingSoon')}
             chipUpdate
             chevron={false}

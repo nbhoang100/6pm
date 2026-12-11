@@ -1,3 +1,12 @@
+# SpendMate 6.0.2
+
+Bản sửa theo list Boss duyệt sau khi test 6.0.1 trên iPhone thật. Cơ chế bắt cập nhật được giữ nguyên — bản 6.0.1 đang cài sẽ hiện màn hình bắt cập nhật lên 6.0.2.
+
+- Chào mừng: nút “Bắt đầu thôi” dính đáy; mèo mở mắt cười; lời chào sáng/chiều/tối theo giờ thật.
+- Hôm nay: khẩu hiệu “Đồng hành chi tiêu cùng bạn” to lên, mèo mở mắt cười; animation lướt/thu gọn thẻ lớn mượt lại, không chồng chữ; thẻ Phân tích chi tiêu tự đổi câu theo mức chi trong ngày (dưới 500k / 500k–1tr / trên 1tr), không còn chip chọn mức; tờ QR bỏ hẳn ô ghi chú, icon danh mục 2 hàng lướt ngang, thêm 3 app ngân hàng dưới bàn phím — bấm Lưu mở app ngân hàng đã chọn; Thêm chi tiêu có ảnh hiện thẻ vuông lớn, icon nhỏ lại, ấn giữ kéo đổi thứ tự danh mục, vẫn không có hàng ngày hay ô ghi chú.
+- Cài đặt: animation màn Danh mục đồng bộ với các màn khác; tờ Thêm/Sửa danh mục thấp gọn, lưới 24 icon hiện đủ, Hủy/Lưu sát đáy; thêm màn Phân tích chi tiêu (đổi ngưỡng 500k/1tr và 3 câu chữ); thêm màn QR thanh toán (chọn 3 app: Vietcombank, MoMo, BIDV…); QR thanh toán, Cài đặt lịch, Giao diện, Đơn vị tiền và Cài đặt widget gom vào màn Tiện ích SpendMate.
+- Widget: hiện số liệu thật 3 kiểu Hôm nay / Tháng này / Nhanh thay cho dòng “Mở SpendMate để cài đặt”; bấm vào widget mở đúng màn Cài đặt widget trong app.
+
 # SpendMate 6.0.1
 
 Bản sửa theo list Boss duyệt sau khi test 6.0.0 trên iPhone thật. Cơ chế bắt cập nhật được giữ nguyên — bản 6.0.0 đang cài sẽ hiện màn hình bắt cập nhật lên 6.0.1.

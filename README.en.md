@@ -8,7 +8,7 @@
 
 Personal Finance Companion for iPhone
 
-![Version](https://img.shields.io/badge/Version-6.0.1-005548)
+![Version](https://img.shields.io/badge/Version-6.0.2-005548)
 ![Platform](https://img.shields.io/badge/Platform-iOS-black)
 ![License](https://img.shields.io/badge/License-Apache%202.0-orange)
 
@@ -22,9 +22,9 @@ Personal Finance Companion for iPhone
 
 SpendMate is a customized personal finance companion for iPhone, based on the open-source 6pm project.
 
-## ✅ Big Update V2 — 6.0.1 (ready to release)
+## ✅ Big Update V2 — 6.0.2 (ready to release)
 
-> **6.0.0 has been released. 6.0.1 is the correction release following Boss's approved fix list after testing 6.0.0 on a real iPhone.** `APP_VERSION` is now **6.0.1** — tagging `spendmate-v6.0.1` will trigger the GitHub Actions IPA build and release. The mandatory update mechanism is unchanged — installed 6.0.0 copies will show the forced update screen.
+> **6.0.1 has been released. 6.0.2 is the correction release following Boss's approved fix list after testing 6.0.1 on a real iPhone.** `APP_VERSION` is now **6.0.2** — tagging `spendmate-v6.0.2` will trigger the GitHub Actions IPA build and release. The mandatory update mechanism is unchanged — installed 6.0.1 copies will show the forced update screen.
 
 Current progress:
 
@@ -33,11 +33,11 @@ Current progress:
 - ✅ **Item 3 Reports completed:** spending donut, daily average, top category, category search, per-category limits, Excel export and expense-only 6-month/full-year trends.
 - ✅ **Item 4 Journal completed:** accent-insensitive transaction search, Spent / With photos filters, expenses grouped by day, List/Timeline day view, transaction details and full-size photo viewing.
 - ✅ **Item 5 Settings completed:** SpendMate Pro card, 6 settings groups, Categories screen (add/edit/delete, 24 icons), Language, light/dark appearance with 10 theme previews, Privacy & security with CSV/Sheets export, update check and delete-all-data.
-- 🔧 **6.0.1 fixes per the approved list:** opening (6-column welcome chart, orange/purple legend dots, bar-chart icon, compact “Bắt đầu thôi” button); Today (smooth collapse animation, gradient slogan, fan-out + menu, taller photo in Add Expense, date row and example note removed, horizontally scrollable categories); Reports (stats card matching the sketch, working Set-limit sheet); Settings (smaller footer cat card, sheets no longer clipped, header no longer ghosting, single-select language with full 10-language translations, category add syncing to Add Expense, rename working, notification toggle in sync); bottom tab bar synced on every screen to cover content peeking below it.
-- ✅ **All six items are complete and merged into `spendmate` — 6.0.0 has been released; 6.0.1 is waiting for the `spendmate-v6.0.1` tag to trigger the build.**
-- ⏳ Tagging `spendmate-v6.0.1` will build and release **6.0.1**. Installed 6.0.0 copies will then show the mandatory update screen.
+- 🔧 **6.0.2 fixes per the approved list:** welcome (bottom-pinned “Bắt đầu thôi” button, open-eyed smiling cat, time-of-day greeting from the real clock); Today (bigger slogan, open-eyed smiling cat, smooth collapse with no overlapping text, analysis card that rewords itself by the day's spend, QR sheet without the note field + two swipeable icon rows + 3 bank apps under the keypad, Add Expense with a large square photo card + long-press category reorder); Settings (synced Categories animation, compact Add Category sheet with all 24 icons + low Hủy/Lưu, new Spending analysis and QR payment screens, the 5 utilities grouped under Tiện ích SpendMate); Widget (real numbers in the 3 Today / This month / Quick styles, tapping opens the widget settings screen).
+- ✅ **All six items are complete and merged into `spendmate` — 6.0.1 has been released; 6.0.2 is waiting for the `spendmate-v6.0.2` tag to trigger the build.**
+- ⏳ Tagging `spendmate-v6.0.2` will build and release **6.0.2**. Installed 6.0.1 copies will then show the mandatory update screen.
 
-These fixes will be included in 6.0.1 once the tag is created and the build finishes.
+These fixes will be included in 6.0.2 once the tag is created and the build finishes.
 
 ## Features
 

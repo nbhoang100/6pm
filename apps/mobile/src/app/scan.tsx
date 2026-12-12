@@ -194,21 +194,6 @@ export default function Scan() {
           phase={phase}
           onLog={typeIt}
           onRetry={scan.retry}
-          onKeep={(rate, payee) => {
-            if (answering.current) return;
-            answering.current = true;
-            scan
-              .keepForeign(phase.failure, rate, payee)
-              .then(() => {
-                haptics.success();
-                say('capture');
-                router.back();
-              })
-              .catch(() => {
-                answering.current = false;
-                toast(t('scan.error.pay'));
-              });
-          }}
         />
       ) : null}
       {phase.kind === 'content' ? (

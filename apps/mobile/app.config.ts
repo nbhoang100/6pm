@@ -104,8 +104,7 @@ const PERMISSION = (
     ios: Record<
       | 'NSCameraUsageDescription'
       | 'NSPhotoLibraryUsageDescription'
-      | 'NSPhotoLibraryAddUsageDescription'
-      | 'NSLocationWhenInUseUsageDescription',
+      | 'NSPhotoLibraryAddUsageDescription',
       string
     >;
   }
@@ -374,18 +373,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         savePhotosPermission:
           PERMISSION.NSPhotoLibraryAddUsageDescription,
         granularPermissions: ['photo'],
-      },
-    ],
-
-    [
-      'expo-location',
-      {
-        locationWhenInUsePermission:
-          PERMISSION.NSLocationWhenInUseUsageDescription,
-        locationAlwaysAndWhenInUsePermission: false,
-        locationAlwaysPermission: false,
-        isIosBackgroundLocationEnabled: false,
-        isAndroidBackgroundLocationEnabled: false,
       },
     ],
 

@@ -55,9 +55,9 @@ export function contextStrings(
 /**
  * What the share extension and the shortcuts file a spend with, without the database: the
  * categories and their tiles, the merchant rules the user taught, today's number, the home
- * currency and how the phone writes numbers, and the trip and rates a foreign receipt is read and
- * priced with, and whether the capture log is on (an alert then keeps its words for it). Đồng is
- * left unsaid, so a phone counting đồng writes the context it always has.
+ * currency and how the phone writes numbers, and whether the capture log is on (an alert then
+ * keeps its words for it). Đồng is left unsaid, so a phone counting đồng writes the context it
+ * always has. Travel mode is gone: `travel` stays null and `rates` empty for older extensions.
  */
 export function surfaceContext(input: {
   readonly money: MoneySnapshot;
@@ -65,10 +65,6 @@ export function surfaceContext(input: {
   readonly language: SurfaceContext['language'];
   readonly host: string;
   readonly strings?: SurfaceContext['strings'];
-  /** The trip's currency in Travel mode: the guess for a shared receipt that prints none. */
-  readonly tripCurrency?: string | null;
-  /** The last rates the app has, so a shared foreign receipt is priced as Travel prices it. */
-  readonly rates?: readonly { readonly currency: string; readonly rate: string }[];
   /** The home currency (ISO 4217). */
   readonly currency?: string;
   /** How the phone writes numbers (`phoneNumberStyle()`). */
@@ -96,8 +92,8 @@ export function surfaceContext(input: {
     rules: input.rules.map((r) => ({ key: r.merchantKey, categoryId: r.categoryId })),
     safeToday: dayOf(money)?.safe ?? 0,
     strings: input.strings ?? {},
-    travel: input.tripCurrency ? { currency: input.tripCurrency } : null,
-    rates: (input.rates ?? []).map(({ currency, rate }) => ({ currency, rate })),
+    travel: null,
+    rates: [],
     ...(home ? { currency: home } : {}),
     ...(home && input.numberStyle ? { numberStyle: numberStyleOf(input.numberStyle) } : {}),
     // Said only while the log is on, so a context from before it is the same as it always was.

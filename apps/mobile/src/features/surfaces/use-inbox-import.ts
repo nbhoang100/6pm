@@ -21,7 +21,6 @@ import { createReadAlerts } from '../capture/read-alert';
 import { noteAlertsProven, primeAlertsProven } from '../capture/alerts-proven';
 import { primeCaptureHealth } from '../capture-guide/use-capture-health';
 import { noteTestAlertArrived } from '../capture/test-alert';
-import { priceWaitingNow } from '../travel/price-waiting';
 import { setInboxRunner } from './inbox-runner';
 import { nativeReach } from './native-reach';
 
@@ -94,22 +93,16 @@ export function useInboxImport() {
       void lateReads().catch((error: unknown) => Sentry.captureException(error));
     };
     let followUp: ReturnType<typeof setTimeout> | undefined;
-    const price = () => priceWaitingNow({ store, actions, api, home });
     let queued: Promise<void> | null = null;
-    // Prices everything waiting after this run, not only what it brought in.
-    let priceAll = false;
     // A run asked for while another waits to start is that one: the inbox is read when it starts.
-    const run = (all = false): Promise<void> => {
-      priceAll ||= all;
+    const run = (): Promise<void> => {
       if (queued) return queued;
       const next = running.current
         .then(async () => {
           queued = null;
-          const everything = priceAll;
-          priceAll = false;
           clearTimeout(followUp);
           readLate();
-          const result = await importInbox({
+          await importInbox({
             store,
             actions,
             inbox: native,
@@ -129,14 +122,11 @@ export function useInboxImport() {
             report: (message) => Sentry.captureMessage(message),
           }).catch((error: unknown) => {
             Sentry.captureException(error);
-            return { saved: 0, removed: 0 };
           });
           if ((await waiting.list().catch(() => [])).length > 0) {
             followUp = setTimeout(readLate, LATE_READ_FOLLOW_UP_MS);
           }
-          // A charge abroad is priced after anything new came in, and on every return to the app.
-          if (everything || result.saved > 0) await price();
-          // A charge abroad priced just now may be a bill's payment: marked once it has an amount.
+          // A charge that just came in may be a bill's payment: marked once it has an amount.
           await billPayments(store).markCaught();
         })
         .catch((error: unknown) => {
@@ -147,10 +137,10 @@ export function useInboxImport() {
       return next;
     };
     void startReadingCount(store.db).catch(() => undefined);
-    void run(true);
+    void run();
     setInboxRunner(() => run());
     const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') void run(true);
+      if (state === 'active') void run();
     });
     // Something left in the inbox while 6pm is open comes in at once, not on the next return. An
     // alert can leave a few files at a time, so a moment is let pass first.

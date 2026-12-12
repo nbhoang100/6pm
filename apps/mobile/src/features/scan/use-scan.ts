@@ -6,7 +6,6 @@ import {
   parseVietQR,
   readQrContent,
   type BankInfo,
-  type FxRate,
   type QrContent,
   type VietQR,
   type VietQRFailure,
@@ -18,10 +17,9 @@ import { useMoney, useMoneyActions } from '../../data/money-provider';
 import { useHomeCurrency } from '../../money/use-money-format';
 import { haptics } from '../../ui/haptics';
 import { useClock } from '../../ui/theme/clock';
-import { useTravel } from '../travel/travel-provider';
 import { handOff, type Handoff } from './bank-handoff';
-import { payeeName, receiverDetail, titleCase, type PayOptions } from './pay-options';
-import { dongInHome, pricedInHome } from './priced-spend';
+import { payeeName, receiverDetail, type PayOptions } from './pay-options';
+import { dongInHome } from './priced-spend';
 
 /** A payment on its way out: saved as pending the moment the bank app is asked to open. */
 export interface Payment {
@@ -61,7 +59,6 @@ export function useScan() {
   const actions = useMoneyActions();
   const { hour } = useClock();
   const home = useHomeCurrency();
-  const { dongQuote: quote } = useTravel();
   const [phase, setPhase] = useState<ScanPhase>({ kind: 'camera' });
   // The camera reports the same code many times a second; only the first read counts.
   const reading = useRef(false);
@@ -150,7 +147,7 @@ export function useScan() {
       paying.current = true;
       try {
         const capture = await actions.captureSpend({
-          ...dongInHome(amount, home, quote),
+          ...dongInHome(amount, home),
           categoryId,
           merchant: `Thanh toán QR · ${payee}`,
           source: 'qr',
@@ -178,32 +175,6 @@ export function useScan() {
       } finally {
         paying.current = false;
       }
-    },
-    /**
-     * Abroad, a foreign QR paid in the bank app: kept at once in the home currency, with the QR's
-     * amount in its own currency and the rate beside it (waiting for a rate when home has none
-     * yet). Rejects when the QR has no amount or it cannot be saved.
-     */
-    keepForeign: async (failure: VietQRFailure, rate: FxRate, fallbackPayee: string) => {
-      // `rate` is the alert's đồng quote for the QR's currency.
-      const local = (code: string) => quote(code) ?? (code === rate.currency ? rate.rate : null);
-      const priced =
-        failure.amount === undefined
-          ? null
-          : pricedInHome(rate.currency, failure.amount, home, local);
-      if (priced === null) {
-        throw new Error('The QR has no amount that can be priced');
-      }
-      const named = failure.merchantName?.trim();
-      const payee = named ? titleCase(named) : fallbackPayee;
-      await actions.addSpend({
-        ...priced,
-        categoryId: await categoryFor(payee),
-        merchant: payee,
-        source: 'qr',
-        status: 'kept',
-        wallet: null,
-      });
     },
     /** For when the bank app never took over: the user says they are back. */
     back: () =>

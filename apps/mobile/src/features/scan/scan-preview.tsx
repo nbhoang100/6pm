@@ -8,12 +8,11 @@ import { useMoney } from '../../data/money-provider';
 import { useCategoryOrder } from '../../data/category-order';
 import { useQrBankIds } from '../../data/qr-banks';
 import { useI18n } from '../../i18n/i18n';
-import { moneyFormatFor, useMoneyFormat } from '../../money/use-money-format';
+import { moneyFormatFor } from '../../money/use-money-format';
 import { findBank, VND } from '@6pm/domain';
 import { haptics } from '../../ui/haptics';
 import { PressScale } from '../../ui/primitives/press-scale';
 import { body } from '../../ui/type/fonts';
-import { useTravel } from '../travel/travel-provider';
 import {
   amountOfDigits,
   digitsOfAmount,
@@ -23,7 +22,6 @@ import {
 } from '../today/home-v2-model';
 import { CancelSaveRow, CategoryBadge, NumericKeypad, v2Pal } from '../today/spendmate-v2-ui';
 import { receiverDetail, type PayOptions } from './pay-options';
-import { dongInHome } from './priced-spend';
 import { ScanCard } from './scan-card';
 
 /**
@@ -57,10 +55,8 @@ export function ScanPreview({
 }) {
   const { t, language } = useI18n();
   const { categories } = useMoney();
-  const money = useMoneyFormat();
   const dark = useHomeDark();
   const pal = v2Pal(dark);
-  const { dongQuote } = useTravel();
   const dong = moneyFormatFor(VND, language);
   const resolved = resolveV2CategoriesWithExtras(categories, useCategoryOrder());
   const initial = resolved.find((category) => category.row.id === categoryId) ?? resolved[0];
@@ -80,11 +76,6 @@ export function ScanPreview({
   );
   const [bankId, setBankId] = useState(qrBankIds[0] ?? 'VCB');
   const selectedBank = qrBanks.find((bank) => bank.id === bankId) ?? qrBanks[0] ?? null;
-  const inHome =
-    money.currency.code === VND.code || amount <= 0
-      ? null
-      : dongInHome(amount, money.currency, dongQuote);
-
   return (
     <ScanCard dark={dark}>
       <ScrollView
@@ -114,9 +105,6 @@ export function ScanPreview({
           >
             {dong.full(amount)}
           </Text>
-          {inHome !== null && inHome.amount > 0 ? (
-            <Text style={{ ...body(13, 600), color: pal.ink2 }}>≈ {money.full(inHome.amount)}</Text>
-          ) : null}
         </View>
 
         <ScrollView

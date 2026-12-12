@@ -5,7 +5,6 @@ import { ReceivingAccountRow } from '../features/owed/receiving-account-row';
 import { SettingRow, SettingsSection } from '../features/settings/setting-rows';
 import { SettingsPage } from '../features/settings/settings-page';
 import { nativeReach } from '../features/surfaces/native-reach';
-import { TravelSettingsRow } from '../features/travel/travel-row';
 import { useI18n } from '../i18n/i18n';
 import { haptics } from '../ui/haptics';
 
@@ -30,7 +29,6 @@ export default function SettingsUtilities() {
           />
         ) : null}
         <ReceivingAccountRow />
-        <TravelSettingsRow />
       </SettingsSection>
 
       <CaptureSettingsSection

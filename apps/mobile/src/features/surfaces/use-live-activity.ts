@@ -8,31 +8,26 @@ import { spendmatePalette } from '@6pm/theme';
 
 import { surfaces } from '../../../modules/surfaces';
 import { useMoney } from '../../data/money-provider';
-import { dayOf } from '../../data/money-store';
 import { useI18n } from '../../i18n/i18n';
-import { phoneNumberStyle } from '../../money/device-money';
 import { useClock } from '../../ui/theme/clock';
-import { useTravel } from '../travel/travel-provider';
-import { pendingPayState, travelState } from './activity-state';
+import { pendingPayState } from './activity-state';
 import { liveActivityPlan, pendingPayments, type ActivityPlan } from './live-activity-plan';
-import { travelActivityPlan } from './travel-activity-plan';
 import type { WidgetLook } from './surface-palette';
 
 /** Scan's own route: while it is open it is still asking "Did it go through?". */
 const SCAN_ROUTE = '/scan';
 
 /**
- * Runs the Live Activity plans whenever the money, the trip, the route or the foreground changes:
- * the newest waiting QR payment of the money day gets one activity, which ends once it is
- * answered, and a trip under way gets one of its own. One run at a time, each reading what iOS
- * has running at that moment.
+ * Runs the Live Activity plan whenever the money, the route or the foreground changes: the
+ * newest waiting QR payment of the money day gets one activity, which ends once it is answered.
+ * Activities of kinds the app no longer starts (close, saved, travel) are ended on sight. One
+ * run at a time, each reading what iOS has running at that moment.
  */
 export function useLiveActivity(look: WidgetLook, format: MoneyFormat) {
   const money = useMoney();
   const { t } = useI18n();
   const hour = Math.floor(useClock().hour);
   const pathname = usePathname();
-  const { trip } = useTravel();
 
   const palette = useMemo(
     () =>
@@ -40,8 +35,8 @@ export function useLiveActivity(look: WidgetLook, format: MoneyFormat) {
     [look, hour],
   );
   const held = pathname === SCAN_ROUTE;
-  const inputs = useRef({ money, t, format, palette, look, trip, held });
-  inputs.current = { money, t, format, palette, look, trip, held };
+  const inputs = useRef({ money, t, format, palette, look, held });
+  inputs.current = { money, t, format, palette, look, held };
   const running = useRef<Promise<unknown>>(Promise.resolve());
 
   useEffect(() => {
@@ -53,7 +48,11 @@ export function useLiveActivity(look: WidgetLook, format: MoneyFormat) {
           const now = inputs.current;
           const running = await native.listActivities();
           for (const activity of running) {
-            if (activity.kind === 'close' || activity.kind === 'saved') {
+            if (
+              activity.kind === 'close' ||
+              activity.kind === 'saved' ||
+              activity.kind === 'travel'
+            ) {
               await native.endActivity(activity.id, null);
             }
           }
@@ -77,27 +76,7 @@ export function useLiveActivity(look: WidgetLook, format: MoneyFormat) {
                 }),
               ),
           });
-          const day = dayOf(now.money);
-          const state =
-            now.trip === null || day === null
-              ? null
-              : travelState(now.trip, day, {
-                  t: now.t,
-                  palette: now.palette,
-                  format: now.format,
-                  phone: phoneNumberStyle(),
-                });
-          const travel = travelActivityPlan({
-            running,
-            trip:
-              now.trip === null || state === null
-                ? null
-                : { key: now.trip.key, stateJson: JSON.stringify(state) },
-            foreground,
-            enabled,
-          });
           await apply(native, pay);
-          await apply(native, travel);
         })
         .catch((error: unknown) => Sentry.captureException(error));
     };
@@ -106,7 +85,7 @@ export function useLiveActivity(look: WidgetLook, format: MoneyFormat) {
       if (state === 'active') run();
     });
     return () => sub.remove();
-  }, [money, t, format, palette, look, trip, pathname]);
+  }, [money, t, format, palette, look, pathname]);
 }
 
 /** Runs a plan; the id of the activity it started, or null when it started none. */

@@ -44,7 +44,7 @@ export function pricedInHome(
 export function dongInHome(
   dong: number,
   home: Currency,
-  dongPerUnit: (code: string) => string | null,
+  dongPerUnit: (code: string) => string | null = () => null,
 ): PricedAmount {
   return (
     pricedInHome('VND', String(Math.round(dong)), home, dongPerUnit) ?? {

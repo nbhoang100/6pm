@@ -53,7 +53,6 @@ import { homeCurrencyOf } from '../../money/use-money-format';
 import { useI18n } from '../../i18n/i18n';
 import { haptics } from '../../ui/haptics';
 import { useRunAction } from '../companion/use-run-action';
-import { useTravel } from '../travel/travel-provider';
 import { useSpendLabels, useSpendRows } from '../today/use-spend-rows';
 import type { CloseCardContent } from './close-card';
 import { clearClose, parkClose, parkedClose } from './close-session';
@@ -257,7 +256,8 @@ export function useClose(
   remembered: ReadonlyMap<string, MerchantRuleRow> = new Map(),
 ) {
   const snap = useMoney();
-  const { on: travelling } = useTravel();
+  // Travel mode is gone: nobody is travelling, so trip jars are never due early.
+  const travelling = false;
   const moneyIn = useCloseMoney();
   const actions = useMoneyActions();
   const run = useRunAction();

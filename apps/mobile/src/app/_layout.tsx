@@ -19,7 +19,6 @@ import { AiModeSync } from '../features/privacy/use-ai-mode';
 import { PurchasesProvider } from '../features/purchases/purchases-provider';
 import { useTodayArrival } from '../features/rating/today-arrival';
 import { TogetherProvider } from '../features/together/together-provider';
-import { TravelProvider } from '../features/travel/travel-provider';
 import { I18nProvider } from '../i18n/i18n';
 import { FoldProvider, useFold, useFoldForm } from '../ui/layout/fold';
 import { SystemBars } from '../ui/layout/system-bars';
@@ -120,7 +119,6 @@ function Screens() {
         <Stack.Screen name="read-on-phone" options={takeover} />
         <Stack.Screen name="notifications" options={takeover} />
         <Stack.Screen name="privacy" options={takeover} />
-        <Stack.Screen name="travel" options={takeover} />
         <Stack.Screen name="import" options={sheet} />
         <Stack.Screen name="together/index" options={edgeSheet} />
         <Stack.Screen name="together/[code]" options={edgeSheet} />
@@ -160,23 +158,21 @@ function RootLayout() {
                   <I18nProvider>
                     <ClockProvider>
                       <MoneyProvider failed={(retry) => <StartupError onRetry={retry} />}>
-                        <TravelProvider>
-                          <PlanTheme>
-                            <ToastHost>
-                              <UpdateHost>
-                              <TogetherProvider>
-                                <UndoHost>
-                                  <Screens />
-                                </UndoHost>
-                              </TogetherProvider>
-                              <ReminderTap />
-                              <SurfacesSync />
-                              <ImportRepairSync />
-                              {__DEV__ ? <DevCommands /> : null}
-                              </UpdateHost>
-                            </ToastHost>
-                          </PlanTheme>
-                        </TravelProvider>
+                        <PlanTheme>
+                          <ToastHost>
+                            <UpdateHost>
+                            <TogetherProvider>
+                              <UndoHost>
+                                <Screens />
+                              </UndoHost>
+                            </TogetherProvider>
+                            <ReminderTap />
+                            <SurfacesSync />
+                            <ImportRepairSync />
+                            {__DEV__ ? <DevCommands /> : null}
+                            </UpdateHost>
+                          </ToastHost>
+                        </PlanTheme>
                       </MoneyProvider>
                     </ClockProvider>
                   </I18nProvider>

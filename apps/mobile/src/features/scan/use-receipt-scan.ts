@@ -27,7 +27,6 @@ import { useApi } from '../api/native-api';
 import { createEnrichShared } from '../capture/enrich-shared';
 import { BILL_CARDS } from '../onboarding/bill-deck';
 import { contextStrings, hostOf, surfaceContext } from '../surfaces/surface-context';
-import { useTravel } from '../travel/travel-provider';
 
 /** The server's closer look gets as long as Share to 6pm gives it. */
 
@@ -82,8 +81,6 @@ export function useReceiptScan() {
   const db = useSQLiteContext();
   const { t, language } = useI18n();
   const home = useHomeCurrency();
-  const { trip, rates } = useTravel();
-  const tripCurrency = trip?.currency.code ?? null;
   const [phase, setPhase] = useState<ReceiptPhase>({ kind: 'idle' });
   // The receipt on the card now: a closer look that comes back after a retake is dropped.
   const current = useRef<ScannedReceipt | null>(null);
@@ -107,12 +104,10 @@ export function useReceiptScan() {
         language,
         host,
         strings: contextStrings(t),
-        tripCurrency,
-        rates: rates?.rates.rates ?? [],
         currency: home.code,
         numberStyle: phoneNumberStyle(),
       }),
-    [store, language, t, tripCurrency, rates, home.code],
+    [store, language, t, home.code],
   );
 
   /** A paper bill: the plan bill it pays, else the kind of bill it is. */

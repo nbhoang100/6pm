@@ -4,7 +4,6 @@ import { Text, View } from 'react-native';
 
 import { useI18n } from '../../i18n/i18n';
 import { useHeaderMeasure, type HeaderShape } from '../home/header-measure';
-import { TravelPill } from '../travel/travel-pill';
 import { useNewYear } from '../pots/use-new-year';
 import { SeasonKicker } from './season-kicker';
 import { useDesignInsets } from '../../ui/layout/design-insets';
@@ -85,7 +84,6 @@ export function TodayHero({
               </Text>
             </>
           )}
-          <TravelPill />
         </View>
 
       </View>

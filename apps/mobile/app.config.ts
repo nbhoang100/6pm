@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
-type AppVariant = 'dev' | 'prd' | 'e2e-test';
+type AppVariant = 'dev' | 'prd' | 'e2e-test' | 'spendmate';
 
 interface VariantConfig {
   name: string;
@@ -12,8 +12,9 @@ interface VariantConfig {
   androidPackage: string;
   appGroup: string;
   scheme: string;
-  host: string;
-  legacyHost: string;
+  /** Upstream host for applinks/API, or null when this build talks to no server. */
+  host: string | null;
+  legacyHost: string | null;
   updates: boolean;
   increasedMemory: boolean;
 }
@@ -39,9 +40,28 @@ const DEV: VariantConfig = {
   increasedMemory: false,
 };
 
+/**
+ * The release configuration: no server at all. `apiBase` is null and there are no upstream
+ * associated domains, so backup/together/FX/funnel have nowhere to send anything (ADR-0001).
+ * The build workflow sets APP_VARIANT=e2e-test, so that variant resolves here too and the
+ * shipped IPA can never reach the upstream 6pm hosts.
+ */
+const SPENDMATE: VariantConfig = {
+  name: APP_NAME,
+  bundleIdentifier: APP_ID,
+  androidPackage: APP_ID,
+  appGroup: APP_GROUP,
+  scheme: APP_SCHEME,
+  host: null,
+  legacyHost: null,
+  updates: false,
+  increasedMemory: false,
+};
+
 const VARIANTS: Record<AppVariant, VariantConfig> = {
   dev: DEV,
-  'e2e-test': { ...DEV, updates: false },
+  spendmate: SPENDMATE,
+  'e2e-test': SPENDMATE,
   prd: {
     name: APP_NAME,
     bundleIdentifier: APP_ID,
@@ -60,12 +80,17 @@ function resolveVariant(): AppVariant {
 
   if (raw === undefined || raw === '') return 'dev';
 
-  if (raw === 'dev' || raw === 'prd' || raw === 'e2e-test') {
+  if (
+    raw === 'dev' ||
+    raw === 'prd' ||
+    raw === 'e2e-test' ||
+    raw === 'spendmate'
+  ) {
     return raw;
   }
 
   throw new Error(
-    `APP_VARIANT must be dev, prd or e2e-test, not "${raw}"`,
+    `APP_VARIANT must be dev, prd, e2e-test or spendmate, not "${raw}"`,
   );
 }
 
@@ -166,11 +191,15 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     deploymentTarget: IOS_DEPLOYMENT_TARGET,
     supportsTablet: true,
 
-    associatedDomains: [
-      `applinks:${variant.host}`,
-      `webcredentials:${variant.host}`,
-      `applinks:${variant.legacyHost}`,
-    ],
+    associatedDomains: variant.host
+      ? [
+          `applinks:${variant.host}`,
+          `webcredentials:${variant.host}`,
+          ...(variant.legacyHost
+            ? [`applinks:${variant.legacyHost}`]
+            : []),
+        ]
+      : [],
 
     usesAppleSignIn: false,
 
@@ -229,25 +258,27 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       'android.permission.SCHEDULE_EXACT_ALARM',
     ],
 
-    intentFilters: [
-      {
-        action: 'VIEW',
-        autoVerify: true,
-        data: [
+    intentFilters: variant.host
+      ? [
           {
-            scheme: 'https',
-            host: variant.host,
-            path: '/app',
+            action: 'VIEW',
+            autoVerify: true,
+            data: [
+              {
+                scheme: 'https',
+                host: variant.host,
+                path: '/app',
+              },
+              {
+                scheme: 'https',
+                host: variant.host,
+                pathPrefix: '/app/',
+              },
+            ],
+            category: ['BROWSABLE', 'DEFAULT'],
           },
-          {
-            scheme: 'https',
-            host: variant.host,
-            pathPrefix: '/app/',
-          },
-        ],
-        category: ['BROWSABLE', 'DEFAULT'],
-      },
-    ],
+        ]
+      : [],
 
     blockedPermissions: [
       'android.permission.RECORD_AUDIO',
@@ -408,7 +439,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   extra: {
     ...config.extra,
     appVariant,
-    apiBase: `https://${variant.host}/api`,
+    // No apiBase key at all in the no-server variants: apiBase() reads it as null.
+    ...(variant.host ? { apiBase: `https://${variant.host}/api` } : {}),
     appGroup: variant.appGroup,
   },
 });

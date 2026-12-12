@@ -97,9 +97,12 @@ async function firstState(db: SqlDatabase, now: Date): Promise<FunnelState> {
       };
 }
 
-/** Privacy's "Anonymous counts" switch: on unless the person turned it off. */
+/**
+ * Privacy's "Anonymous counts" switch: off unless the person explicitly turned it on
+ * (SpendMate default; the counts are not mounted at all — see ADR-0001).
+ */
 export async function readFunnelSwitch(db: SqlDatabase): Promise<boolean> {
-  return (await readValue(db, OFF_KEY)) !== '1';
+  return (await readValue(db, OFF_KEY)) === '0';
 }
 
 export function writeFunnelSwitch(db: SqlDatabase, on: boolean): Promise<void> {

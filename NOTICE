@@ -1,0 +1,21 @@
+SpendMate
+Copyright 2026 NB
+
+SpendMate is based on 6pm, an open-source project by Odd Eggs Studio:
+https://github.com/at6pm/6pm (https://oddeggs.studio)
+
+6pm is licensed under the Apache License, Version 2.0 (see the LICENSE file).
+SpendMate modifies 6pm: rebranded, spending-only (income removed), no upstream
+server, local-file backup, and further changes recorded in docs/adr/.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.

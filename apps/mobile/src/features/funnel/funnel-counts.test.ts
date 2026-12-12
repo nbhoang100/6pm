@@ -43,11 +43,18 @@ describe('funnel counts on the phone', () => {
     });
   const steps = () => sent.flat().map((e) => e.step);
 
-  beforeEach(() => {
+  beforeEach(async () => {
     store = createMoneyStore(openMemoryDb(), TODAY);
     sent = [];
     answer = 'counted';
     clock = new Date();
+    // Counts default to off in SpendMate; these tests opt in explicitly.
+    await writeFunnelSwitch(store.db, true);
+  });
+
+  it('defaults to off on a fresh copy', async () => {
+    const fresh = createMoneyStore(openMemoryDb(), TODAY);
+    expect(await readFunnelSwitch(fresh.db)).toBe(false);
   });
 
   it('counts a new copy’s first open once', async () => {

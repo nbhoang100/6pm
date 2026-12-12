@@ -97,7 +97,7 @@ export function FunnelSync(): null {
 }
 
 /**
- * Privacy's "Anonymous counts" switch: on unless the person turned it off; null until read. In
+ * Privacy's "Anonymous counts" switch: off unless the person turned it on; null until read. In
  * on-device mode the counts are off whatever it says, and the row is not shown.
  */
 export function useFunnelSwitch(): {

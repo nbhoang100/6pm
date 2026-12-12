@@ -15,7 +15,6 @@ import { SurfacesSync } from '../features/surfaces/surfaces-sync';
 import { LookSettingsProvider, useThemeLook } from '../features/looks/look-settings-provider';
 import { MemberCompanionForm } from '../features/purchases/member-companion-form';
 import { ImportRepairSync } from '../features/import/import-repair-sync';
-import { FunnelSync } from '../features/funnel/funnel-sync';
 import { applyAiModeToCrashReports } from '../features/privacy/crash-reports';
 import { AiModeSync } from '../features/privacy/use-ai-mode';
 import { PurchasesProvider } from '../features/purchases/purchases-provider';
@@ -185,7 +184,6 @@ function RootLayout() {
                               <BackupHost />
                               <SurfacesSync />
                               <ImportRepairSync />
-                              <FunnelSync />
                               {__DEV__ ? <DevCommands /> : null}
                               </UpdateHost>
                             </ToastHost>

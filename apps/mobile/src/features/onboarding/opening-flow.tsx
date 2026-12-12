@@ -6,6 +6,7 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withDelay,
   withRepeat,
   withSequence,
   withTiming,
@@ -101,16 +102,58 @@ function pathOf(d: string) {
   return Skia.Path.MakeFromSVGString(d) ?? Skia.Path.Make();
 }
 
+/** One twinkling four-point star, on the same curve as the home slogan's sparks. */
+function Twinkle({
+  delay,
+  size,
+  color,
+  style,
+}: {
+  readonly delay: number;
+  readonly size: number;
+  readonly color: string;
+  readonly style: { top?: number; bottom?: number; left?: number; right?: number };
+}) {
+  const reduce = useReducedMotion();
+  const tw = useSharedValue(0);
+  useEffect(() => {
+    if (reduce) return;
+    tw.value = withDelay(
+      delay,
+      withRepeat(withTiming(1, { duration: 1400, easing: Easing.inOut(Easing.ease) }), -1, true),
+    );
+    return () => cancelAnimation(tw);
+  }, [delay, reduce, tw]);
+  const animated = useAnimatedStyle(() => ({
+    opacity: reduce ? 0.85 : tw.value,
+    transform: [
+      { scale: reduce ? 0.8 : 0.35 + 0.65 * tw.value },
+      { rotate: `${reduce ? 0 : 35 * tw.value}deg` },
+    ],
+  }));
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[{ position: 'absolute', width: size, height: size }, style, animated]}
+    >
+      <Symbol name="auto_awesome" size={size} color={color} />
+    </Animated.View>
+  );
+}
+
 /** The orange coin-hugging cat from the sketch (viewBox 128x158), drawn with Skia. */
 function Cat({
   width,
   wave = false,
   openEyes = false,
+  lively = false,
 }: {
   readonly width: number;
   readonly wave?: boolean;
   /** Open eyes and a smile (the 6.0.2 welcome cat) instead of the usual closed eyes. */
   readonly openEyes?: boolean;
+  /** A lively cat: it blinks, smiles wide, bounces a touch higher, and sparkles. */
+  readonly lively?: boolean;
 }) {
   const { t } = useI18n();
   const reduce = useReducedMotion();
@@ -119,12 +162,28 @@ function Cat({
     if (reduce) return;
     bob.value = withRepeat(
       withSequence(
-        withTiming(-5, { duration: 1300, easing: Easing.inOut(Easing.ease) }),
+        withTiming(lively ? -7 : -5, { duration: 1300, easing: Easing.inOut(Easing.ease) }),
         withTiming(0, { duration: 1300, easing: Easing.inOut(Easing.ease) }),
       ),
       -1,
     );
-  }, [bob, reduce]);
+  }, [bob, lively, reduce]);
+  // A blink every ~3.2 s, eyes shut for 160 ms: state, not a shared value, so the
+  // Skia eyes swap without any Reanimated/Skia interop.
+  const [blinking, setBlinking] = useState(false);
+  useEffect(() => {
+    if (!lively || reduce) return;
+    let closed: ReturnType<typeof setTimeout> | undefined;
+    const id = setInterval(() => {
+      setBlinking(true);
+      closed = setTimeout(() => setBlinking(false), 160);
+    }, 3200);
+    return () => {
+      clearInterval(id);
+      if (closed !== undefined) clearTimeout(closed);
+    };
+  }, [lively, reduce]);
+  const eyesOpen = openEyes && !blinking;
   const style = useAnimatedStyle(() => ({ transform: [{ translateY: bob.value }] }));
   const height = (width * 158) / 128;
   const font = matchFont({ fontFamily: 'System', fontSize: 17, fontWeight: '900' });
@@ -153,7 +212,7 @@ function Cat({
           />
           <Oval x={32.0} y={61.0} width={16.0} height={10.0} color="rgba(255,157,138,.8)" />
           <Oval x={80.0} y={61.0} width={16.0} height={10.0} color="rgba(255,157,138,.8)" />
-          {openEyes ? (
+          {eyesOpen ? (
             <>
               <Oval x={42.8} y={50.2} width={10.4} height={13.6} color="#2b1d08" />
               <Oval x={74.8} y={50.2} width={10.4} height={13.6} color="#2b1d08" />
@@ -174,7 +233,7 @@ function Cat({
           <Path path={pathOf('M59 63 h10 l-5 6 Z')} color="#e86a7a" />
           {openEyes ? (
             <Path
-              path={pathOf('M57 70 Q64 77 71 70')}
+              path={pathOf(lively ? 'M55 69 Q64 79 73 69' : 'M57 70 Q64 77 71 70')}
               color="#8a5a12"
               style="stroke"
               strokeWidth={2.7}
@@ -229,6 +288,13 @@ function Cat({
           />
         </Group>
       </Canvas>
+      {lively ? (
+        <>
+          <Twinkle delay={0} size={16} color="#f6bd60" style={{ right: -8, top: 4 }} />
+          <Twinkle delay={500} size={13} color="#eda427" style={{ left: -6, top: 74 }} />
+          <Twinkle delay={900} size={14} color="#f2a93b" style={{ right: 4, bottom: 2 }} />
+        </>
+      ) : null}
     </Animated.View>
   );
 }
@@ -1061,8 +1127,24 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ alignItems: 'center', paddingTop: STEP_TOP, paddingBottom: 12 }}
       >
+        <View
+          style={{
+            alignSelf: 'stretch',
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: 4,
+          }}
+        >
+          <Text style={{ ...body(12, 800), letterSpacing: 2.2, color: pal.ink2 }}>
+            SPEND<Text style={{ color: pal.amber }}>MATE</Text>
+          </Text>
+          <Text style={{ ...body(12, 800), letterSpacing: 1.6, color: pal.ink3 }}>
+            {monthPill(monthKey, language)}
+          </Text>
+        </View>
         <View>
-          <Cat width={168} />
+          <Cat width={168} openEyes lively />
         </View>
         <Text
           style={{

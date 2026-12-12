@@ -8,7 +8,7 @@ import { errorKeyOf, unreadableKeyOf, type BackupErrorKey } from './backup-messa
 import { BackupButton, BackupCard, BackupNote } from './backup-parts';
 import type { RestoreSearch } from './backup-service';
 import { useApplyRestore } from './use-apply-restore';
-import { useBackupService } from './use-backup';
+import { useBackupService } from './use-legacy-backup';
 import { useBackupToast } from './use-backup-toast';
 
 type Phase = { readonly kind: 'looking' } | { readonly kind: 'offline' } | RestoreSearch;

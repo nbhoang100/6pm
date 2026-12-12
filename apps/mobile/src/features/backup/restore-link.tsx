@@ -7,7 +7,7 @@ import { useI18n } from '../../i18n/i18n';
 import { haptics } from '../../ui/haptics';
 import { PressScale } from '../../ui/primitives/press-scale';
 import { body } from '../../ui/type/fonts';
-import { useBackupService } from './use-backup';
+import { useBackupService } from './use-legacy-backup';
 
 /**
  * "Restore from backup", shown under the welcome step's button, and only when this iPhone holds a

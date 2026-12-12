@@ -29,7 +29,7 @@ export const esBackup: { readonly [Key in keyof typeof enBackup]: Entry } = {
     'Se hace una copia al día, después del cierre. Para restaurarla en un iPhone nuevo, activa el Llavero de iCloud en Ajustes.',
   'backup.paused':
     'La copia de seguridad está en pausa sin Max. Tu última copia sigue a salvo en iCloud.',
-  'backup.empty': 'Aún no hay nada que copiar. Cierra tu primer día y vuelve.',
+  'backup.empty': 'Aún no hay nada que copiar. Añade primero un gasto y vuelve.',
 
   'backup.turnOn': 'Activar copia de seguridad',
   'backup.now': 'Hacer copia ahora',
@@ -73,6 +73,40 @@ export const esBackup: { readonly [Key in keyof typeof enBackup]: Entry } = {
     'Esta copia es demasiado grande para enviarla. Todo sigue en este iPhone.',
   'backup.retry': 'Reintentar',
   'backup.error.generic': 'No ha funcionado. Inténtalo de nuevo.',
+
+  'backup.local.subtitle': 'Un archivo cifrado que guardas tú',
+  'backup.local.chip': 'Archivo',
+  'backup.local.newChip': 'Nuevo',
+  'backup.local.rowSub': 'Archivo cifrado · sin servidor',
+  'backup.local.lastTitle': 'Última copia',
+  'backup.local.lastNone': 'Aún no hay archivo de copia',
+  'backup.local.lastNoneSub': 'Exporta uno y guárdalo en un lugar seguro.',
+  'backup.local.encryptedChip': 'Cifrado · archivo local',
+  'backup.local.export': 'Exportar archivo de copia',
+  'backup.local.exporting': 'Creando el archivo de copia…',
+  'backup.local.restore': 'Restaurar desde un archivo',
+  'backup.local.opening': 'Abriendo el archivo…',
+  'backup.local.restoreNote':
+    'Elige un archivo de copia de SpendMate, de hasta 40 MB. Nada cambia hasta que confirmes.',
+  'backup.local.noteTitle': 'Solo archivo local, sin servidor',
+  'backup.local.noteBody':
+    'El archivo está cifrado. Su clave se queda en tu Llavero de iCloud, así que puedes restaurarlo en iPhone con el mismo Apple ID y el Llavero de iCloud activado.',
+  'backup.local.confirmTitle': '¿Restaurar esta copia?',
+  'backup.local.confirmBody':
+    'Tus datos actuales se sustituirán por esta copia. No se puede deshacer.',
+  'backup.local.fileCreatedLabel': 'Creada',
+  'backup.local.fileExpensesLabel': 'Gastos',
+  'backup.local.fileExpenses': { one: '{count} gasto', other: '{count} gastos' },
+  'backup.local.fileSizeLabel': 'Tamaño',
+  'backup.local.fileNameLabel': 'Archivo',
+  'backup.local.restoreButton': 'Restaurar',
+  'backup.local.exportDone': 'Archivo de copia creado. Guárdalo en un lugar seguro.',
+  'backup.local.restoreDone': 'Copia restaurada.',
+  'backup.local.openingRestore': 'Restaurar desde un archivo de copia',
+  'backup.local.error.notBackup':
+    'Este no es un archivo de copia de SpendMate. Elige el archivo que exportó SpendMate.',
+  'backup.local.error.tooLargeFile':
+    'Este archivo es demasiado grande. Los archivos de copia tienen como máximo 40 MB, y un historial muy grande puede no caber en un solo archivo.',
 
   'backup.toast.deleted': 'Copia eliminada.',
   'companion.backupDone.soft': 'Copia hecha. Tus días están a salvo.',

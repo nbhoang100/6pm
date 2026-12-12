@@ -37,7 +37,10 @@ export const enAndroid = {
   'backup.restore.none': 'No backup found for this phone.',
   'backup.restore.wrongKey': 'The key on this phone can’t open this backup.',
   'backup.error.keychain': 'This phone wouldn’t keep the key, so nothing was backed up. Try again.',
-  'backup.error.tooLarge': 'This backup is too big to send. Everything is still on this phone.',
+  'backup.error.tooLarge':
+    'This backup is too big for one file. Everything is still on this phone.',
+  'backup.local.noteBody':
+    'The file is encrypted. Its key stays in this phone’s secure storage, so restore works on this phone.',
 
   // How spending gets caught.
   'capture.email.sub': 'No forwarding address on this phone',

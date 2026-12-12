@@ -37,6 +37,8 @@ export const idAndroid: { readonly [Key in keyof typeof enAndroid]: Entry } = {
     'Ponsel ini tidak mau menyimpan kuncinya, jadi belum ada yang dicadangkan. Coba lagi.',
   'backup.error.tooLarge':
     'Cadangan ini terlalu besar untuk dikirim. Semuanya masih ada di ponsel ini.',
+  'backup.local.noteBody':
+    'File ini terenkripsi. Kuncinya tetap di penyimpanan aman ponsel ini, jadi pemulihan bisa dilakukan di ponsel ini.',
 
   'capture.email.sub': 'Belum ada alamat penerusan di ponsel ini',
   'capture.scan.tip': 'Tahan tombol pindai untuk Tambah cepat saat tidak ada kode untuk dipindai.',
@@ -57,7 +59,8 @@ export const idAndroid: { readonly [Key in keyof typeof enAndroid]: Entry } = {
   'max.welcome.win.more': 'Toples, perjalanan, dan Buku tahunan',
 
   'privacy.ai.device.title': 'Hanya di ponsel ini',
-  'privacy.ai.device.unavailable': 'Di Android, SpendMate tidak punya model yang berjalan di ponsel.',
+  'privacy.ai.device.unavailable':
+    'Di Android, SpendMate tidak punya model yang berjalan di ponsel.',
   'settings.ai.device': 'Di ponsel ini',
   'privacy.leaves.device.none': 'Tidak ada AI. Semuanya dihitung di ponsel ini.',
   'receiptEmail.deviceMode': 'Mati selama AI tetap di ponsel ini',

@@ -59,7 +59,7 @@ import { ThemePreviewCard } from './settings-v2-theme-card';
  * 0.48s on the sketch's curve, and its children fade in while rising 12px, head first. */
 const PANEL_EASING = Easing.bezier(0.32, 0.72, 0.24, 1);
 
-function PanelContainer({
+export function PanelContainer({
   pal,
   children,
 }: {
@@ -85,7 +85,7 @@ function PanelContainer({
 }
 
 /** A panel child fading in while rising, after the head (0.1s), body (0.16s), foot (0.2s). */
-function PanelFade({
+export function PanelFade({
   delay,
   children,
 }: {
@@ -149,7 +149,7 @@ function PanelBackButton({ pal, onBack }: { readonly pal: V2Pal; readonly onBack
   );
 }
 
-function PanelHeader({
+export function PanelHeader({
   pal,
   title,
   sub,
@@ -528,11 +528,9 @@ export function PrivacyPanel({
               pal={pal}
               dark={dark}
               tone="blue"
-              icon="cloud"
+              icon="backup"
               label={t('backup.title')}
-              chip={t('v2.settings.comingSoon')}
-              chipUpdate
-              chevron={false}
+              sub={t('backup.local.rowSub')}
               first
               onPress={onBackup}
             />
@@ -1256,7 +1254,7 @@ export function QrBanksPanel({
 
 /**
  * "Tiện ích SpendMate": QR thanh toán, Cài đặt lịch (coming soon), Giao diện,
- * Đơn vị tiền, Cài đặt widget — the five rows the main screen used to scatter.
+ * Đơn vị tiền, Cài đặt widget, Sao lưu — the six rows the main screen used to scatter.
  */
 export function UtilitiesPanel({
   pal,
@@ -1266,6 +1264,7 @@ export function UtilitiesPanel({
   onOpenWidget,
   onOpenTheme,
   onOpenCurrency,
+  onOpenBackup,
   onSoon,
 }: {
   readonly pal: V2Pal;
@@ -1275,6 +1274,7 @@ export function UtilitiesPanel({
   readonly onOpenWidget: () => void;
   readonly onOpenTheme: () => void;
   readonly onOpenCurrency: () => void;
+  readonly onOpenBackup: () => void;
   readonly onSoon: (label: string) => void;
 }) {
   const { t } = useI18n();
@@ -1295,7 +1295,7 @@ export function UtilitiesPanel({
           pal={pal}
           title={t('v2.settings.utilitiesTitle')}
           sub={t('v2.settings.utilitiesSubtitle')}
-          chip={t('v2.settings.countItems', { count: 5 })}
+          chip={t('v2.settings.countItems', { count: 6 })}
           onBack={onBack}
         />
       </PanelFade>
@@ -1366,6 +1366,17 @@ export function UtilitiesPanel({
               sub={widgetName}
               chip={widgetName}
               onPress={onOpenWidget}
+            />
+            <V2Row
+              pal={pal}
+              dark={dark}
+              tone="blue"
+              icon="backup"
+              label={t('backup.title')}
+              sub={t('backup.local.rowSub')}
+              chip={t('backup.local.newChip')}
+              chipUpdate
+              onPress={onOpenBackup}
             />
           </View>
         </PanelFade>

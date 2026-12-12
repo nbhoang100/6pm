@@ -1,23 +1,23 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
-import type { BackupStatus } from './backup-service';
-import { useBackupService } from './use-backup';
+import type { LocalBackupStatus } from './local-backup-service';
+import { useLocalBackupService } from './use-backup';
 
 /**
- * What this phone knows about backup, read again whenever the screen comes into focus: the row in
- * Settings sits under the Backup sheet, so it must catch up when the sheet closes. `null` until
- * the first answer. A Keychain that would not answer reads as backup being off.
+ * What this phone knows about its last local backup file, read again whenever
+ * the screen comes into focus. `null` until the first answer. A Keychain that
+ * would not answer reads as no backup yet.
  */
 export function useBackupStatus(): {
-  readonly status: BackupStatus | null;
+  readonly status: LocalBackupStatus | null;
   readonly refresh: () => Promise<void>;
 } {
-  const service = useBackupService();
-  const [status, setStatus] = useState<BackupStatus | null>(null);
+  const service = useLocalBackupService();
+  const [status, setStatus] = useState<LocalBackupStatus | null>(null);
 
   const refresh = useCallback(async () => {
-    setStatus(await service.status().catch((): BackupStatus => ({ kind: 'off' })));
+    setStatus(await service.status().catch((): LocalBackupStatus => ({ kind: 'off' })));
   }, [service]);
 
   useFocusEffect(
@@ -25,7 +25,7 @@ export function useBackupStatus(): {
       let live = true;
       void service
         .status()
-        .catch((): BackupStatus => ({ kind: 'off' }))
+        .catch((): LocalBackupStatus => ({ kind: 'off' }))
         .then((next) => {
           if (live) setStatus(next);
         });

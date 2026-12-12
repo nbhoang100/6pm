@@ -12,7 +12,9 @@ export const viAndroid: { readonly [Key in keyof typeof enAndroid]: Entry } = {
     'Giữ một chỗ trống trên màn hình chính, chạm Tiện ích rồi thêm 6pm. Quét QR và Thêm nhanh cũng có ô trong Cài đặt nhanh.',
 
   'backup.row.on': 'Đã mã hoá, {when}',
-  'backup.status.sub': { other: '{count} mục · đã mã hóa. SpendMate vẫn chạy tốt khi không có nó.' },
+  'backup.status.sub': {
+    other: '{count} mục · đã mã hóa. SpendMate vẫn chạy tốt khi không có nó.',
+  },
   'backup.status.neverSub': 'Đã mã hóa. SpendMate vẫn chạy tốt khi không có nó.',
   'backup.off.sub':
     'Được niêm phong ngay trên điện thoại trước khi gửi đi. Khóa nằm lại trên máy này, nên chúng tôi không đọc được gì.',
@@ -30,7 +32,9 @@ export const viAndroid: { readonly [Key in keyof typeof enAndroid]: Entry } = {
   'backup.restore.none': 'Không tìm thấy bản sao lưu cho điện thoại này.',
   'backup.restore.wrongKey': 'Khóa trên điện thoại này không mở được bản sao lưu.',
   'backup.error.keychain': 'Điện thoại không lưu được khóa nên chưa sao lưu gì. Thử lại nhé.',
-  'backup.error.tooLarge': 'Bản sao lưu quá lớn để gửi. Mọi thứ vẫn nằm trên điện thoại.',
+  'backup.error.tooLarge': 'Bản sao lưu quá lớn cho một file. Mọi thứ vẫn nằm trên điện thoại.',
+  'backup.local.noteBody':
+    'File đã được mã hoá. Khóa nằm trong vùng lưu trữ an toàn của điện thoại này, nên khôi phục được trên chính máy này.',
 
   'capture.email.sub': 'Điện thoại này chưa có địa chỉ chuyển tiếp',
   'capture.scan.tip': 'Giữ nút quét để Thêm nhanh khi không có mã để quét.',

@@ -12,7 +12,7 @@ import { errorKeyOf, type BackupErrorKey } from './backup-messages';
 import { BackupManageBody, type Armed, type Found } from './backup-manage-body';
 import { BackupNote } from './backup-parts';
 import { useApplyRestore } from './use-apply-restore';
-import { useBackupService } from './use-backup';
+import { useBackupService } from './use-legacy-backup';
 import { useBackupStatus } from './use-backup-status';
 import { useBackupToast } from './use-backup-toast';
 
@@ -61,7 +61,8 @@ export function BackupManage() {
 
   // A key is here but this phone has not yet decided about the backup that may be on the server:
   // look at it now, so the person sees what they would be replacing.
-  const unsettled = status?.kind === 'unsettled';
+  // Legacy orphan: local status has no server "unsettled" state any more.
+  const unsettled = false;
   useEffect(() => {
     if (!unsettled) return undefined;
     let live = true;

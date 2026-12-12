@@ -3,7 +3,7 @@ import { AppState } from 'react-native';
 
 import { useMoney } from '../../data/money-provider';
 import { useEntitlement } from '../purchases/purchases-provider';
-import { useBackupService } from './use-backup';
+import { useBackupService } from './use-legacy-backup';
 
 /**
  * Keeps the backup going without anyone asking: sends one after a day is closed, and otherwise

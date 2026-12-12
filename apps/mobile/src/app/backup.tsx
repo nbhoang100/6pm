@@ -1,21 +1,25 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useRouter } from 'expo-router';
+import { View } from 'react-native';
 
-import { BackupManage } from '../features/backup/backup-manage';
-import { BackupSheet } from '../features/backup/backup-sheet';
-import { SettingsPage } from '../features/settings/settings-page';
-import { useI18n } from '../i18n/i18n';
+import { useHomeDark } from '../data/home-theme';
+import { BackupPanel } from '../features/backup/backup-panel';
+import { v2Pal } from '../features/today/spendmate-v2-ui';
 
-/**
- * Backup: a page inside Settings, where its row opens it; opened with `restore=1` from the welcome
- * step of a fresh install, its own short sheet offering to bring a backup back.
- */
+/** Sao lưu as its own route (Max links here); the same panel Settings pushes. */
 export default function Backup() {
-  const { t } = useI18n();
-  const { restore } = useLocalSearchParams<{ restore?: string }>();
-  if (restore === '1') return <BackupSheet />;
+  const router = useRouter();
+  const dark = useHomeDark();
+  const pal = v2Pal(dark);
   return (
-    <SettingsPage title={t('backup.title')} gap={12}>
-      <BackupManage />
-    </SettingsPage>
+    <View style={{ flex: 1, backgroundColor: pal.bg }}>
+      <BackupPanel
+        pal={pal}
+        dark={dark}
+        onBack={() => {
+          if (router.canGoBack()) router.back();
+          else router.replace('/');
+        }}
+      />
+    </View>
   );
 }

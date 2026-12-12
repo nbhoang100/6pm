@@ -6,7 +6,6 @@ import { useI18n } from '../../i18n/i18n';
 import { Symbol } from '../../ui/icons/symbol';
 import type { SymbolName } from '../../ui/icons/symbols.generated';
 import { PressScale } from '../../ui/primitives/press-scale';
-import { RestoreFromBackupLink } from '../backup/restore-link';
 import { BalancedText } from '../../ui/type/balanced-text';
 import { body, display, leading } from '../../ui/type/fonts';
 import { ease, popEntering, riseEntering, useLoop } from './onboarding-motion';
@@ -386,7 +385,6 @@ export function StepWelcome({
         </Text>
       </PressScale>
 
-      <RestoreFromBackupLink color={pal.ink} />
     </Animated.View>
   );
 }

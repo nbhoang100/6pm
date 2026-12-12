@@ -41,6 +41,8 @@ export const frAndroid: { readonly [Key in keyof typeof enAndroid]: Entry } = {
     'Ce téléphone n’a pas gardé la clé, donc rien n’a été sauvegardé. Réessaie.',
   'backup.error.tooLarge':
     'Cette sauvegarde est trop lourde pour être envoyée. Tout est encore sur ce téléphone.',
+  'backup.local.noteBody':
+    'Le fichier est chiffré. Sa clé reste dans le stockage sécurisé de ce téléphone, donc la restauration marche sur ce téléphone.',
 
   'capture.email.sub': 'Pas d’adresse de transfert sur ce téléphone',
   'capture.scan.tip':

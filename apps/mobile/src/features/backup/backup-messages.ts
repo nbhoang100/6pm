@@ -4,6 +4,11 @@ export type BackupErrorKey =
   | 'backup.error.network'
   | 'backup.error.keychain'
   | 'backup.error.tooLarge'
+  | 'backup.local.error.notBackup'
+  | 'backup.local.error.tooLargeFile'
+  | 'backup.restore.unsupported'
+  | 'backup.restore.wrongKey'
+  | 'backup.restore.damaged'
   | 'backup.deletePending'
   | 'backup.error.generic';
 
@@ -16,12 +21,17 @@ export function errorKeyOf(error: unknown): BackupErrorKey {
     case 'keychain':
       return 'backup.error.keychain';
     case 'too_large':
-      return 'backup.error.tooLarge';
+      return 'backup.local.error.tooLargeFile';
+    case 'not_backup':
+      return 'backup.local.error.notBackup';
+    case 'unsupported':
+      return 'backup.restore.unsupported';
+    case 'wrong_key':
+      return 'backup.restore.wrongKey';
+    case 'damaged':
+      return 'backup.restore.damaged';
     case 'deleting':
       return 'backup.deletePending';
-    case 'wrong_key':
-    case 'unsupported':
-    case 'damaged':
     case 'exists':
       return 'backup.error.generic';
   }

@@ -11,6 +11,8 @@ export type BackupFailure =
   | 'unsupported'
   /** Opened, but not a snapshot this app can read. */
   | 'damaged'
+  /** The picked file is not a SpendMate backup file at all. */
+  | 'not_backup'
   /** The key could not be kept in the Keychain, so nothing could be restored later. */
   | 'keychain'
   /** A backup from another iPhone is already there; sending this one would replace it. */

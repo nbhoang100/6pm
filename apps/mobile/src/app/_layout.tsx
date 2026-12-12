@@ -8,7 +8,6 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { MoneyProvider, useMoney } from '../data/money-provider';
 import { DatabaseGate } from '../db/database-gate';
 import { UpdateHost } from '../features/updates/update-host';
-import { BackupHost } from '../features/backup/backup-host';
 import { DevCommands } from '../features/dev/dev-commands';
 import { ReminderTap } from '../features/reminders/reminder-tap';
 import { SurfacesSync } from '../features/surfaces/surfaces-sync';
@@ -121,13 +120,8 @@ function Screens() {
           options={({ route }) => keep(route.key ?? route.name, spread ? takeover : sheet)}
         />
         <Stack.Screen name="max-welcome" options={takeover} />
-        {/* A page inside Settings; offered from a fresh install's welcome, its own short sheet. */}
-        <Stack.Screen
-          name="backup"
-          options={({ route }) =>
-            (route.params as { restore?: string } | undefined)?.restore === '1' ? edgeSheet : takeover
-          }
-        />
+        {/* The local-file backup panel, also reached from Settings and Max. */}
+        <Stack.Screen name="backup" options={takeover} />
         <Stack.Screen name="read-on-phone" options={takeover} />
         <Stack.Screen name="notifications" options={takeover} />
         <Stack.Screen name="privacy" options={takeover} />
@@ -181,7 +175,6 @@ function RootLayout() {
                                 </UndoHost>
                               </TogetherProvider>
                               <ReminderTap />
-                              <BackupHost />
                               <SurfacesSync />
                               <ImportRepairSync />
                               {__DEV__ ? <DevCommands /> : null}

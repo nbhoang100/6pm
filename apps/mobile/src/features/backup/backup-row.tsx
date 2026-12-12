@@ -9,7 +9,7 @@ import { PressScale } from '../../ui/primitives/press-scale';
 import { useTheme } from '../../ui/theme/theme';
 import { body } from '../../ui/type/fonts';
 import { useEntitlement } from '../purchases/purchases-provider';
-import type { BackupStatus } from './backup-service';
+import type { LocalBackupStatus as BackupStatus } from './local-backup-service';
 import { useBackupStatus } from './use-backup-status';
 import { useWhenText } from './use-when-text';
 
@@ -26,10 +26,6 @@ function valueOf(
     case 'off':
       // Without Max the row shows the badge instead of a state.
       return max ? t('backup.row.off') : '';
-    case 'unsettled':
-      return t('backup.row.found');
-    case 'deleting':
-      return t('backup.row.deleting');
     case 'on':
       return status.lastAt === null
         ? t('backup.row.off')

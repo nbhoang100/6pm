@@ -29,7 +29,7 @@ export const frBackup: { readonly [Key in keyof typeof enBackup]: Entry } = {
     'Une sauvegarde par jour, après ta clôture. Pour restaurer sur un nouvel iPhone, active le Trousseau iCloud dans les Réglages iOS.',
   'backup.paused':
     'La sauvegarde est en pause sans Max. Ta dernière sauvegarde reste en sécurité dans iCloud.',
-  'backup.empty': 'Rien à sauvegarder pour l’instant. Clôture ta première journée et reviens.',
+  'backup.empty': 'Rien à sauvegarder pour l’instant. Ajoute d’abord une dépense, puis reviens.',
 
   'backup.turnOn': 'Activer la sauvegarde',
   'backup.now': 'Sauvegarder maintenant',
@@ -73,6 +73,40 @@ export const frBackup: { readonly [Key in keyof typeof enBackup]: Entry } = {
     'Cette sauvegarde est trop lourde pour être envoyée. Tout est encore sur cet iPhone.',
   'backup.retry': 'Réessayer',
   'backup.error.generic': 'Ça n’a pas marché. Réessaie.',
+
+  'backup.local.subtitle': 'Un fichier chiffré que tu gardes toi-même',
+  'backup.local.chip': 'Fichier',
+  'backup.local.newChip': 'Nouveau',
+  'backup.local.rowSub': 'Fichier chiffré · sans serveur',
+  'backup.local.lastTitle': 'Dernière sauvegarde',
+  'backup.local.lastNone': 'Pas encore de fichier de sauvegarde',
+  'backup.local.lastNoneSub': 'Exporte-en un et garde-le en lieu sûr.',
+  'backup.local.encryptedChip': 'Chiffré · fichier local',
+  'backup.local.export': 'Exporter le fichier de sauvegarde',
+  'backup.local.exporting': 'Création du fichier de sauvegarde…',
+  'backup.local.restore': 'Restaurer depuis un fichier',
+  'backup.local.opening': 'Ouverture du fichier…',
+  'backup.local.restoreNote':
+    'Choisis un fichier de sauvegarde SpendMate, jusqu’à 40 Mo. Rien ne change avant ta confirmation.',
+  'backup.local.noteTitle': 'Fichier local seulement, sans serveur',
+  'backup.local.noteBody':
+    'Le fichier est chiffré. Sa clé reste dans ton Trousseau iCloud, donc la restauration marche sur les iPhone avec le même identifiant Apple et le Trousseau iCloud activé.',
+  'backup.local.confirmTitle': 'Restaurer cette sauvegarde ?',
+  'backup.local.confirmBody':
+    'Tes données actuelles seront remplacées par cette sauvegarde. C’est irréversible.',
+  'backup.local.fileCreatedLabel': 'Créée le',
+  'backup.local.fileExpensesLabel': 'Dépenses',
+  'backup.local.fileExpenses': { one: '{count} dépense', other: '{count} dépenses' },
+  'backup.local.fileSizeLabel': 'Taille du fichier',
+  'backup.local.fileNameLabel': 'Fichier',
+  'backup.local.restoreButton': 'Restaurer',
+  'backup.local.exportDone': 'Fichier de sauvegarde créé. Garde-le en lieu sûr.',
+  'backup.local.restoreDone': 'Sauvegarde restaurée.',
+  'backup.local.openingRestore': 'Restaurer depuis un fichier de sauvegarde',
+  'backup.local.error.notBackup':
+    'Ce n’est pas un fichier de sauvegarde SpendMate. Choisis le fichier exporté par SpendMate.',
+  'backup.local.error.tooLargeFile':
+    'Ce fichier est trop lourd. Les fichiers de sauvegarde font au maximum 40 Mo, et un très gros historique peut ne pas tenir dans un seul fichier.',
 
   'backup.toast.deleted': 'Sauvegarde supprimée.',
   'companion.backupDone.soft': 'Sauvegardé. Tes journées sont à l’abri.',

@@ -24,7 +24,7 @@ import { readOpeningState } from '../../data/opening-state';
 import { normalizeProfileName, saveProfileName } from '../../data/profile-name';
 import { settingsActions } from '../../data/settings-actions';
 import { setHomeDark, useHomeDark } from '../../data/home-theme';
-import { useDeleteBackup } from '../../features/backup/use-backup';
+import { BackupPanel } from '../../features/backup/backup-panel';
 import { useCompanionSettingsStore } from '../../features/companion/companion-settings-provider';
 import { useExportSpends } from '../../features/export/use-export-spends';
 import { useLookSettingsStore } from '../../features/looks/look-settings-provider';
@@ -85,6 +85,8 @@ import {
 } from './settings-v2-sheets';
 
 type SettingsSheet = 'name' | 'currency' | 'theme' | 'delete' | 'export' | null;
+/** Panels Settings itself can push; only the request type may arrive from a link. */
+type InternalSettingsPanel = SettingsPanelRequest | 'backup';
 
 /**
  * Settings, Big Update V2: the six numbered groups of the item 5 sketch on the warm
@@ -121,16 +123,15 @@ export function SettingsContent({
   const catActions = useCategoryActions();
   const lookStore = useLookSettingsStore();
   const companionStore = useCompanionSettingsStore();
-  const deleteBackup = useDeleteBackup();
   const exportSpends = useExportSpends();
   const update = useContext(UpdateContext);
 
   // The open panels, as a stack: opening a panel from inside another one (QR thanh
   // toán from inside Tiện ích SpendMate, for example) pushes on top instead of
   // replacing it, so the panel underneath stays mounted and back returns to it.
-  const [panels, setPanels] = useState<SettingsPanelRequest[]>([]);
+  const [panels, setPanels] = useState<InternalSettingsPanel[]>([]);
   const pushPanel = useCallback(
-    (next: SettingsPanelRequest) =>
+    (next: InternalSettingsPanel) =>
       setPanels((current) => (current[current.length - 1] === next ? current : [...current, next])),
     [],
   );
@@ -316,9 +317,11 @@ export function SettingsContent({
     // Let the deleting state (spinner on the button) draw before the heavy delete
     // starts, so the tap does not freeze on the confirmation sheet.
     setTimeout(() => {
-      // The server copy goes first, while the key that names it is still on the phone.
-      deleteBackup()
-        .then(() => actions.deleteAll())
+      // Local backup files the person saved, and the key in iCloud Keychain that
+      // opens them, are theirs to keep or delete in Files; delete-all clears the
+      // app's own data only, so a saved file can still be restored afterwards.
+      actions
+        .deleteAll()
         .then(() => {
           // The data is gone: what follows must not turn a finished delete into an error.
           setLanguage(null);
@@ -580,7 +583,7 @@ export function SettingsContent({
             icon="widgets"
             label={t('settings.group.spendmateUtilities')}
             sub={t('v2.settings.utilitiesRowSub')}
-            chip={t('v2.settings.countItems', { count: 5 })}
+            chip={t('v2.settings.countItems', { count: 6 })}
             onPress={() => pushPanel('utilities')}
           />
         </V2Group>
@@ -687,7 +690,7 @@ export function SettingsContent({
                 key={key}
                 {...rowProps}
                 onBack={popPanel}
-                onBackup={() => soon(t('backup.title'))}
+                onBackup={() => pushPanel('backup')}
                 onHistory={() => soon(t('v2.settings.carryHistory'))}
                 onExport={() => setSheet('export')}
               />
@@ -718,11 +721,14 @@ export function SettingsContent({
                 onOpenWidget={() => pushPanel('widget')}
                 onOpenTheme={() => setSheet('theme')}
                 onOpenCurrency={() => setSheet('currency')}
+                onOpenBackup={() => pushPanel('backup')}
                 onSoon={soon}
               />
             );
           case 'widget':
             return <WidgetPanel key={key} pal={pal} dark={dark} onBack={popPanel} />;
+          case 'backup':
+            return <BackupPanel key={key} pal={pal} dark={dark} onBack={popPanel} />;
           default:
             return null;
         }

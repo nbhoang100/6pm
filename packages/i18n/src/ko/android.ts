@@ -31,6 +31,8 @@ export const koAndroid: { readonly [Key in keyof typeof enAndroid]: Entry } = {
   'backup.restore.wrongKey': '이 폰에 있는 키로는 이 백업을 열 수 없어요.',
   'backup.error.keychain': '이 폰이 키를 저장하지 못해서 백업하지 않았어요. 다시 시도하세요.',
   'backup.error.tooLarge': '백업이 너무 커서 보낼 수 없어요. 모든 기록은 이 폰에 그대로 있어요.',
+  'backup.local.noteBody':
+    '파일은 암호화돼 있어요. 키는 이 폰의 보안 저장소에 남아 있어, 이 폰에서 복원할 수 있어요.',
 
   'capture.email.sub': '이 폰에는 전달 주소가 없어요',
   'capture.scan.tip': '스캔할 코드가 없을 땐 스캔 버튼을 길게 눌러 빠른 추가를 여세요.',
@@ -103,7 +105,8 @@ export const koAndroid: { readonly [Key in keyof typeof enAndroid]: Entry } = {
   'privacyPage.keep': '전부 이 휴대폰에 두기',
 
   // Capture: Android reads bank alerts through Notification access, not a Shortcuts automation.
-  'notify.quiet.soft': '{count}일째 {way}에서 소식이 없어요. SpendMate에 알림 접근 권한이 아직 있나요?',
+  'notify.quiet.soft':
+    '{count}일째 {way}에서 소식이 없어요. SpendMate에 알림 접근 권한이 아직 있나요?',
   'notify.quiet.cheeky':
     '{count}일째 {way}에서 소식이 없어요. 아주 알뜰한 건가요, SpendMate의 알림 접근 권한이 꺼진 건가요?',
   'notify.quiet.roast':

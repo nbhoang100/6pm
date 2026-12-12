@@ -38,6 +38,8 @@ export const jaAndroid: { readonly [Key in keyof typeof enAndroid]: Entry } = {
     'このスマホに鍵を保存できなかったため、バックアップしていません。もう一度お試しください。',
   'backup.error.tooLarge':
     'このバックアップは大きすぎて送れません。データはすべてこのスマホに残っています。',
+  'backup.local.noteBody':
+    'ファイルは暗号化されています。鍵はこのスマホの安全な保存領域に残るので、このスマホで復元できます。',
 
   'capture.email.sub': 'このスマホには転送先アドレスがありません',
   'capture.scan.tip': 'スキャンするコードがないときは、スキャンボタンを長押しでクイック追加。',

@@ -28,7 +28,8 @@ export const jaBackup: { readonly [Key in keyof typeof enBackup]: Entry } = {
     '1日1回、締めのあとにバックアップします。新しいiPhoneで復元するには、「設定」でiCloudキーチェーンをオンにしてください。',
   'backup.paused':
     'Maxがないためバックアップは一時停止中です。前回のバックアップはiCloudに安全に残っています。',
-  'backup.empty': 'まだバックアップするものがありません。最初の1日を締めてから戻ってきてください。',
+  'backup.empty':
+    'まだバックアップするものがありません。まず支出を追加してから戻ってきてください。',
 
   'backup.turnOn': 'バックアップをオン',
   'backup.now': '今すぐバックアップ',
@@ -71,6 +72,39 @@ export const jaBackup: { readonly [Key in keyof typeof enBackup]: Entry } = {
     'このバックアップは大きすぎて送れません。データはすべてこのiPhoneに残っています。',
   'backup.retry': 'もう一度',
   'backup.error.generic': 'うまくいきませんでした。もう一度お試しください。',
+
+  'backup.local.subtitle': '自分で保管する暗号化ファイル',
+  'backup.local.chip': 'ファイル',
+  'backup.local.newChip': '新着',
+  'backup.local.rowSub': '暗号化ファイル · サーバーなし',
+  'backup.local.lastTitle': '最新のバックアップ',
+  'backup.local.lastNone': 'バックアップファイルはまだありません',
+  'backup.local.lastNoneSub': '1つ書き出して、安全な場所に保存してください。',
+  'backup.local.encryptedChip': '暗号化済み · ローカルファイル',
+  'backup.local.export': 'バックアップファイルを書き出す',
+  'backup.local.exporting': 'バックアップファイルを作成中…',
+  'backup.local.restore': 'ファイルから復元',
+  'backup.local.opening': 'ファイルを開いています…',
+  'backup.local.restoreNote':
+    'SpendMateのバックアップファイル（最大40 MB）を選んでください。確認するまで何も変わりません。',
+  'backup.local.noteTitle': 'ローカルファイルのみ、サーバーなし',
+  'backup.local.noteBody':
+    'ファイルは暗号化されています。鍵はiCloudキーチェーンに残るので、同じApple IDでiCloudキーチェーンがオンのiPhoneで復元できます。',
+  'backup.local.confirmTitle': 'このバックアップを復元しますか？',
+  'backup.local.confirmBody': '現在のデータはこのバックアップに置き換わります。元に戻せません。',
+  'backup.local.fileCreatedLabel': '作成日',
+  'backup.local.fileExpensesLabel': '支出',
+  'backup.local.fileExpenses': { other: '支出{count}件' },
+  'backup.local.fileSizeLabel': 'ファイルサイズ',
+  'backup.local.fileNameLabel': 'ファイル',
+  'backup.local.restoreButton': '復元',
+  'backup.local.exportDone': 'バックアップファイルを作成しました。安全な場所に保存してください。',
+  'backup.local.restoreDone': 'バックアップを復元しました。',
+  'backup.local.openingRestore': 'バックアップファイルから復元',
+  'backup.local.error.notBackup':
+    'これはSpendMateのバックアップファイルではありません。SpendMateが書き出したファイルを選んでください。',
+  'backup.local.error.tooLargeFile':
+    'このファイルは大きすぎます。バックアップファイルは最大40 MBで、履歴がとても大きいと1つのファイルに入らないことがあります。',
 
   'backup.toast.deleted': 'バックアップを削除しました。',
   'companion.backupDone.soft': 'バックアップ完了。毎日の記録はもう安心だよ。',

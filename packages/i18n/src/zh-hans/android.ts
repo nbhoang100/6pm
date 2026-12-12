@@ -29,6 +29,7 @@ export const zhHansAndroid: { readonly [Key in keyof typeof enAndroid]: Entry } 
   'backup.restore.wrongKey': '这台手机上的密钥打不开这份备份。',
   'backup.error.keychain': '这台手机没能保存密钥，所以什么都没备份。再试一次。',
   'backup.error.tooLarge': '这份备份太大，无法发送。所有内容都还在这台手机上。',
+  'backup.local.noteBody': '文件已加密。密钥保存在这台手机的安全存储中，因此可以在这台手机上恢复。',
 
   'capture.email.sub': '这台手机还没有转发地址',
   'capture.scan.tip': '没有码可扫时，长按扫码按钮就能快速记账。',

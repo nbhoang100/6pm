@@ -43,6 +43,9 @@ import { PressScale } from '../../ui/primitives/press-scale';
 import { useToast } from '../../ui/toast/toast-host';
 import { useClock } from '../../ui/theme/clock';
 import { body } from '../../ui/type/fonts';
+import { BackupConfirmSheet } from '../backup/backup-confirm-sheet';
+import { useBackupFileActions } from '../backup/use-backup-file-actions';
+import { v2Pal } from '../today/spendmate-v2-ui';
 import { askForReminders } from './close-reminder';
 import { stepEntering } from './onboarding-motion';
 
@@ -336,17 +339,26 @@ function Ghost({
   pal,
   label,
   onPress,
+  disabled = false,
 }: {
   readonly pal: Pal;
   readonly label: string;
   readonly onPress: () => void;
+  readonly disabled?: boolean;
 }) {
   return (
     <PressScale
       scaleTo={0.97}
+      disabled={disabled}
       accessibilityRole="button"
+      accessibilityState={{ disabled }}
       onPress={onPress}
-      style={{ height: 46, alignItems: 'center', justifyContent: 'center' }}
+      style={{
+        height: 46,
+        alignItems: 'center',
+        justifyContent: 'center',
+        opacity: disabled ? 0.45 : 1,
+      }}
     >
       <Text style={{ ...body(15, 700), color: pal.ink2 }}>{label}</Text>
     </PressScale>
@@ -444,6 +456,24 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
   const [name, setName] = useState('');
   const [finishing, setFinishing] = useState(false);
   const busy = useRef(false);
+  const backup = useBackupFileActions({
+    onRestored: async (settings) => {
+      let restoredName = '';
+      try {
+        const plan = settings.plan
+          ? (JSON.parse(settings.plan) as { displayName?: unknown })
+          : null;
+        if (typeof plan?.displayName === 'string') {
+          restoredName = normalizeProfileName(plan.displayName);
+        }
+      } catch {
+        restoredName = '';
+      }
+      await markProfileNamePrompted();
+      await saveOpeningState({ done: true, name: restoredName, notification: 'later' });
+      router.replace('/');
+    },
+  });
   const trimmed = normalizeProfileName(name);
   const month = new Date().getMonth() + 1;
   const monthKey = `${now.getFullYear()}-${String(month).padStart(2, '0')}`;
@@ -863,7 +893,41 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
         ))}
       </View>
       <View style={{ marginTop: 'auto', paddingTop: 16 }}>
+        {backup.error !== null ? (
+          <View
+            style={{
+              marginBottom: 10,
+              borderRadius: 16,
+              backgroundColor: pal.amberSoft,
+              paddingHorizontal: 14,
+              paddingVertical: 10,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 10,
+            }}
+          >
+            <Text style={{ ...body(13, 600), color: pal.ink, lineHeight: 19, flex: 1 }}>
+              {t(backup.error.key)}
+            </Text>
+            <PressScale
+              scaleTo={0.97}
+              accessibilityRole="button"
+              onPress={backup.retry}
+              style={{ paddingHorizontal: 4, paddingVertical: 6 }}
+            >
+              <Text style={{ ...body(13, 800), color: pal.amberDeep }}>{t('backup.retry')}</Text>
+            </PressScale>
+          </View>
+        ) : null}
         <Primary pal={pal} label={t('v2.opening.start')} onPress={() => go(1)} />
+        <Ghost
+          pal={pal}
+          label={
+            backup.busy === 'pick' ? t('backup.local.opening') : t('backup.local.openingRestore')
+          }
+          disabled={backup.busy !== null}
+          onPress={() => void backup.pickRestore()}
+        />
       </View>
     </View>
   );
@@ -1268,6 +1332,18 @@ export function OpeningFlow({ startStep = 0 }: { readonly startStep?: number }) 
           {step === 0 ? welcome : step === 1 ? nameStep : step === 2 ? billsStep : readyStep}
         </Animated.View>
       </View>
+
+      {backup.offer !== null ? (
+        <BackupConfirmSheet
+          pal={v2Pal(dark)}
+          dark={dark}
+          bottomPadding={bottom(22)}
+          offer={backup.offer}
+          busy={backup.busy === 'restore'}
+          onCancel={backup.dismissOffer}
+          onConfirm={() => void backup.confirmRestore()}
+        />
+      ) : null}
 
       {permissionOpen ? (
         <View

@@ -39,6 +39,8 @@ export const deAndroid: { readonly [Key in keyof typeof enAndroid]: Entry } = {
   'backup.error.keychain':
     'Dieses Handy hat den Schlüssel nicht behalten, darum wurde nichts gesichert. Versuch es noch mal.',
   'backup.error.tooLarge': 'Dieses Backup ist zu groß zum Senden. Alles ist noch auf diesem Handy.',
+  'backup.local.noteBody':
+    'Die Datei ist verschlüsselt. Ihr Schlüssel bleibt im sicheren Speicher dieses Handys, darum geht die Wiederherstellung auf diesem Handy.',
 
   'capture.email.sub': 'Keine Weiterleitungsadresse auf diesem Handy',
   'capture.scan.tip':
@@ -62,7 +64,8 @@ export const deAndroid: { readonly [Key in keyof typeof enAndroid]: Entry } = {
   'max.welcome.win.more': 'Gläser, Reisemodus und das Jahrbuch',
 
   'privacy.ai.device.title': 'Nur auf diesem Handy',
-  'privacy.ai.device.unavailable': 'Auf Android hat SpendMate kein Modell, das auf dem Handy läuft.',
+  'privacy.ai.device.unavailable':
+    'Auf Android hat SpendMate kein Modell, das auf dem Handy läuft.',
   'settings.ai.device': 'Auf diesem Handy',
   'privacy.leaves.device.none': 'Nichts für die KI. Alles wird auf diesem Handy berechnet.',
   'receiptEmail.deviceMode': 'Aus, solange die KI auf diesem Handy bleibt',

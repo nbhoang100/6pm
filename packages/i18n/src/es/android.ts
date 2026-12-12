@@ -42,6 +42,8 @@ export const esAndroid: { readonly [Key in keyof typeof enAndroid]: Entry } = {
     'Este teléfono no ha guardado la clave, así que no se ha copiado nada. Inténtalo de nuevo.',
   'backup.error.tooLarge':
     'Esta copia es demasiado grande para enviarla. Todo sigue en este teléfono.',
+  'backup.local.noteBody':
+    'El archivo está cifrado. Su clave se queda en el almacenamiento seguro de este teléfono, así que puedes restaurarlo en este teléfono.',
 
   'capture.email.sub': 'Sin dirección de reenvío en este teléfono',
   'capture.scan.tip':

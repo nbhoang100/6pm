@@ -27,7 +27,7 @@ export const idBackup: { readonly [Key in keyof typeof enBackup]: Entry } = {
   'backup.note':
     'Mencadangkan sekali sehari, setelah kamu tutup hari. Untuk memulihkan di iPhone baru, nyalakan Rantai Kunci iCloud di Pengaturan iOS.',
   'backup.paused': 'Pencadangan dijeda tanpa Max. Cadangan terakhirmu tetap aman di iCloud.',
-  'backup.empty': 'Belum ada yang bisa dicadangkan. Tutup hari pertamamu, lalu kembali lagi.',
+  'backup.empty': 'Belum ada yang bisa dicadangkan. Tambahkan pengeluaran dulu, lalu kembali lagi.',
 
   'backup.turnOn': 'Nyalakan cadangan',
   'backup.now': 'Cadangkan sekarang',
@@ -68,6 +68,40 @@ export const idBackup: { readonly [Key in keyof typeof enBackup]: Entry } = {
     'Cadangan ini terlalu besar untuk dikirim. Semuanya masih ada di iPhone ini.',
   'backup.retry': 'Coba lagi',
   'backup.error.generic': 'Belum berhasil. Coba lagi.',
+
+  'backup.local.subtitle': 'File terenkripsi yang kamu simpan sendiri',
+  'backup.local.chip': 'Berkas',
+  'backup.local.newChip': 'Baru',
+  'backup.local.rowSub': 'File terenkripsi · tanpa server',
+  'backup.local.lastTitle': 'Cadangan terakhir',
+  'backup.local.lastNone': 'Belum ada file cadangan',
+  'backup.local.lastNoneSub': 'Ekspor satu file lalu simpan di tempat aman.',
+  'backup.local.encryptedChip': 'Terenkripsi · file lokal',
+  'backup.local.export': 'Ekspor file cadangan',
+  'backup.local.exporting': 'Membuat file cadangan…',
+  'backup.local.restore': 'Pulihkan dari file',
+  'backup.local.opening': 'Membuka file…',
+  'backup.local.restoreNote':
+    'Pilih file cadangan SpendMate, maksimal 40 MB. Tidak ada yang berubah sampai kamu konfirmasi.',
+  'backup.local.noteTitle': 'Hanya file lokal, tanpa server',
+  'backup.local.noteBody':
+    'File ini terenkripsi. Kuncinya tetap di Rantai Kunci iCloud-mu, jadi pemulihan bisa dilakukan di iPhone dengan Apple ID yang sama dan Rantai Kunci iCloud menyala.',
+  'backup.local.confirmTitle': 'Pulihkan cadangan ini?',
+  'backup.local.confirmBody':
+    'Data kamu saat ini akan diganti dengan cadangan ini. Tidak bisa dibatalkan.',
+  'backup.local.fileCreatedLabel': 'Dibuat',
+  'backup.local.fileExpensesLabel': 'Pengeluaran',
+  'backup.local.fileExpenses': { other: '{count} pengeluaran' },
+  'backup.local.fileSizeLabel': 'Ukuran file',
+  'backup.local.fileNameLabel': 'Nama berkas',
+  'backup.local.restoreButton': 'Pulihkan',
+  'backup.local.exportDone': 'File cadangan dibuat. Simpan di tempat aman.',
+  'backup.local.restoreDone': 'Cadangan dipulihkan.',
+  'backup.local.openingRestore': 'Pulihkan dari file cadangan',
+  'backup.local.error.notBackup':
+    'Ini bukan file cadangan SpendMate. Pilih file yang diekspor SpendMate.',
+  'backup.local.error.tooLargeFile':
+    'File ini terlalu besar. File cadangan maksimal 40 MB, dan riwayat yang sangat besar mungkin tidak muat dalam satu file.',
 
   'backup.toast.deleted': 'Cadangan dihapus.',
   'companion.backupDone.soft': 'Sudah dicadangkan. Hari-harimu aman.',

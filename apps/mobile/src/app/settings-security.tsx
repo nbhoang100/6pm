@@ -1,6 +1,5 @@
 import { useRouter } from 'expo-router';
 
-import { BackupRow } from '../features/backup/backup-row';
 import { ExportRow } from '../features/export/export-row';
 import { ImportSettingsRow } from '../features/import/import-row';
 import { SettingRow, SettingsSection } from '../features/settings/setting-rows';
@@ -12,12 +11,15 @@ export default function SettingsSecurity() {
   const { t } = useI18n();
 
   return (
-    <SettingsPage
-      title={t('settings.group.privacySecurity')}
-      gap={18}
-    >
+    <SettingsPage title={t('settings.group.privacySecurity')} gap={18}>
       <SettingsSection title={t('settings.group.data')}>
-        <BackupRow />
+        <SettingRow
+          first
+          icon="backup"
+          label={t('backup.title')}
+          sub={t('backup.local.rowSub')}
+          onPress={() => router.push('/backup')}
+        />
         <ImportSettingsRow />
         <ExportRow />
       </SettingsSection>
@@ -29,9 +31,7 @@ export default function SettingsSecurity() {
           label={t('settings.privacy')}
           onPress={() => router.push('/privacy')}
         />
-
       </SettingsSection>
-
     </SettingsPage>
   );
 }

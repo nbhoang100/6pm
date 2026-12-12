@@ -8,7 +8,6 @@ import {
   V2_CATEGORY_ICONS,
   V2_CURRENCIES,
   V2_LANGUAGE_CHOICES,
-  V2_THEME_PREVIEWS,
   headerDateLine,
   languageChipLabel,
   normalizeCategoryName,
@@ -66,39 +65,6 @@ describe('V2_CURRENCIES', () => {
       'Nhân dân tệ',
       'Baht Thái',
     ]);
-  });
-});
-
-describe('V2_THEME_PREVIEWS', () => {
-  it('lists the ten sketch themes in order, all coming soon', () => {
-    expect(V2_THEME_PREVIEWS.map((theme) => theme.id)).toEqual([
-      'honey',
-      'peach',
-      'dream',
-      'sea',
-      'leaf',
-      'night',
-      'sunset',
-      'milkTea',
-      'candy',
-      'blackGold',
-    ]);
-    expect(V2_THEME_PREVIEWS.map((theme) => t('vi', theme.nameKey))).toEqual([
-      'Nắng mật ong',
-      'Hồng đào',
-      'Tím mộng',
-      'Xanh biển',
-      'Xanh lá',
-      'Đêm sao',
-      'Cam hoàng hôn',
-      'Trà sữa',
-      'Kẹo ngọt',
-      'Đen vàng',
-    ]);
-    for (const theme of V2_THEME_PREVIEWS) {
-      expect(theme.bg).toContain('linear-gradient');
-      expect(theme.hero).toContain('linear-gradient');
-    }
   });
 });
 

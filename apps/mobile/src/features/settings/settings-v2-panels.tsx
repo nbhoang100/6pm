@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useMemo, useRef, useState, type ElementRef } from 'react';
 import {
   findNodeHandle,
@@ -33,9 +34,11 @@ import { useMoney, useMoneyStore } from '../../data/money-provider';
 import { readSpendsBetween, useStoreQuery } from '../../data/diary-queries';
 import type { MoneyStore } from '../../data/money-store';
 import { QR_BANK_COUNT, setQrBankIds, useQrBankIds } from '../../data/qr-banks';
+import { accountReady } from '../../data/receiving-account';
 import { setWidgetStyle, useWidgetStyle, type WidgetStyle } from '../../data/widget-style';
 import { useI18n, type I18n } from '../../i18n/i18n';
-import { useMoneyFormat } from '../../money/use-money-format';
+import { useHomeCurrency, useMoneyFormat } from '../../money/use-money-format';
+import { haptics } from '../../ui/haptics';
 import { Symbol } from '../../ui/icons/symbol';
 import { useDesignInsets } from '../../ui/layout/design-insets';
 import { PressScale } from '../../ui/primitives/press-scale';
@@ -44,16 +47,14 @@ import { useToast } from '../../ui/toast/toast-host';
 import { body } from '../../ui/type/fonts';
 import { V2Cat, CancelSaveRow, type V2Pal } from '../today/spendmate-v2-ui';
 import { widgetDataOf, type WidgetData } from '../surfaces/widget-data';
+import { useReceivingAccount } from '../owed/use-owed';
 import {
   QR_BANK_IDS,
   V2_LANGUAGE_CHOICES,
-  V2_THEME_PREVIEWS,
   type SettingsCategoryCell,
   type V2LanguageChoice,
-  type V2ThemePreview,
 } from './settings-v2-model';
 import { CategoryCell, V2Chip, V2IconBadge, V2Row } from './settings-v2-parts';
-import { ThemePreviewCard } from './settings-v2-theme-card';
 
 /** The sketch's panel motion, shared by every sub-screen: the panel rises from below in
  * 0.48s on the sketch's curve, and its children fade in while rising 12px, head first. */
@@ -582,59 +583,6 @@ export function PrivacyPanel({
             </Text>
           </View>
         </View>
-      </ScrollView>
-    </PanelContainer>
-  );
-}
-
-/** "Tuỳ chọn theme": the ten previews in two columns, all "Đang cập nhật". */
-export function ThemesPanel({
-  pal,
-  onBack,
-  onPick,
-}: {
-  readonly pal: V2Pal;
-  readonly onBack: () => void;
-  readonly onPick: (theme: V2ThemePreview) => void;
-}) {
-  const { t } = useI18n();
-  const { sheetBottom } = useDesignInsets();
-  return (
-    <PanelContainer pal={pal}>
-      <PanelHeader
-        pal={pal}
-        title={t('v2.settings.themeOptions')}
-        sub={t('v2.settings.themeCountComing', { count: 10 })}
-        chip="10"
-        onBack={onBack}
-      />
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{
-          paddingHorizontal: 18,
-          paddingTop: 4,
-          paddingBottom: sheetBottom,
-        }}
-      >
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-          {V2_THEME_PREVIEWS.map((theme) => (
-            <View key={theme.id} style={{ width: '48%', flexGrow: 1 }}>
-              <ThemePreviewCard pal={pal} theme={theme} onPress={() => onPick(theme)} />
-            </View>
-          ))}
-        </View>
-        <Text
-          style={{
-            ...body(12.5),
-            color: pal.ink3,
-            textAlign: 'center',
-            lineHeight: 19,
-            marginTop: 16,
-            marginHorizontal: 4,
-          }}
-        >
-          {t('v2.settings.themesComingNote', { count: 10 })}
-        </Text>
       </ScrollView>
     </PanelContainer>
   );
@@ -1249,12 +1197,14 @@ export function QrBanksPanel({
 }
 
 /* ------------------------------------------------------------------ */
-/* Tiện ích SpendMate: the five utilities in one place. */
+/* Tiện ích SpendMate: the utilities in one place. */
 /* ------------------------------------------------------------------ */
 
 /**
- * "Tiện ích SpendMate": QR thanh toán, Cài đặt lịch (coming soon), Giao diện,
- * Đơn vị tiền, Cài đặt widget, Sao lưu — the six rows the main screen used to scatter.
+ * "Tiện ích SpendMate": QR thanh toán, Tài khoản nhận tiền, Giao diện,
+ * Đơn vị tiền, Cài đặt widget, Sao lưu. The receiving-account row moved here from
+ * the old Settings (6.0.7 stage 11) so the sheet stays reachable; the calendar
+ * coming-soon stub went with the other stubs.
  */
 export function UtilitiesPanel({
   pal,
@@ -1265,7 +1215,6 @@ export function UtilitiesPanel({
   onOpenTheme,
   onOpenCurrency,
   onOpenBackup,
-  onSoon,
 }: {
   readonly pal: V2Pal;
   readonly dark: boolean;
@@ -1275,9 +1224,17 @@ export function UtilitiesPanel({
   readonly onOpenTheme: () => void;
   readonly onOpenCurrency: () => void;
   readonly onOpenBackup: () => void;
-  readonly onSoon: (label: string) => void;
 }) {
   const { t } = useI18n();
+  const router = useRouter();
+  const { account } = useReceivingAccount();
+  const home = useHomeCurrency();
+  // The receiving account makes a VietQR, so its row is only for a home in đồng,
+  // exactly as the old Settings row behaved.
+  const showReceiving = home.code === 'VND';
+  const receivingValue = accountReady(account ?? null)
+    ? (findBank(account?.bankId ?? '')?.shortName ?? '')
+    : t('owed.account.notSet');
   const qrBanks = useQrBankIds();
   const { sheetBottom } = useDesignInsets();
   const widgetStyle = useWidgetStyle();
@@ -1295,7 +1252,7 @@ export function UtilitiesPanel({
           pal={pal}
           title={t('v2.settings.utilitiesTitle')}
           sub={t('v2.settings.utilitiesSubtitle')}
-          chip={t('v2.settings.countItems', { count: 6 })}
+          chip={t('v2.settings.countItems', { count: showReceiving ? 6 : 5 })}
           onBack={onBack}
         />
       </PanelFade>
@@ -1326,17 +1283,21 @@ export function UtilitiesPanel({
               first
               onPress={onOpenQrBanks}
             />
-            <V2Row
-              pal={pal}
-              dark={dark}
-              tone="peach"
-              icon="calendar_month"
-              label={t('v2.settings.calendarSettings')}
-              chip={t('v2.settings.comingSoon')}
-              chipUpdate
-              chevron={false}
-              onPress={() => onSoon(t('v2.settings.calendarSettings'))}
-            />
+            {showReceiving ? (
+              <V2Row
+                pal={pal}
+                dark={dark}
+                tone="peach"
+                icon="qr_code_2"
+                label={t('owed.account.title')}
+                chip={receivingValue}
+                accessibilityLabel={`${t('owed.account.title')}, ${receivingValue}`}
+                onPress={() => {
+                  haptics.tick();
+                  router.push('/receiving-account');
+                }}
+              />
+            ) : null}
             <V2Row
               pal={pal}
               dark={dark}

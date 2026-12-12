@@ -3,7 +3,6 @@ export type SettingsPanelRequest =
   | 'categories'
   | 'language'
   | 'privacy'
-  | 'themes'
   | 'analysis'
   | 'qrBanks'
   | 'utilities'
@@ -13,7 +12,6 @@ const PANELS: readonly string[] = [
   'categories',
   'language',
   'privacy',
-  'themes',
   'analysis',
   'qrBanks',
   'utilities',

@@ -70,14 +70,9 @@ function Screens() {
         <Stack.Screen name="index" />
         <Stack.Screen name="onboarding" options={{ animation: 'fade', gestureEnabled: false }} />
         <Stack.Screen name="settings" options={takeover} />
-        <Stack.Screen name="settings-utilities" options={takeover} />
-        <Stack.Screen name="settings-security" options={takeover} />
-        <Stack.Screen name="budget-plan" options={takeover} />
-        <Stack.Screen name="fixed-bills" options={takeover} />
         <Stack.Screen name="capture-guide" options={sheet} />
         <Stack.Screen name="categories" options={takeover} />
         <Stack.Screen name="ai" options={takeover} />
-        <Stack.Screen name="language" options={takeover} />
         <Stack.Screen name="currency" options={drawnSheet} />
         <Stack.Screen name="category/[id]" options={sheet} />
         <Stack.Screen name="quick-add" options={edgeSheet} />
@@ -108,8 +103,6 @@ function Screens() {
         <Stack.Screen name="max-welcome" options={takeover} />
         {/* The local-file backup panel, also reached from Settings and Max. */}
         <Stack.Screen name="backup" options={takeover} />
-        <Stack.Screen name="read-on-phone" options={takeover} />
-        <Stack.Screen name="notifications" options={takeover} />
         <Stack.Screen name="privacy" options={takeover} />
         <Stack.Screen name="import" options={sheet} />
         <Stack.Screen name="(dev)/tools" options={sheet} />

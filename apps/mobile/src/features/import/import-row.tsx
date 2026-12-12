@@ -6,28 +6,7 @@ import { haptics } from '../../ui/haptics';
 import { Symbol } from '../../ui/icons/symbol';
 import { PressScale } from '../../ui/primitives/press-scale';
 import { body } from '../../ui/type/fonts';
-import { SettingRow } from '../settings/setting-rows';
 import { AppIcons } from './import-parts';
-
-/**
- * "Bring your history": the first row of Settings › Your data, a row like the others there. The
- * apps it brings from are named in the guide it opens.
- */
-export function ImportSettingsRow() {
-  const router = useRouter();
-  const { t } = useI18n();
-  return (
-    <SettingRow
-      first
-      icon="history"
-      label={t('import.row.title')}
-      onPress={() => {
-        haptics.tick();
-        router.push('/import');
-      }}
-    />
-  );
-}
 
 /**
  * The row on onboarding's first number, under "since payday", on the evening sky: the apps' icons

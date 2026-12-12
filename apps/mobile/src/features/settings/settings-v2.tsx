@@ -42,7 +42,7 @@ import {
 } from '../../features/reminders/reminder-permission';
 import { installedVersion, UpdateContext } from '../../features/updates/update-host';
 import { useI18n } from '../../i18n/i18n';
-import { useMoneyFormat } from '../../money/use-money-format';
+import { useHomeCurrency, useMoneyFormat } from '../../money/use-money-format';
 import { haptics } from '../../ui/haptics';
 import { useDesignInsets } from '../../ui/layout/design-insets';
 import { PressScale } from '../../ui/primitives/press-scale';
@@ -71,7 +71,6 @@ import {
   LanguagePanel,
   PrivacyPanel,
   QrBanksPanel,
-  ThemesPanel,
   UtilitiesPanel,
   WidgetPanel,
 } from './settings-v2-panels';
@@ -89,9 +88,9 @@ type SettingsSheet = 'name' | 'currency' | 'theme' | 'delete' | 'export' | null;
 type InternalSettingsPanel = SettingsPanelRequest | 'backup';
 
 /**
- * Settings, Big Update V2: the six numbered groups of the item 5 sketch on the warm
+ * Settings, Big Update V2: the five numbered groups of the item 5 sketch on the warm
  * cream / dark brown palette, with the Pro banner on top and the cat footer below.
- * The screens inside (categories, language, privacy, themes) slide in as panels;
+ * The screens inside (categories, language, privacy) slide in as panels;
  * the small choices (name, currency, theme, delete, export, add/edit category)
  * open as bottom sheets. Everything is Vietnamese, as the sketch is.
  */
@@ -119,6 +118,7 @@ export function SettingsContent({
   const store = useMoneyStore();
   const shown = useHomePageShown();
   const money = useMoneyFormat();
+  const homeCurrency = useHomeCurrency();
   const actions = useMemo(() => settingsActions(store, devicePhotoFiles), [store]);
   const catActions = useCategoryActions();
   const lookStore = useLookSettingsStore();
@@ -447,35 +447,6 @@ export function SettingsContent({
         <V2Group
           pal={pal}
           number="01"
-          title={t('settings.group.money')}
-          countLabel={t('v2.settings.countItems', { count: 2 })}
-        >
-          <V2Row
-            {...rowProps}
-            tone="peach"
-            icon="receipt_long"
-            label={t('plan.fixedBills.title')}
-            chip={t('v2.settings.comingSoon')}
-            chipUpdate
-            chevron={false}
-            first
-            onPress={() => soon(t('plan.fixedBills.title'))}
-          />
-          <V2Row
-            {...rowProps}
-            tone="amber"
-            icon="target"
-            label={t('settings.group.budget')}
-            chip={t('v2.settings.comingSoon')}
-            chipUpdate
-            chevron={false}
-            onPress={() => soon(t('settings.group.budget'))}
-          />
-        </V2Group>
-
-        <V2Group
-          pal={pal}
-          number="02"
           title={t('settings.group.savings')}
           countLabel={t('v2.settings.countPots', { count: 2 })}
         >
@@ -512,7 +483,7 @@ export function SettingsContent({
 
         <V2Group
           pal={pal}
-          number="03"
+          number="02"
           title={t('v2.settings.group.general')}
           countLabel={t('v2.settings.countItems', { count: 4 })}
         >
@@ -556,7 +527,7 @@ export function SettingsContent({
 
         <V2Group
           pal={pal}
-          number="04"
+          number="03"
           title={t('settings.group.utilities')}
           countLabel={t('v2.settings.countItems', { count: 2 })}
         >
@@ -583,14 +554,14 @@ export function SettingsContent({
             icon="widgets"
             label={t('settings.group.spendmateUtilities')}
             sub={t('v2.settings.utilitiesRowSub')}
-            chip={t('v2.settings.countItems', { count: 6 })}
+            chip={t('v2.settings.countItems', { count: homeCurrency.code === 'VND' ? 6 : 5 })}
             onPress={() => pushPanel('utilities')}
           />
         </V2Group>
 
         <V2Group
           pal={pal}
-          number="05"
+          number="04"
           title={t('settings.group.security')}
           countLabel={t('v2.settings.countItems', { count: 1 })}
         >
@@ -607,7 +578,7 @@ export function SettingsContent({
         {Platform.OS === 'ios' && update !== null ? (
           <V2Group
             pal={pal}
-            number="06"
+            number="05"
             title={t('update.section')}
             countLabel={t('v2.settings.countItems', { count: 1 })}
           >
@@ -695,18 +666,6 @@ export function SettingsContent({
                 onExport={() => setSheet('export')}
               />
             );
-          case 'themes':
-            return (
-              <ThemesPanel
-                key={key}
-                pal={pal}
-                onBack={() => {
-                  popPanel();
-                  setSheet('theme');
-                }}
-                onPick={(theme) => soon(t('v2.settings.themeComing', { name: t(theme.nameKey) }))}
-              />
-            );
           case 'analysis':
             return <AnalysisPanel key={key} pal={pal} onBack={popPanel} />;
           case 'qrBanks':
@@ -722,7 +681,6 @@ export function SettingsContent({
                 onOpenTheme={() => setSheet('theme')}
                 onOpenCurrency={() => setSheet('currency')}
                 onOpenBackup={() => pushPanel('backup')}
-                onSoon={soon}
               />
             );
           case 'widget':
@@ -750,10 +708,6 @@ export function SettingsContent({
           {...sheetProps}
           onClose={() => setSheet(null)}
           onPickDark={(next) => setHomeDark(next)}
-          onOpenThemes={() => {
-            setSheet(null);
-            pushPanel('themes');
-          }}
         />
       ) : null}
       {sheet === 'delete' ? (

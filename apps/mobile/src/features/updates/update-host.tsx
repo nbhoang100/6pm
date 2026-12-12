@@ -3,7 +3,7 @@ import Constants from 'expo-constants';
 import { usePathname } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
 import {
-  createContext, useContext, useCallback,
+  createContext, useCallback,
   useEffect, useRef, useState, type ReactNode,
 } from 'react';
 import {
@@ -19,7 +19,6 @@ import { PressScale } from '../../ui/primitives/press-scale';
 import { PaperEdge } from '../../ui/paper-edge';
 import { Symbol } from '../../ui/icons/symbol';
 import { body, mono } from '../../ui/type/fonts';
-import { SettingRow } from '../settings/setting-rows';
 import {
   fetchRelease, isNewerVersion, parseUpdateState, RELEASE_PAGE,
   resolveInstalledVersion, shouldCheckForUpdate, updateRequirement,
@@ -396,24 +395,5 @@ export function UpdateHost({
         </View>
       ) : children}
     </UpdateContext.Provider>
-  );
-}
-
-export function UpdateSettingsRow() {
-  const { t } = useI18n();
-  const update = useContext(UpdateContext);
-
-  if (!update || Platform.OS !== 'ios') return null;
-
-  return (
-    <SettingRow
-      first
-      icon="download"
-      label={t('update.check')}
-      value={update.checking
-        ? t('update.checking')
-        : installedVersion()}
-      {...(update.checking ? {} : { onPress: update.check })}
-    />
   );
 }

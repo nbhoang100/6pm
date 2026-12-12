@@ -12,7 +12,6 @@ export function deliveredAtOf(date: number): Date {
 
 /** Where a tapped notification leads, when it leads anywhere. */
 export type NotificationRoute =
-  | '/fixed-bills'
   | '/close'
   | `/missed-day?day=${string}`
   | '/pots'
@@ -39,7 +38,9 @@ export function routeForTappedNotification(
   _data: Readonly<Record<string, unknown>> = {},
 ): NotificationRoute | null {
   if (snapshot.plan === null) return null;
-  if (identifier.startsWith('bill-remind:')) return '/fixed-bills';
+  // Fixed bills went with the coming-soon stubs (6.0.7 stage 11): an old bill
+  // reminder just opens the app. Bill notification scheduling is stage 21.
+  if (identifier.startsWith('bill-remind:')) return null;
   if (identifier.startsWith('payday:')) return '/pots';
   // Owed reminders went with owed/split (6.0.7 stage 10): an old one just opens the app.
   if (identifier.startsWith('owed-remind:')) return null;

@@ -215,13 +215,13 @@ describe('recurring bill reminders', () => {
     })[0]?.body).toContain('500000');
   });
 
-  it('recognises bill reminders and opens recurring bills', async () => {
+  it('recognises bill reminders; tapping one just opens the app (fixed bills removed)', async () => {
     const { store } = await openBill();
     const id = requests(store)[0]!.id;
     expect(kindOfNotification(id)).toBe('reminders');
     expect(
       routeForTappedNotification(id, NOON, store.getSnapshot()),
-    ).toBe('/fixed-bills');
+    ).toBeNull();
   });
 });
 

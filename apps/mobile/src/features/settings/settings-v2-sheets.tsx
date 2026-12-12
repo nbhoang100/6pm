@@ -315,21 +315,20 @@ export function CurrencySheet({
   );
 }
 
-/** "Giao diện": Sáng / Tối apply at once; "Tuỳ chọn theme" opens the ten previews. */
+/** "Giao diện": Sáng / Tối apply at once. The ten theme previews were a coming-soon
+ * stub and went with the other stubs (6.0.7 stage 11); looks themselves are stage 18. */
 export function ThemeSheet({
   pal,
   dark,
   bottomPadding,
   onClose,
   onPickDark,
-  onOpenThemes,
 }: {
   readonly pal: V2Pal;
   readonly dark: boolean;
   readonly bottomPadding: number;
   readonly onClose: () => void;
   readonly onPickDark: (next: boolean) => void;
-  readonly onOpenThemes: () => void;
 }) {
   const { t } = useI18n();
   return (
@@ -355,17 +354,6 @@ export function ThemeSheet({
         sub={t('v2.settings.darkSub')}
         selected={dark}
         onPress={() => onPickDark(true)}
-      />
-      <SheetChoiceRow
-        pal={pal}
-        dark={dark}
-        tone="pink"
-        icon="palette"
-        title={t('v2.settings.themeOptions')}
-        sub={t('v2.settings.themeStyles', { count: 10 })}
-        chip="10"
-        chevron
-        onPress={onOpenThemes}
       />
       <View style={{ marginTop: 16 }}>
         <PressScale

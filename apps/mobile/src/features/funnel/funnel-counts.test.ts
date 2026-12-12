@@ -8,7 +8,7 @@ import {
   type InboxTest,
 } from '@6pm/domain';
 
-import { importInbox } from '../../data/inbox-import';
+import { saveInboxSpend } from '../../data/inbox-import';
 import { moneyActions } from '../../data/money-actions';
 import { createMoneyStore, type MoneyStore } from '../../data/money-store';
 import { DEFAULT_PLAN, writePlan } from '../../data/plan-settings';
@@ -123,7 +123,7 @@ describe('funnel counts on the phone', () => {
       archivedAt: null,
     });
     await store.load(TODAY);
-    // The Android listener and the iPhone Shortcut both leave a test as an inbox item of kind `test`.
+    // A test alert has no import path any more: it is never saved, so it can never be a catch.
     const test = (token: string): InboxTest => ({
       v: 1,
       id: crypto.randomUUID(),
@@ -131,24 +131,14 @@ describe('funnel counts on the phone', () => {
       at: new Date().toISOString(),
       token,
     });
-    const run = (items: readonly InboxItem[]) => {
-      const files = new Map(items.map((item, i) => [`f${i}`, JSON.stringify(item)]));
-      return importInbox({
-        store,
-        actions: moneyActions(store),
-        inbox: {
-          readInbox: () => Promise.resolve([...files].map(([id, json]) => ({ id, json }))),
-          removeInbox: (ids) => {
-            for (const id of ids) files.delete(id);
-            return Promise.resolve();
-          },
-        },
-        report: () => undefined,
-        enrich: (item) => Promise.resolve(item),
-        readAlerts: () => Promise.resolve({ answers: new Map(), outcomes: new Map() }),
-        testArrived: () => undefined,
-        language: 'en',
-      });
+    const run = async (items: readonly InboxItem[]) => {
+      for (const item of items) {
+        if (item.kind !== 'spend') continue;
+        await saveInboxSpend(
+          { store, actions: moneyActions(store), enrich: (i) => Promise.resolve(i), language: 'en' },
+          item,
+        );
+      }
     };
     await run([test('android-test'), test('iphone-test')]);
     await counts.report();

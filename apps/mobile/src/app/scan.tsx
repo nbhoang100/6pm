@@ -238,7 +238,7 @@ export default function Scan() {
                 if (answer === 'paid') say('capture');
               })
               .catch(() => {
-                // The spend is already saved as pending, so leaving is safe: it waits in the inbox.
+                // The spend is already saved as pending, so leaving is safe.
                 toast(t('scan.error.answer'));
               })
               .finally(() => {

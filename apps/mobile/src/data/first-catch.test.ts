@@ -18,7 +18,7 @@ import {
   startReadingCount,
   writeFirstCatch,
 } from './first-catch';
-import { importInbox } from './inbox-import';
+import { saveInboxSpend } from './inbox-import';
 import { moneyActions } from './money-actions';
 import { createMoneyStore, type MoneyStore } from './money-store';
 
@@ -42,17 +42,6 @@ const shared = (over: Partial<InboxSpend> = {}): InboxSpend => ({
   ...over,
 });
 
-const inboxOf = (items: readonly InboxSpend[]) => {
-  const files = new Map(items.map((item, i) => [`f${i}`, JSON.stringify(item)]));
-  return {
-    readInbox: () => Promise.resolve([...files].map(([id, json]) => ({ id, json }))),
-    removeInbox: (ids: readonly string[]) => {
-      for (const id of ids) files.delete(id);
-      return Promise.resolve();
-    },
-  };
-};
-
 describe('first catch on the phone', () => {
   let store: MoneyStore;
   let actions: ReturnType<typeof moneyActions>;
@@ -63,15 +52,11 @@ describe('first catch on the phone', () => {
     actions = moneyActions(store);
   });
 
-  const run = (items: readonly InboxSpend[], language: 'en' | 'vi' = 'vi') =>
-    importInbox({
-      store,
-      actions,
-      inbox: inboxOf(items),
-      report: () => undefined,
-      enrich: (item) => Promise.resolve(item),
-      language,
-    });
+  const run = async (items: readonly InboxSpend[], language: 'en' | 'vi' = 'vi') => {
+    for (const item of items) {
+      await saveInboxSpend({ store, actions, enrich: (i) => Promise.resolve(i), language }, item);
+    }
+  };
 
   it('keeps where the first catch stands', async () => {
     expect(await readFirstCatch(store.db)).toBeNull();

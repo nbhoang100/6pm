@@ -10,11 +10,9 @@ import { useHomeCurrency, useMoneyFormat } from '../../money/use-money-format';
 import { haptics } from '../../ui/haptics';
 import { askForReminders } from '../onboarding/close-reminder';
 import { refreshReminderPermission } from '../reminders/reminder-permission';
-import { requestInboxImport } from '../surfaces/inbox-runner';
 import { nativeReach } from '../surfaces/native-reach';
 import {
   TEST_ALERT_IDLE,
-  TEST_ALERT_LOOK_MS,
   TEST_ALERT_SHORTCUT_WAIT_MS,
   TEST_ALERT_WAIT_MS,
   testAlertArrivedAt,
@@ -128,9 +126,6 @@ export function useTestAlert(): TestAlert {
     const stop = watchTestAlerts(check);
     check();
     if (!waiting) return stop;
-    const look = setInterval(() => {
-      if (AppState.currentState === 'active') void requestInboxImport();
-    }, TEST_ALERT_LOOK_MS);
     const out = setTimeout(() => {
       dispatch({ type: 'timedOut', token });
       // Posting may have been switched off since: then that is what stands in the way.
@@ -142,7 +137,6 @@ export function useTestAlert(): TestAlert {
     }, waitFor);
     return () => {
       stop();
-      clearInterval(look);
       clearTimeout(out);
     };
   }, [token, waiting]);

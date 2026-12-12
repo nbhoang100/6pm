@@ -4,7 +4,7 @@ import { currencyOf, heardAlertId, type HeardWords, type InboxSpend } from '@6pm
 
 import { createAlertReadsWaiting, memoryAlertReadWaitingFile } from '../../data/alert-read-waiting';
 import { renameSightingPayee, storedSightings } from '../../data/capture-sightings';
-import { importInbox } from '../../data/inbox-import';
+import { saveInboxSpend } from '../../data/inbox-import';
 import { moneyActions } from '../../data/money-actions';
 import { createMoneyStore, type MoneyStore } from '../../data/money-store';
 import { namedBefore } from '../../data/named-before';
@@ -69,18 +69,14 @@ describe('a late reading on a saved row', () => {
   it('preserves the imported transaction when obsolete AI work is cleared', async () => {
     const item = alert();
     const waiting = createAlertReadsWaiting(memoryAlertReadWaitingFile());
-    await importInbox({
-      store,
-      actions,
-      inbox: {
-        readInbox: () => Promise.resolve([{ id: 'f0', json: JSON.stringify(item) }]),
-        removeInbox: () => Promise.resolve(),
-      },
-      report: () => undefined,
-      enrich: (spend) => Promise.resolve(spend),
-      readAlerts: () =>
-        Promise.resolve({ answers: new Map(), outcomes: new Map([[item.id, 'failed:timeout']]) }),
-      keepForLateRead: (entry) => waiting.keep(entry),
+    await saveInboxSpend({ store, actions, enrich: (spend) => Promise.resolve(spend) }, item);
+    await waiting.keep({
+      spendId: item.id,
+      captureId: item.id,
+      at: item.at,
+      words,
+      read: { direction: 'out', amount: item.amount, merchant: item.merchant },
+      saved: { merchant: 'CTY TNHH HOA', categoryId: 'food' },
     });
     expect((await store.tables.spends.get(item.id))?.merchant).toBe('CTY TNHH HOA');
     expect(await waiting.list()).toHaveLength(1);

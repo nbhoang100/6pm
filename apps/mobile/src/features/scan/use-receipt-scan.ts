@@ -69,8 +69,7 @@ export type SaveOutcome = 'saved' | 'already' | 'empty';
 /**
  * A receipt from Scan, read as Share to 6pm reads one: Vision's lines on this iPhone make the
  * card; when it is unsure of the total or the currency, the photo goes once for a closer look
- * (never in on-device mode); Save writes the same inbox item and saves it as the inbox does, with
- * the duplicate merge.
+ * (never in on-device mode); Save files it through the capture path, with the duplicate merge.
  */
 export function useReceiptScan() {
   const store = useMoneyStore();

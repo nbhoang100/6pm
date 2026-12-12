@@ -8,7 +8,6 @@ import { firstCaughtSince, keepFirstCatch } from '../../data/first-catch';
 import { useMoneyStore } from '../../data/money-provider';
 import { haptics } from '../../ui/haptics';
 import { readLastAlert } from '../capture-guide/last-alert';
-import { requestInboxImport } from '../surfaces/inbox-runner';
 
 /** How often the inbox is looked at while waiting: a catch shows within a couple of seconds. */
 const LOOK_MS = 1500;
@@ -60,7 +59,6 @@ export function useFirstCatch(
     let timer: ReturnType<typeof setTimeout> | undefined;
     const look = async () => {
       if (AppState.currentState === 'active') {
-        await requestInboxImport();
         const row = await firstCaughtSince(store, since).catch(() => null);
         if (!live) return;
         if (row) {

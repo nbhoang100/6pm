@@ -13,8 +13,6 @@ export const TEST_ALERT_WAIT_MS = 10_000;
  * simulator a test took six to eleven seconds to come in.
  */
 export const TEST_ALERT_SHORTCUT_WAIT_MS = 20_000;
-/** How often the inbox is brought in while a test alert is on its way. */
-export const TEST_ALERT_LOOK_MS = 600;
 
 export type TestAlertState =
   /** Not sent yet. */

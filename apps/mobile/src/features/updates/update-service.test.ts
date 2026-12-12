@@ -3,9 +3,13 @@ import { describe, expect, it } from '@jest/globals';
 import {
   isNewerVersion,
   parseRelease,
+  parseUpdateState,
   resolveInstalledVersion,
   shouldCheckForUpdate,
+  updateRequirement,
   CHECK_INTERVAL,
+  UPDATE_GRACE_PERIOD,
+  type AppRelease,
 } from './update-service';
 
 describe('SpendMate update versions', () => {
@@ -127,5 +131,105 @@ describe('SpendMate update interval', () => {
 
   it('handles invalid stored timestamps', () => {
     expect(shouldCheckForUpdate(now, NaN)).toBe(true);
+  });
+});
+
+describe('SpendMate update requirement', () => {
+  const release: AppRelease = {
+    version: '6.1.0',
+    localizedDescription: 'Improvements',
+    downloadURL:
+      'https://github.com/nbhoang100/SpendMate/releases/download/spendmate-v6.1.0/SpendMate-6.1.0.ipa',
+    size: 68000000,
+  };
+  const seen = 1_000_000_000_000;
+
+  it('requires nothing when already current', () => {
+    expect(updateRequirement(release, '6.1.0', seen, seen)).toBe('none');
+    expect(updateRequirement(release, '6.2.0', seen, seen)).toBe('none');
+  });
+
+  it('stays optional during the grace period', () => {
+    expect(updateRequirement(release, '6.0.6', seen, seen)).toBe('optional');
+    expect(
+      updateRequirement(release, '6.0.6', seen + UPDATE_GRACE_PERIOD - 1, seen),
+    ).toBe('optional');
+  });
+
+  it('requires the update once the grace period passes', () => {
+    expect(
+      updateRequirement(release, '6.0.6', seen + UPDATE_GRACE_PERIOD, seen),
+    ).toBe('required');
+  });
+
+  it('never blocks on an unknown or future first sight', () => {
+    expect(updateRequirement(release, '6.0.6', seen, 0)).toBe('optional');
+    expect(updateRequirement(release, '6.0.6', seen, NaN)).toBe('optional');
+    expect(
+      updateRequirement(release, '6.0.6', seen, seen + UPDATE_GRACE_PERIOD),
+    ).toBe('optional');
+  });
+
+  it('only requires phones below a declared minVersion', () => {
+    const floored = { ...release, minVersion: '6.0.0' };
+    const afterGrace = seen + UPDATE_GRACE_PERIOD;
+    expect(updateRequirement(floored, '6.0.6', afterGrace, seen)).toBe('optional');
+    expect(updateRequirement(floored, '6.0.0', afterGrace, seen)).toBe('optional');
+    expect(updateRequirement(floored, '5.0.5', afterGrace, seen)).toBe('required');
+    expect(updateRequirement(floored, '5.0.5', seen, seen)).toBe('optional');
+  });
+});
+
+describe('SpendMate release minVersion', () => {
+  const release = {
+    version: '6.1.0',
+    localizedDescription: 'Improvements',
+    downloadURL:
+      'https://github.com/nbhoang100/SpendMate/releases/download/spendmate-v6.1.0/SpendMate-6.1.0.ipa',
+    size: 68000000,
+  };
+  const source = (item: object) => ({
+    apps: [{ bundleIdentifier: 'com.nbhoang.spendmate', versions: [item] }],
+  });
+
+  it('accepts a valid minVersion', () => {
+    expect(parseRelease(source({ ...release, minVersion: '6.0.0' }))).toEqual({
+      ...release,
+      minVersion: '6.0.0',
+    });
+  });
+
+  it('rejects a malformed minVersion', () => {
+    expect(() =>
+      parseRelease(source({ ...release, minVersion: 'latest' })),
+    ).toThrow();
+  });
+
+  it('rejects a minVersion above the release itself', () => {
+    expect(() =>
+      parseRelease(source({ ...release, minVersion: '6.2.0' })),
+    ).toThrow();
+  });
+});
+
+describe('SpendMate stored update state', () => {
+  it('round-trips a stored state', () => {
+    const state = { lastCheckAt: 123, seenVersion: '6.1.0', firstSeenAt: 456 };
+    expect(parseUpdateState(JSON.stringify(state))).toEqual(state);
+  });
+
+  it('treats unreadable state as no state', () => {
+    const empty = { lastCheckAt: 0, seenVersion: '', firstSeenAt: 0 };
+    expect(parseUpdateState(null)).toEqual(empty);
+    expect(parseUpdateState('not json')).toEqual(empty);
+    expect(parseUpdateState('[1,2]')).toEqual(empty);
+  });
+
+  it('drops invalid fields instead of trusting them', () => {
+    expect(
+      parseUpdateState(
+        JSON.stringify({ lastCheckAt: -5, seenVersion: 'x', firstSeenAt: 'now' }),
+      ),
+    ).toEqual({ lastCheckAt: 0, seenVersion: '', firstSeenAt: 0 });
   });
 });

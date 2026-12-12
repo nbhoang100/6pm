@@ -1,6 +1,7 @@
 import * as Application from 'expo-application';
 import Constants from 'expo-constants';
 import { usePathname } from 'expo-router';
+import * as SecureStore from 'expo-secure-store';
 import {
   createContext, useContext, useCallback,
   useEffect, useRef, useState, type ReactNode,
@@ -20,10 +21,13 @@ import { Symbol } from '../../ui/icons/symbol';
 import { body, mono } from '../../ui/type/fonts';
 import { SettingRow } from '../settings/setting-rows';
 import {
-  fetchRelease, isNewerVersion, RELEASE_PAGE,
-  resolveInstalledVersion,
-  type AppRelease,
+  fetchRelease, isNewerVersion, parseUpdateState, RELEASE_PAGE,
+  resolveInstalledVersion, shouldCheckForUpdate, updateRequirement,
+  EMPTY_UPDATE_STATE,
+  type AppRelease, type UpdateRequirement, type UpdateState,
 } from './update-service';
+
+const UPDATE_STATE_KEY = 'spendmate.updateState.v1';
 
 export function installedVersion(): string {
   return resolveInstalledVersion(
@@ -57,8 +61,32 @@ export function UpdateHost({
   const current = installedVersion();
 
   const [release, setRelease] = useState<AppRelease | null>(null);
+  const [requirement, setRequirement] =
+    useState<UpdateRequirement>('optional');
   const [checking, setChecking] = useState(false);
   const busy = useRef(false);
+  const stored = useRef<UpdateState | null>(null);
+
+  const loadStored = useCallback(async (): Promise<UpdateState> => {
+    if (stored.current !== null) return stored.current;
+    let state = EMPTY_UPDATE_STATE;
+    try {
+      state = parseUpdateState(
+        await SecureStore.getItemAsync(UPDATE_STATE_KEY),
+      );
+    } catch {
+      // Unreadable state is no state: the check proceeds and nothing blocks.
+    }
+    stored.current = state;
+    return state;
+  }, []);
+
+  const saveStored = useCallback((state: UpdateState) => {
+    stored.current = state;
+    SecureStore.setItemAsync(UPDATE_STATE_KEY, JSON.stringify(state)).catch(
+      () => undefined,
+    );
+  }, []);
 
   const check = useCallback(async (manual: boolean) => {
     if (Platform.OS !== 'ios' || busy.current) return;
@@ -76,12 +104,35 @@ export function UpdateHost({
       if (!mounted.current) return;
       setChecking(true);
 
+      const state = await loadStored();
+      const now = Date.now();
+      // Automatic checks run at most once a day, unless a newer version is already
+      // pending: then each launch re-checks so the grace period can take effect.
+      const pending =
+        state.seenVersion !== '' &&
+        isNewerVersion(state.seenVersion, current);
+      if (!manual && !pending && !shouldCheckForUpdate(now, state.lastCheckAt)) {
+        return;
+      }
+
       const latest = await fetchRelease();
+      const checkedAt = Date.now();
+      const firstSeenAt =
+        state.seenVersion === latest.version && state.firstSeenAt > 0
+          ? state.firstSeenAt
+          : checkedAt;
+      saveStored({
+        lastCheckAt: checkedAt,
+        seenVersion: latest.version,
+        firstSeenAt,
+      });
 
       if (!mounted.current || AppState.currentState !== 'active') return;
       if (!manual && pathRef.current !== '/') return;
 
-      if (isNewerVersion(latest.version, current)) {
+      const next = updateRequirement(latest, current, checkedAt, firstSeenAt);
+      if (next !== 'none') {
+        setRequirement(next);
         setRelease(latest);
       } else if (manual) {
         toast(t('update.current'));
@@ -92,7 +143,7 @@ export function UpdateHost({
       busy.current = false;
       if (mounted.current) setChecking(false);
     }
-  }, [current, t, toast]);
+  }, [current, t, toast, loadStored, saveStored]);
 
   useEffect(() => {
     if (!ready || pathname !== '/' || __DEV__ || Platform.OS !== 'ios') return;
@@ -125,8 +176,9 @@ export function UpdateHost({
     if (!release) return;
 
     try {
-      // The blocking screen stays up on return from the browser: the update is
-      // not done until the new version is actually installed.
+      // The update screen stays up on return from the browser: the update is
+      // not done until the new version is actually installed. While it is still
+      // optional it can be dismissed with "Later" instead.
       await Linking.openURL(RELEASE_PAGE);
     } catch {
       toast(t('update.failed'));
@@ -175,9 +227,13 @@ export function UpdateHost({
                 color: palette.ink,
                 textAlign: 'center',
               }}>
-                {language === 'vi'
-                  ? 'Cần cập nhật SpendMate'
-                  : 'SpendMate needs an update'}
+                {requirement === 'required'
+                  ? language === 'vi'
+                    ? 'Cần cập nhật SpendMate'
+                    : 'SpendMate needs an update'
+                  : language === 'vi'
+                    ? 'Có bản SpendMate mới'
+                    : 'A new SpendMate is available'}
               </Text>
 
               <Text style={{
@@ -186,9 +242,13 @@ export function UpdateHost({
                 textAlign: 'center',
                 lineHeight: 20,
               }}>
-                {language === 'vi'
-                  ? 'Bản bạn đang dùng đã cũ. Cập nhật lên bản mới nhất để tiếp tục dùng app.'
-                  : 'Your version is out of date. Update to the latest version to keep using the app.'}
+                {requirement === 'required'
+                  ? language === 'vi'
+                    ? 'Bản bạn đang dùng đã cũ. Cập nhật lên bản mới nhất để tiếp tục dùng app.'
+                    : 'Your version is out of date. Update to the latest version to keep using the app.'
+                  : language === 'vi'
+                    ? 'Cập nhật ngay để dùng bản mới nhất, hoặc để sau vài ngày nữa cũng được.'
+                    : 'Update now to get the latest version, or leave it for a few days.'}
               </Text>
 
               <View>
@@ -297,15 +357,40 @@ export function UpdateHost({
                 </Text>
               </PressScale>
 
-              <Text style={{
-                ...body(12.5),
-                color: palette.inkSoft,
-                textAlign: 'center',
-              }}>
-                {language === 'vi'
-                  ? '🔒 Không có nút bỏ qua — chưa cập nhật thì chưa vào được app.'
-                  : '🔒 No skip button — you can’t use the app until you update.'}
-              </Text>
+              {requirement === 'optional' ? (
+                <PressScale
+                  accessibilityRole="button"
+                  onPress={() => setRelease(null)}
+                  style={{
+                    minHeight: 52,
+                    borderRadius: 13,
+                    borderWidth: 1,
+                    borderColor: '#E9DFC9',
+                    backgroundColor: '#FFFDF6',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    padding: 12,
+                  }}
+                >
+                  <Text style={{
+                    ...body(15.5, 700),
+                    color: palette.ink,
+                    textAlign: 'center',
+                  }}>
+                    {language === 'vi' ? 'Để sau' : 'Later'}
+                  </Text>
+                </PressScale>
+              ) : (
+                <Text style={{
+                  ...body(12.5),
+                  color: palette.inkSoft,
+                  textAlign: 'center',
+                }}>
+                  {language === 'vi'
+                    ? '🔒 Đã hết thời gian ân hạn — cập nhật xong mới vào được app.'
+                    : '🔒 The grace period is over — update to keep using the app.'}
+                </Text>
+              )}
             </View>
           </ScrollView>
         </View>

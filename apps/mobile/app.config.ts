@@ -200,8 +200,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         ]
       : [],
 
-    usesAppleSignIn: false,
-
     entitlements: {
       'com.apple.security.application-groups': [
         variant.appGroup,
@@ -375,8 +373,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         granularPermissions: ['photo'],
       },
     ],
-
-    'expo-apple-authentication',
 
     './plugins/with-extension-versions',
 

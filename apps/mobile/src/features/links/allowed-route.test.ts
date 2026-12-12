@@ -41,10 +41,8 @@ describe('routes an external link may open', () => {
     );
   });
 
-  it('opens a shared-pot invite with a sane code only', () => {
-    expect(allowedRoute('/together/AbC-123_x').route).toBe(
-      '/together/AbC-123_x',
-    );
+  it('sends a shared-pot invite Home now that together is gone', () => {
+    expect(allowedRoute('/together/AbC-123_x').route).toBe('/');
     expect(allowedRoute('/together/..%2Fsettings').route).toBe('/');
     expect(allowedRoute('/together/').route).toBe('/');
   });

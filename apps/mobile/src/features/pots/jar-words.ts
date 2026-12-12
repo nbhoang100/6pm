@@ -58,12 +58,6 @@ export function listLine(
   now: string,
 ): { readonly text: string; readonly tone: 'soft' | 'warm' | 'full' } {
   const short = (n: number) => format.money.short(n);
-  if (jar.kind === 'shared') {
-    return {
-      text: t('pots.list.shared', { name: jar.partnerName ?? jar.partnerInitial }),
-      tone: 'soft',
-    };
-  }
   const state = stateLine(jar, t, format, now);
   if (state) return state;
   const date = jar.pot.neededBy === null ? null : format.month(jar.pot.neededBy, now);
@@ -120,9 +114,8 @@ export function savedWords(
   money: MoneyFormat,
   t: I18n['t'],
 ): { readonly saved: string; readonly of: string } {
-  const m = jar.kind === 'shared' ? jar.money : money;
   return {
-    saved: m.short(jar.saved),
-    of: jar.target > 0 ? t('pots.list.of', { amount: m.short(jar.target) }) : '',
+    saved: money.short(jar.saved),
+    of: jar.target > 0 ? t('pots.list.of', { amount: money.short(jar.target) }) : '',
   };
 }

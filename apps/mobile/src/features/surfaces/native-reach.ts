@@ -22,8 +22,6 @@ export interface NativeReach {
    * tiles (no Lock Screen).
    */
   readonly homeWidgets: boolean;
-  /** Sign in with Apple, which Budget together pairs with. */
-  readonly appleSignIn: boolean;
   /**
    * Bank and wallet alerts: iOS 27's Shortcuts automation on an app's notifications, running the
    * "Catch a bank alert" action of a build that has it; on Android, the notification listener,
@@ -55,7 +53,6 @@ export const nativeReach: NativeReach = {
   wallet: ios,
   widgets: ios && surfaces !== null,
   homeWidgets: surfaces !== null,
-  appleSignIn: ios,
   bankAlerts,
   alertListener: !ios && bankAlerts,
   backTap: iosVersion() >= 18,

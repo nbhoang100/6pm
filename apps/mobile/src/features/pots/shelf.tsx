@@ -24,7 +24,6 @@ import { PressScale } from '../../ui/primitives/press-scale';
 import { useTheme } from '../../ui/theme/theme';
 import { body, tabular } from '../../ui/type/fonts';
 import { HEADING_BREAKS, headingWords, useWordFit } from '../../ui/type/word-fit-text';
-import { sharedPotRoute } from '../together/shared-jar';
 import { Jar } from './jar';
 import { alpha } from './jar-colours';
 import { flyFrom, takeLanding, useJarAwayStyle } from './jar-flight';
@@ -56,7 +55,7 @@ const HELD = { ...body(11), ...tabular };
 
 /**
  * The jar shelf on Today, under tonight's card (Pots canvas, A1): "Pots" and what goes into jars
- * each payday, then one row of small jars, Future you first, one's own, then the shared ones, and
+ * each payday, then one row of small jars, Future you first, then one's own, and
  * New jar at the end, an empty jar at their size. It never collapses; past five jars it scrolls and snaps. Tap a jar and
  * it grows into its page.
  */
@@ -155,13 +154,9 @@ function ShelfCell({
   const jarView = useRef<ComponentRef<typeof View>>(null);
   const onOpen = useCallback(() => {
     haptics.tap();
-    if (jar.kind === 'shared') {
-      router.push(sharedPotRoute(jar.id));
-      return;
-    }
     flyFrom(jar.id, jarView.current, () => router.push(potRoute(jar.id)));
-  }, [jar.kind, jar.id, router]);
-  const money = jar.kind === 'shared' ? jar.money : home;
+  }, [jar.id, router]);
+  const money = home;
   const awayStyle = useJarAwayStyle(jar.id);
 
   // A jar New jar just started drops in after the sheet has gone, with the jarIn curve.
@@ -194,7 +189,6 @@ function ShelfCell({
       : { opacity: 1, transform: [{ translateY: 4 - 4 * a }, { scale: 1.04 - 0.04 * a }] };
   });
 
-  const own = jar.kind === 'own' ? jar : null;
   // One word with nowhere to break: a second line would cut it in two, so it shrinks to its line.
   const oneWord = wordsToMeasure(jar.name) === jar.name;
   // A word too wide for the cell's line shrinks the name until it fits (`useWordFit`), with a
@@ -221,14 +215,10 @@ function ShelfCell({
               height={JAR_H}
               hue={jar.pot.hue}
               icon={jar.pot.icon}
-              futureYou={own?.futureYou ?? false}
+              futureYou={jar.futureYou}
               level={jar.level}
-              state={own?.state ?? 'normal'}
-              partner={
-                jar.kind === 'shared'
-                  ? { initial: jar.partnerInitial, level: jar.partnerLevel }
-                  : null
-              }
+              state={jar.state}
+              partner={null}
               ringColor={palette.sheet}
             />
           </Animated.View>

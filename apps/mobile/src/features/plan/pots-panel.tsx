@@ -15,7 +15,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { isFutureYouPot, newJarLocked, sharedPotProgress, type SharedPot } from '@6pm/domain';
+import { isFutureYouPot, newJarLocked } from '@6pm/domain';
 import { springs } from '@6pm/theme';
 
 import { useI18n } from '../../i18n/i18n';
@@ -29,9 +29,6 @@ import { flyFrom, useJarAwayStyle } from '../pots/jar-flight';
 import { NewJarItem } from '../pots/jar-outline';
 import { jarName } from '../pots/jar-name';
 import { useEntitlement } from '../purchases/purchases-provider';
-import { sharedPotRoute } from '../together/shared-jar';
-import { useTogether } from '../together/together-provider';
-import { initialOf, partnerOf } from '../together/together-state';
 import { planRoutes } from './plan-routes';
 import type { PlanJarView } from './plan-view';
 import type { SplitColours } from './split-colours';
@@ -59,13 +56,13 @@ interface Cell {
   readonly partner: { readonly initial: string; readonly level: number } | null;
   readonly chip: string | null;
   readonly route: Href;
-  /** One's own jar grows out of its cell into its page; a shared one opens its sheet. */
+  /** One's own jar grows out of its cell into its page. */
   readonly own: boolean;
 }
 
 /**
- * Pots: every jar three to a row in shelf order, Future you first, then the jars shared with a
- * partner (their initial on the glass), and last an empty jar with a "+" that starts a new one (the
+ * Pots: every jar three to a row in shelf order, Future you first, and last an empty jar with a
+ * "+" that starts a new one (the
  * Max sheet past the free jars). The day after payday Future you fills first, the others 90 ms
  * apart, and Future you's "+2,1tr" stays for the day.
  */
@@ -87,8 +84,6 @@ export function PotsPanel({
   const money = useMoneyFormat();
   const router = useRouter();
   const { max } = useEntitlement();
-  const { state } = useTogether();
-  const partner = partnerOf(state);
   const own: Cell[] = jars.map((j) => {
     const level = jarLevel(j.saved, j.pot.goal);
     const before = Math.max(0, j.saved - j.setAside);
@@ -115,35 +110,7 @@ export function PotsPanel({
       own: true,
     };
   });
-  const shared: Cell[] =
-    state.me === null ? [] : (state.pair?.pots ?? []).map((pot) => sharedCell(pot));
-  function sharedCell(pot: SharedPot): Cell {
-    const ids = partner === null ? [state.me?.id ?? ''] : [state.me?.id ?? '', partner.id];
-    const progress = sharedPotProgress(pot.goal, pot.contributions, ids);
-    const theirs = partner === null ? 0 : (progress.byMember[partner.id] ?? 0);
-    const level = jarLevel(progress.saved, pot.goal);
-    const name = partner?.name ?? t('together.partner');
-    return {
-      key: `shared:${pot.id}`,
-      name: pot.name,
-      each: t('potsPlan.pots.with', { name: initialOf(name) }),
-      hue: pot.hue,
-      icon: pot.icon,
-      futureYou: false,
-      level,
-      from: level,
-      target: pot.goal > 0,
-      state: progress.full ? 'full' : 'normal',
-      partner:
-        partner === null
-          ? null
-          : { initial: initialOf(name), level: pot.goal > 0 ? theirs / pot.goal : 0 },
-      chip: null,
-      route: sharedPotRoute(pot.id),
-      own: false,
-    };
-  }
-  const cells = [...own, ...shared];
+  const cells = own;
   return (
     <View
       style={{

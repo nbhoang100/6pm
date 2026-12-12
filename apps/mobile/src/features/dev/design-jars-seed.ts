@@ -12,15 +12,12 @@ import {
   payCycleOn,
   type LocalDate,
   type PotRow,
-  togetherStateSchema,
-  type TogetherState,
 } from '@6pm/domain';
 import { t, type Language } from '@6pm/i18n';
 
 import { JAR_ASKS_KEY, markHandTake } from '../../data/jar-asks';
 import type { MoneyStore } from '../../data/money-store';
 import { readPlan, writePlan } from '../../data/plan-settings';
-import { TOGETHER_CACHE_KEY } from '../together/together-state';
 import { seasonMonthAfter } from './design-friday-fixture';
 import { FRIDAY_NAMES } from './design-friday-locales';
 import { SEED_NAMES } from './design-seed-names';
@@ -32,7 +29,7 @@ import { seasonHeld, seedPricesIn } from './design-seed-prices';
  * the plan's currency (`SEED_NAMES`, `SEED_PRICES`): in đồng they are the canvases' own.
  * - `shelf`: Future you (18,9tr), the season's jar (Tết, dated by the month it really falls in),
  *   the trip (Đà Lạt, due this month), Rainy day (each payday), a 2.1 goal still on the slice, a
- *   jar filled by hand, and a jar shared with a partner.
+ *   jar filled by hand.
  * - `due`: the shelf, with two spends waiting for tonight's close in the trip's month (the 1,2tr
  *   hotel, and a 7tr flight bigger than the jar), the trip armed by a bus taken from it by hand
  *   yesterday, and Rainy day full for the ready moment.
@@ -40,9 +37,6 @@ import { seasonHeld, seedPricesIn } from './design-seed-prices';
  * - `first`: a first month with Future you, two bills and what went before 6pm.
  */
 export type JarsSeed = 'shelf' | 'due' | 'payday' | 'tomorrow' | 'over' | 'first';
-
-const B_ID = 'dev-partner-b';
-const ME_ID = 'dev-me';
 
 export async function seedDesignJars(
   store: MoneyStore,
@@ -192,51 +186,6 @@ export async function seedDesignJars(
       jars.bike.held,
     );
   });
-
-  // A jar shared with a partner, as Budget together last heard from the server.
-  const shared: TogetherState = {
-    me: { id: ME_ID, name: names.me },
-    pair: {
-      id: 'dev-pair',
-      members: [
-        { id: ME_ID, name: names.me },
-        { id: B_ID, name: names.partner },
-      ],
-      pots: [
-        {
-          id: '0d0e0f10-0000-4000-8000-00000000a001',
-          name: names.home,
-          icon: 'home',
-          hue: 25,
-          goal: jars.home.goal,
-          neededBy: null,
-          currency: currency.code,
-          createdBy: B_ID,
-          createdAt: made(3),
-          contributions: [
-            {
-              id: '0d0e0f10-0000-4000-8000-00000000c001',
-              memberId: ME_ID,
-              amount: jars.home.mine,
-              addedAt: made(2),
-            },
-            {
-              id: '0d0e0f10-0000-4000-8000-00000000c002',
-              memberId: B_ID,
-              amount: jars.home.theirs,
-              addedAt: made(2),
-            },
-          ],
-        },
-      ],
-    },
-  };
-  if (state !== 'first' && togetherStateSchema.safeParse(shared).success) {
-    await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', [
-      TOGETHER_CACHE_KEY,
-      JSON.stringify(shared),
-    ]);
-  }
 
   // Tonight's close in the trip's month: the hotel the jar covers, and a flight bigger than it.
   // The trip is armed for the question: the bus there was taken from it by hand yesterday.

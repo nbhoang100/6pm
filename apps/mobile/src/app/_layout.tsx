@@ -18,7 +18,6 @@ import { applyAiModeToCrashReports } from '../features/privacy/crash-reports';
 import { AiModeSync } from '../features/privacy/use-ai-mode';
 import { PurchasesProvider } from '../features/purchases/purchases-provider';
 import { useTodayArrival } from '../features/rating/today-arrival';
-import { TogetherProvider } from '../features/together/together-provider';
 import { I18nProvider } from '../i18n/i18n';
 import { FoldProvider, useFold, useFoldForm } from '../ui/layout/fold';
 import { SystemBars } from '../ui/layout/system-bars';
@@ -119,10 +118,6 @@ function Screens() {
         <Stack.Screen name="notifications" options={takeover} />
         <Stack.Screen name="privacy" options={takeover} />
         <Stack.Screen name="import" options={sheet} />
-        <Stack.Screen name="together/index" options={edgeSheet} />
-        <Stack.Screen name="together/[code]" options={edgeSheet} />
-        <Stack.Screen name="shared-pot/[id]" options={edgeSheet} />
-        <Stack.Screen name="new-shared-pot" options={sheet} />
         <Stack.Screen name="(dev)/tools" options={sheet} />
       </Stack>
     </>
@@ -160,11 +155,9 @@ function RootLayout() {
                         <PlanTheme>
                           <ToastHost>
                             <UpdateHost>
-                            <TogetherProvider>
-                              <UndoHost>
-                                <Screens />
-                              </UndoHost>
-                            </TogetherProvider>
+                            <UndoHost>
+                              <Screens />
+                            </UndoHost>
                             <ReminderTap />
                             <SurfacesSync />
                             <ImportRepairSync />

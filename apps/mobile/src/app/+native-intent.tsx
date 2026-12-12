@@ -13,7 +13,7 @@ import { stripAppPrefix } from '../features/links/strip-app-prefix';
  * (`/app/r/<channel>?code=<code>`, which the site hands an Android phone) opens the Max
  * sheet with its channel and code. Every other external link goes through the allowlist
  * (`allowed-route`): Home (optionally a tab or Settings panel, as the widgets link), scan,
- * quick-add and a shared-pot invite; anything else lands on Home. A tab/panel link also asks
+ * quick-add; anything else lands on Home. A tab/panel link also asks
  * Home/Settings, if already open, to turn to it: the same link twice would otherwise change
  * nothing the router sees.
  */

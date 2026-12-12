@@ -15,8 +15,6 @@ import {
  *   (`/?tab=settings&panel=widget`) — the widgets.
  * - `/scan` and `/quick-add` — the widgets and Live Activity. Query strings are
  *   dropped, except a well-formed `day` on quick-add.
- * - `/together/<code>` — a shared-pot invite. Together is being removed (6.0.7
- *   stage 9); delete this entry with it.
  * The Max code link and a shared file are mapped by `+native-intent` itself, which
  * constructs those routes from validated parts rather than passing a path through.
  */
@@ -80,11 +78,6 @@ export function allowedRoute(path: string): AllowedRoute {
       tab: null,
       panel: null,
     };
-  }
-
-  const invite = /^\/together\/([A-Za-z0-9_-]{1,64})$/.exec(pathname);
-  if (invite) {
-    return { route: `/together/${invite[1]}`, tab: null, panel: null };
   }
 
   return HOME;

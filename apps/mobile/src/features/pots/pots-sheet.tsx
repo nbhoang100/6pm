@@ -22,7 +22,6 @@ import { EdgeSheetScroll, edgeSheetRoot, FittedSheet } from '../../ui/navigation
 import { PressScale } from '../../ui/primitives/press-scale';
 import { useTheme } from '../../ui/theme/theme';
 import { body, display, leading, tabular } from '../../ui/type/fonts';
-import { sharedPotRoute } from '../together/shared-jar';
 import { Jar } from './jar';
 import { alpha, FULL_TEXT, jarColours, PAST_DATE_WARM } from './jar-colours';
 import { NewJarItem } from './jar-outline';
@@ -213,15 +212,13 @@ function PotRow({ jar, first }: { readonly jar: ShelfJar; readonly first: boolea
   const awayStyle = useJarAwayStyle(jar.id);
   const line = listLine(jar, t, format, now);
   const amounts = savedWords(jar, money, t);
-  const own = jar.kind === 'own' ? jar : null;
   return (
     <PressScale
       accessibilityRole="button"
       highlight
       onPress={() => {
         haptics.tap();
-        if (jar.kind === 'shared') router.push(sharedPotRoute(jar.id));
-        else flyFrom(jar.id, jarView.current, () => router.push(potRoute(jar.id)), origin);
+        flyFrom(jar.id, jarView.current, () => router.push(potRoute(jar.id)), origin);
       }}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14 }}
     >
@@ -232,14 +229,10 @@ function PotRow({ jar, first }: { readonly jar: ShelfJar; readonly first: boolea
             height={42}
             hue={jar.pot.hue}
             icon={jar.pot.icon}
-            futureYou={own?.futureYou ?? false}
+            futureYou={jar.futureYou}
             level={jar.level}
-            state={own?.state ?? 'normal'}
-            partner={
-              jar.kind === 'shared'
-                ? { initial: jar.partnerInitial, level: jar.partnerLevel }
-                : null
-            }
+            state={jar.state}
+            partner={null}
             ringColor={palette.cell}
             plain
           />

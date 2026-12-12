@@ -1,7 +1,7 @@
 import { getLocales } from 'expo-localization';
 import { useRouter } from 'expo-router';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Linking, Modal, Platform, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Modal, Platform, Text, View } from 'react-native';
 import Animated, { type AnimatedRef } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -313,28 +313,32 @@ export function SettingsContent({
     if (deleting) return;
     haptics.tap();
     setDeleting(true);
-    // The server copy goes first, while the key that names it is still on the phone.
-    deleteBackup()
-      .then(() => actions.deleteAll())
-      .then(() => {
-        // The data is gone: what follows must not turn a finished delete into an error.
-        setLanguage(null);
-        void cancelCloseReminder().catch(() => undefined);
-        // The capture log holds the words every catch was read from: it goes with the rest.
-        void deviceCaptureLog.turnOff().catch(() => undefined);
-        // So do the alerts still waiting for their second reading, with their words.
-        void deviceAlertReadsWaiting.clear().catch(() => undefined);
-        // And where a Max code link brought the phone from.
-        void deviceMaxChannel.forget().catch(() => undefined);
-        return Promise.all([
-          lookStore.reload(),
-          companionStore.reload(),
-          reloadNotificationSettings(store.db),
-        ]).catch(() => undefined);
-      })
-      .then(() => router.dismissTo('/'))
-      .catch(() => toast(t('settings.deleteFailed')))
-      .finally(() => setDeleting(false));
+    // Let the deleting state (spinner on the button) draw before the heavy delete
+    // starts, so the tap does not freeze on the confirmation sheet.
+    setTimeout(() => {
+      // The server copy goes first, while the key that names it is still on the phone.
+      deleteBackup()
+        .then(() => actions.deleteAll())
+        .then(() => {
+          // The data is gone: what follows must not turn a finished delete into an error.
+          setLanguage(null);
+          void cancelCloseReminder().catch(() => undefined);
+          // The capture log holds the words every catch was read from: it goes with the rest.
+          void deviceCaptureLog.turnOff().catch(() => undefined);
+          // So do the alerts still waiting for their second reading, with their words.
+          void deviceAlertReadsWaiting.clear().catch(() => undefined);
+          // And where a Max code link brought the phone from.
+          void deviceMaxChannel.forget().catch(() => undefined);
+          return Promise.all([
+            lookStore.reload(),
+            companionStore.reload(),
+            reloadNotificationSettings(store.db),
+          ]).catch(() => undefined);
+        })
+        .then(() => router.dismissTo('/'))
+        .catch(() => toast(t('settings.deleteFailed')))
+        .finally(() => setDeleting(false));
+    }, 80);
   };
 
   const openCategories = () => pushPanel('categories');
@@ -620,7 +624,9 @@ export function SettingsContent({
         <PressScale
           accessibilityRole="button"
           accessibilityState={{ busy: deleting }}
-          onPress={() => setSheet('delete')}
+          onPress={() => {
+            if (!deleting) setSheet('delete');
+          }}
           style={{
             marginTop: 22,
             height: 56,
@@ -628,11 +634,14 @@ export function SettingsContent({
             backgroundColor: pal.surface,
             borderWidth: 1,
             borderColor: pal.line,
+            flexDirection: 'row',
+            gap: 10,
             alignItems: 'center',
             justifyContent: 'center',
             boxShadow: '0 4px 16px rgba(120,80,10,.05)',
           }}
         >
+          {deleting ? <ActivityIndicator size="small" color={pal.red} /> : null}
           <Text style={{ ...body(15.5, 800), color: pal.red }}>{t('settings.deleteAll')}</Text>
         </PressScale>
 

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import Animated, { Easing, Keyframe } from 'react-native-reanimated';
 
-import { thankYouCard, type ThankYouCard } from '@6pm/domain';
+import { localDateOf, thankYouCard, type OwedRow, type ThankYouCard } from '@6pm/domain';
+import { curves } from '@6pm/theme';
 
 import { useMoney, useMoneyStore } from '../../../data/money-provider';
 import { readReceivingAccount } from '../../../data/receiving-account';
@@ -12,8 +13,6 @@ import { PaperEdge } from '../../../ui/paper-edge';
 import { display, mono } from '../../../ui/type/fonts';
 import { HEADING_BREAKS, headingWords } from '../../../ui/type/word-fit-text';
 import { useDiaryDates } from '../../diary/diary-dates';
-import { stampIn } from '../../owed/owed-motion';
-import { askedOn } from '../../owed/request-words';
 import { defineCard, type CardLayoutProps } from './card-definition';
 import {
   CardCompanion,
@@ -26,6 +25,22 @@ import {
 } from './card-parts';
 import { CARD_WIDTH, cardHeight } from './card-size';
 import { companionLine, TappableAmount } from './income-parts';
+
+/** The PAID stamp pressing down: (.3, 1.5, .5, 1), 500 ms, as the close stamps KEEP. */
+const stampIn = new Keyframe({
+  0: { opacity: 0, transform: [{ rotate: '-16deg' }, { scale: 2.2 }] },
+  60: {
+    opacity: 1,
+    transform: [{ rotate: '-8deg' }, { scale: 0.94 }],
+    easing: Easing.bezier(...curves.jarCheck),
+  },
+  100: { opacity: 0.92, transform: [{ rotate: '-8deg' }, { scale: 1 }] },
+}).duration(500);
+
+/** The day a request was asked, as the phone's calendar has it. */
+function askedOn(row: Pick<OwedRow, 'askedAt' | 'day'>) {
+  return row.askedAt ? localDateOf(new Date(row.askedAt)) : row.day;
+}
 
 export interface ThanksCardData {
   readonly card: ThankYouCard;

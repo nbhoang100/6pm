@@ -17,7 +17,6 @@ import { useMoneyFormat } from '../../money/use-money-format';
 import { haptics } from '../../ui/haptics';
 import { useCompanionToast } from '../companion/use-companion-toast';
 import { jarName } from '../pots/jar-name';
-import { RequestQuestionStep } from '../owed/request-question';
 import { BonusQuestionStep } from './close-bonus-question';
 import { WorkQuestionStep } from './close-work-question';
 import { useCloseMoney } from './use-close-money';
@@ -55,18 +54,8 @@ export function MoneyQuestionStep({
   const spend = card ? queue.find((s) => s.id === card.id) : undefined;
   const ask = card ? asks[card.id] : undefined;
   if (!card || !spend || !ask || !snap.plan) return null;
-  // A request to be paid: found by its code (7d), or matched by hand (7e).
-  if (ask.kind === 'request' || ask.kind === 'byHand') {
-    return (
-      <RequestQuestionStep
-        key={card.id}
-        spend={spend}
-        ask={ask}
-        run={run}
-        onAnswer={(yes) => dispatch({ type: 'answerMoney', id: card.id, yes })}
-      />
-    );
-  }
+  // Requests to be paid went with owed/split (6.0.7 stage 10); no step answers them.
+  if (ask.kind === 'request' || ask.kind === 'byHand') return null;
   const { plan } = snap;
   const locale = localeOf(language);
   const clock = (at: string) =>

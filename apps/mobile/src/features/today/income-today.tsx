@@ -11,7 +11,6 @@ import {
 import type { MoneySnapshot } from '../../data/money-store';
 import { useI18n } from '../../i18n/i18n';
 import { useMoneyFormat } from '../../money/use-money-format';
-import { useOwed } from '../owed/use-owed';
 import {
   coverRulerOf,
   incomePlanOf,
@@ -54,7 +53,6 @@ export function useIncomeToday(snap: MoneySnapshot, day: DailyNumber): IncomeTod
   const i18n = useI18n();
   const { t, weekdayDayShort } = i18n;
   const money = useMoneyFormat();
-  const { people } = useOwed();
   const plan = useMemo(() => incomePlanOf(snap), [snap]);
   return useMemo((): IncomeToday => {
     // One line under the meter, never two: the ruler, then a seller's takings, then the pay.
@@ -74,17 +72,6 @@ export function useIncomeToday(snap: MoneySnapshot, day: DailyNumber): IncomeTod
     const landings = plan.landings.filter((l) => l.work !== true);
     // The ruler is for money that lands from others; a seller's own takings have their line.
     const lands = (snap.plan?.incomes ?? []).some((i) => i.amount <= 0 && i.fromWork !== true);
-    // The oldest unpaid request: the person whose earliest open line is earliest.
-    const firstDay = (p: (typeof people)[number]) =>
-      p.lines.reduce((a, l) => (l.day < a ? l.day : a), p.lines[0]?.day ?? '');
-    const oldest = people.reduce<(typeof people)[number] | null>(
-      (a, p) => (a === null || firstDay(p) < firstDay(a) ? p : a),
-      null,
-    );
-    const owes =
-      oldest?.name != null
-        ? ` ${t('companion.income.owes', { name: oldest.name, amount: money.short(oldest.total) })}`
-        : '';
     if (view.state !== 'landed') {
       const next = view.nextNeed;
       const bill = next?.index == null ? undefined : snap.bills[next.index];
@@ -116,9 +103,9 @@ export function useIncomeToday(snap: MoneySnapshot, day: DailyNumber): IncomeTod
             named: setAsideNamed(view),
           })
         : ruler !== null && ruler.covered < LOW_DAYS
-          ? `${t('companion.income.low', { count: ruler.covered, date: to })}${owes}`
+          ? t('companion.income.low', { count: ruler.covered, date: to })
           : since !== null && since >= LOW_DAYS && ruler !== null
-            ? `${t('companion.income.quietDays', { count: since, date: to })}${owes}`
+            ? t('companion.income.quietDays', { count: since, date: to })
             : null;
     return {
       plan,
@@ -148,5 +135,5 @@ export function useIncomeToday(snap: MoneySnapshot, day: DailyNumber): IncomeTod
       gotPaid: false,
       say,
     };
-  }, [plan, snap, day.line, people, t, weekdayDayShort, money]);
+  }, [plan, snap, day.line, t, weekdayDayShort, money]);
 }

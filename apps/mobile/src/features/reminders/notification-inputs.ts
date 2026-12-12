@@ -11,7 +11,6 @@ import {
   monthlyIncomeOf,
   newYearJarOf,
   nextNewYearWindow,
-  owedByPerson,
   paydayPreview,
   planReminders,
   receiptBankOf,
@@ -30,7 +29,6 @@ import type {
   NotificationMemory,
   NotificationSettings,
 } from '../../data/notification-settings';
-import { openOwedOf, owedLineOf } from '../../data/owed-actions';
 import { joinedAnswersOf, planCurrencyCode } from '../../data/plan-settings';
 
 const WATCHED_WAYS = ['alert', 'applePay'] as const;
@@ -43,7 +41,6 @@ export function waitingMoneyOf(
   const { plan } = snapshot;
   if (plan === null) return [];
 
-  const owed = openOwedOf(snapshot).map(owedLineOf);
   const jar = newYearJarOf(snapshot.pots);
   const window =
     tradition === null
@@ -68,7 +65,7 @@ export function waitingMoneyOf(
           anchor: plan.payday,
           cycle: snapshot.cycle,
           spends: [],
-          owed,
+          owed: [],
           season: {
             window,
             jar:
@@ -257,27 +254,6 @@ export function plannedNotifications(input: {
     yearCard: YEAR_CARD,
   };
 
-  const people = owedByPerson(
-    openOwedOf(snapshot).map(owedLineOf),
-  );
-
-  const keyOf = new Map(
-    people.flatMap((p) =>
-      p.lines.map((l) => [l.id, p] as const),
-    ),
-  );
-
-  const owed = openOwedOf(snapshot).map((row) => {
-    const person = keyOf.get(row.id);
-
-    return {
-      key: person?.key ?? `line:${row.id}`,
-      name: person?.name ?? row.name,
-      amount: row.amount,
-      remindAt: row.remindAt,
-    };
-  });
-
   return planReminders({
     now: input.now,
     on: {
@@ -290,7 +266,7 @@ export function plannedNotifications(input: {
     ),
     news,
     payday: paydayNoticeOf(snapshot)?.on ?? null,
-    owed,
+    owed: [],
     quietWays: input.quietWays,
   }).filter((notice) => notice.kind !== 'close');
 }

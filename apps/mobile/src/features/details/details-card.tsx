@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
@@ -26,7 +25,6 @@ import { useClock } from '../../ui/theme/clock';
 import { useTheme } from '../../ui/theme/theme';
 import { body } from '../../ui/type/fonts';
 import { useRunAction } from '../companion/use-run-action';
-import { useOwed } from '../owed/use-owed';
 import { FromJarRow } from './from-jar-row';
 import { useAutosavedNote, useAutosavedText } from './use-autosaved-note';
 import { WhenPicker } from './when-picker';
@@ -72,8 +70,6 @@ export function DetailsCard({
   const { t } = useI18n();
   const snap = useMoney();
   const { now } = useClock();
-  const router = useRouter();
-  const { rows: owedRows } = useOwed();
   const [merchant, setMerchant] = useState(spend.merchant);
   const [note, setNote] = useState(spend.note ?? '');
   const shop = useAutosavedText(spend.id, spend.merchant, 'merchant');
@@ -157,28 +153,6 @@ export function DetailsCard({
         onSelect: (key) => onUpdate({ forWork: key === 'work' }),
       },
     },
-    // Money in: what a client held back for tax (4c), and matching it to a request by hand (7e).
-    ...(spend.direction === 'in' && (spend.forWork || (spend.heldBack ?? 0) > 0)
-      ? [
-          {
-            key: 'heldBack',
-            label: t('request.diary.heldBack'),
-            value:
-              (spend.heldBack ?? 0) > 0 ? money.short(spend.heldBack ?? 0) : t('heldBack.nothing'),
-            onPress: () => router.push({ pathname: '/held-back', params: { id: spend.id } }),
-          },
-        ]
-      : []),
-    ...(spend.direction === 'in' && owedRows.some((r) => r.code != null)
-      ? [
-          {
-            key: 'match',
-            label: t('request.diary.match'),
-            value: '',
-            onPress: () => router.push({ pathname: '/match-request', params: { id: spend.id } }),
-          },
-        ]
-      : []),
     {
       key: 'bill',
       label: t('details.bill'),

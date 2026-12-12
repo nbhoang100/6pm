@@ -11,7 +11,7 @@ import { openMemoryDb } from '../features/backup/test/memory-db';
 import { buildSnapshot, restoreSnapshot } from './backup-snapshot';
 import { moneyActions } from './money-actions';
 import { createMoneyStore, type MoneyStore } from './money-store';
-import { openOwedOf, owedActions } from './owed-actions';
+import { openOwedOf } from './owed-actions';
 import { DEFAULT_PLAN, writePlan } from './plan-settings';
 import { readPayers, readRequestJobs, readWorkYearRows, requestActions } from './request-actions';
 
@@ -42,7 +42,6 @@ async function open(today = TODAY, db = openMemoryDb()) {
     store,
     db,
     money: moneyActions(store),
-    owed: owedActions(store),
     requests: requestActions(store),
   };
 }

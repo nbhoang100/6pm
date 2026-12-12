@@ -90,7 +90,7 @@ function WhereItLives({
  * number and the name, kept only on this phone. Above them, the strip friends will scan, redrawn on
  * every keystroke; under them, where it lives: kept here, never sent, moves nothing.
  */
-export function ReceivingAccountSheet({ then }: { readonly then?: string | undefined }) {
+export function ReceivingAccountSheet() {
   const router = useRouter();
   const store = useMoneyStore();
   const { palette } = useTheme();
@@ -137,13 +137,8 @@ export function ReceivingAccountSheet({ then }: { readonly then?: string | undef
   const bank = draft ? findBank(draft.bankId) : null;
   const preview = draft ? previewOf(draft) : null;
   const choices = (banks ?? []).map((b) => ({ key: b.id, label: b.shortName }));
-  // Opened by a first Ask: once the account can make a QR, Done goes on to that Ask.
   const done = () => {
     haptics.tick();
-    if (then && draft && preview && draft.name.trim() !== '') {
-      router.replace({ pathname: '/owed-ask', params: { key: then } });
-      return;
-    }
     router.back();
   };
 

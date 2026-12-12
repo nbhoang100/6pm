@@ -86,12 +86,6 @@ function Screens() {
         <Stack.Screen name="ask" options={pageSheet} />
         <Stack.Screen name="first-catch" options={takeover} />
         <Stack.Screen name="spend/[id]" options={edgeSheet} />
-        <Stack.Screen name="owed" options={edgeSheet} />
-        <Stack.Screen name="owed-ask" options={takeover} />
-        <Stack.Screen name="owed-request" options={edgeSheet} />
-        <Stack.Screen name="owed-remind" options={edgeSheet} />
-        <Stack.Screen name="match-request" options={edgeSheet} />
-        <Stack.Screen name="held-back" options={edgeSheet} />
         <Stack.Screen name="receiving-account" options={edgeSheet} />
         <Stack.Screen name="money-diary" options={sheet} />
         <Stack.Screen name="day" options={takeover} />

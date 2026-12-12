@@ -16,8 +16,6 @@ export type NotificationRoute =
   | '/close'
   | `/missed-day?day=${string}`
   | '/pots'
-  | '/owed'
-  | `/owed?ask=${string}`
   | `/capture-guide?source=${'alerts' | 'wallet'}`;
 
 /** The capture guide each watched way's set-up is in. */
@@ -30,24 +28,21 @@ const GUIDE_OF: Readonly<Record<string, 'alerts' | 'wallet'>> = {
  * Where tapping a notification leads. Tonight's close reminder opens the close when there is a
  * plan and today has not been closed yet. A reminder about an earlier day (left in Notification
  * Centre and tapped the morning after) opens that missed day while it is still open, never today's
- * close. Payday opens the jars; a reminder the person set opens who owes them, with the one
- * person's Ask ready; a way gone quiet opens its set-up. Anything else (the first catch, a day
+ * close. Payday opens the jars; a way gone quiet opens its set-up. Anything else (the first
+ * catch, a day
  * already closed, a phone not yet set up) just opens the app where it was.
  */
 export function routeForTappedNotification(
   identifier: string,
   _deliveredAt: Date,
   snapshot: Snapshot,
-  data: Readonly<Record<string, unknown>> = {},
+  _data: Readonly<Record<string, unknown>> = {},
 ): NotificationRoute | null {
   if (snapshot.plan === null) return null;
   if (identifier.startsWith('bill-remind:')) return '/fixed-bills';
   if (identifier.startsWith('payday:')) return '/pots';
-  if (identifier.startsWith('owed-remind:')) {
-    return typeof data.person === 'string' && data.person !== ''
-      ? `/owed?ask=${encodeURIComponent(data.person)}`
-      : '/owed';
-  }
+  // Owed reminders went with owed/split (6.0.7 stage 10): an old one just opens the app.
+  if (identifier.startsWith('owed-remind:')) return null;
   if (identifier.startsWith('capture-quiet:')) {
     const guide = GUIDE_OF[identifier.slice('capture-quiet:'.length)];
     return guide ? `/capture-guide?source=${guide}` : null;

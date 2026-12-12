@@ -1,7 +1,5 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { remindAtFor, splitEqually, VND } from '@6pm/domain';
-
 import { openMemoryDb } from '../backup/test/memory-db';
 import { moneyActions } from '../../data/money-actions';
 import { planActions } from '../../data/plan-actions';
@@ -10,7 +8,6 @@ import { kindOfNotification } from './notification-schedule';
 import { routeForTappedNotification } from './reminder-route';
 import { createMoneyStore, type MoneyStore } from '../../data/money-store';
 import { DEFAULT_NOTIFICATION_SETTINGS } from '../../data/notification-settings';
-import { owedActions } from '../../data/owed-actions';
 import { DEFAULT_PLAN, writePlan } from '../../data/plan-settings';
 import { memoryAfter, plannedNotifications, quietWaysOf } from './notification-inputs';
 
@@ -39,21 +36,31 @@ async function open() {
   });
   await store.load(TODAY);
   const money = moneyActions(store);
-  const owed = owedActions(store);
   const dinner = await money.addSpend({
-    amount: 600_000,
+    amount: 300_000,
     categoryId: 'food',
     merchant: 'Lẩu',
     source: 'manual',
     status: 'kept',
   });
-  const split = splitEqually(600_000, 2, VND);
-  await owed.splitSpend(
-    dinner.id,
-    { mine: split.mine, others: [{ name: 'Linh', amount: split.others[0] ?? 0 }] },
-    null,
-  );
-  return { store, owed };
+  // An old owed line with a reminder time, as old data carries it (owed/split went in 6.0.7).
+  const at = '2026-11-25T12:00:00.000Z';
+  await store.tables.owed.put({
+    id: 'owed-linh',
+    spendId: dinner.id,
+    name: 'Linh',
+    amount: 300_000,
+    day: TODAY,
+    sort: 1,
+    createdAt: at,
+    settledAt: null,
+    settledBy: null,
+    settledSpendId: null,
+    remindAt: '2026-11-28T03:00:00.000Z',
+    updatedAt: at,
+  });
+  await store.load(TODAY);
+  return { store };
 }
 
 const planned = (store: MoneyStore) =>
@@ -66,23 +73,10 @@ const planned = (store: MoneyStore) =>
     quietWays: [],
   });
 
-describe('remind me on an owed line', () => {
-  it('fires once at 10:00 on the third day, and settling the line first cancels it', async () => {
-    const { store, owed } = await open();
-    const linh = store.getSnapshot().owed.find((l) => l.name === 'Linh')!;
-    const at = remindAtFor('threeDays', TODAY, store.getSnapshot().cycle.payday);
-    await owed.setRemindAt([linh.id], at.toISOString());
-
-    const reminders = planned(store).filter((n) => n.kind === 'reminders');
-    expect(reminders).toEqual([
-      expect.objectContaining({
-        id: 'owed-remind:2026-11-28',
-        at: new Date(2026, 10, 28, 10, 0),
-        people: [expect.objectContaining({ name: 'Linh', amount: 300_000 })],
-      }),
-    ]);
-
-    await owed.paidInCash([linh.id], 'Linh');
+describe('old owed lines', () => {
+  it('plans no reminder for them', async () => {
+    const { store } = await open();
+    expect(store.getSnapshot().owed).toHaveLength(1);
     expect(planned(store).some((n) => n.kind === 'reminders')).toBe(false);
   });
 

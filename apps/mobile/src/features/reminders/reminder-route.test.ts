@@ -64,11 +64,11 @@ describe('where the other notifications lead', () => {
     expect(routeForTappedNotification('payday:2026-10-31', sixToday, open)).toBe('/pots');
   });
 
-  it("opens who owes you, with the one person's Ask ready", () => {
+  it('leads nowhere from an old owed reminder', () => {
     expect(
       routeForTappedNotification('owed-remind:2026-10-14', sixToday, open, { person: 'linh' }),
-    ).toBe('/owed?ask=linh');
-    expect(routeForTappedNotification('owed-remind:2026-10-14', sixToday, open)).toBe('/owed');
+    ).toBeNull();
+    expect(routeForTappedNotification('owed-remind:2026-10-14', sixToday, open)).toBeNull();
   });
 
   it("opens a quiet way's set-up", () => {

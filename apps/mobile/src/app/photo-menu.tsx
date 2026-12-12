@@ -60,13 +60,13 @@ export default function PhotoMenu() {
       opening.current = false;
       router.replace({
         pathname: '/quick-add',
-        params: { face: 'out', photoSource: key },
+        params: { photoSource: key },
       });
       return;
     }
     router.replace({
       pathname: '/quick-add',
-      params: { face: 'out', waitingPhoto: uri },
+      params: { waitingPhoto: uri },
     });
   };
 

@@ -17,12 +17,10 @@ import { billViews } from '../plan/plan-view';
 import { useSpendLabels, useSpendRows } from './use-spend-rows';
 
 const EMPTY: Awaited<ReturnType<typeof readSpendsBetween>> = [];
-const IN = '#16A34A';
 const OUT = '#DC2626';
 const INK = '#171717';
 const MUTED = '#8E8E93';
 const BLUE = '#007AFF';
-const IN_BG = '#E8F7ED';
 const OUT_BG = '#FDECEC';
 const PAPER = '#FFFDF6';
 const PAPER_EDGE = '#E9DFC8';
@@ -677,12 +675,6 @@ export function HomeCalendar({
       <View style={{ flexDirection: 'row', gap: 8 }}>
         {([
           {
-            label: t('home.quick.income'),
-            icon: 'add',
-            color: IN,
-            face: 'in',
-          },
-          {
             label: t('home.quick.photo'),
             icon: 'photo_camera',
             color: INK,
@@ -705,15 +697,14 @@ export function HomeCalendar({
               } else {
                 router.push({
                   pathname: '/quick-add',
-                  params: { day: selected, face: item.face },
+                  params: { day: selected },
                 });
               }
             }}
             style={({ pressed }) => ({
               flex: 1,
               minHeight: 56,
-              backgroundColor: item.face === 'photo'
-                ? INK : item.face === 'in' ? IN_BG : OUT_BG,
+              backgroundColor: item.face === 'photo' ? INK : OUT_BG,
               borderRadius: 15,
               alignItems: 'center',
               justifyContent: 'center',

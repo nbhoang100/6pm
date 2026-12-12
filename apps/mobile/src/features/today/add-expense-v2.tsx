@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, Platform, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -102,9 +102,15 @@ function formatAmount(amount: number): string {
 export function AddExpenseV2({
   day: initialDay,
   waitingPhoto: initialPhoto,
+  photoSource,
+  fromPot: initialFromPot,
 }: {
   readonly day?: string;
   readonly waitingPhoto?: string;
+  /** Opened photo-first: open the camera/library picker as the sheet settles. */
+  readonly photoSource?: string;
+  /** Opened from a jar's "Spend from it": that jar pays, if it still exists. */
+  readonly fromPot?: string;
 }) {
   const { t, language } = useI18n();
   const edge = useEdgeSheet();
@@ -134,6 +140,23 @@ export function AddExpenseV2({
   const savingRef = useRef(false);
   const savedSpend = useRef<string | null>(null);
   const waitingPhoto = useWaitingPhoto(savingRef, savedSpend, initialPhoto ?? null);
+  const fromPot =
+    initialFromPot && snap.pots.some((pot) => pot.id === initialFromPot)
+      ? initialFromPot
+      : null;
+  const openedPhoto = useRef(false);
+  const initialPhotoPick = useRef(waitingPhoto.pick);
+  initialPhotoPick.current = waitingPhoto.pick;
+  useEffect(() => {
+    if (openedPhoto.current) return;
+    if (photoSource !== 'camera' && photoSource !== 'photos') return;
+    const timer = setTimeout(() => {
+      if (openedPhoto.current) return;
+      openedPhoto.current = true;
+      initialPhotoPick.current(photoSource);
+    }, 450);
+    return () => clearTimeout(timer);
+  }, [photoSource]);
   const amount = amountOfDigits(digits);
   // 2 rows × 4 across per page; swipe sideways for the rest.
   const pageWidth = windowWidth - 36;
@@ -211,6 +234,7 @@ export function AddExpenseV2({
         source: 'manual',
         status: 'kept',
         wallet: CASH_WALLET,
+        fromPot,
         note: null,
         ...(chosen.makeCategory ? { makeCategory: chosen.makeCategory } : {}),
       });

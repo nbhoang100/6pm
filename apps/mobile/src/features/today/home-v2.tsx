@@ -323,8 +323,6 @@ export function HomeV2() {
     router.push({
       pathname: '/quick-add',
       params: {
-        v2: '1',
-        face: 'out',
         day,
         ...(waitingPhoto ? { waitingPhoto } : {}),
       },

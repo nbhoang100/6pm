@@ -126,7 +126,7 @@ export function DaySheet({ day }: { readonly day: LocalDate }) {
 
   const add = () => router.push({
     pathname: '/quick-add',
-    params: { day, face: 'out' },
+    params: { day },
   });
 
   const open = (id: string) => router.push(`/spend/${id}`);

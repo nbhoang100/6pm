@@ -102,7 +102,7 @@ export default function Scan() {
   const looking = phase.kind === 'camera' && !cameraOff;
   const busy = phase.kind === 'handoff' || phase.kind === 'return';
   const typeIt = () =>
-    router.replace({ pathname: '/quick-add', params: { v2: '1', face: 'out' } });
+    router.replace({ pathname: '/quick-add', params: {} });
 
   useEffect(() => {
     quad.set(rest);

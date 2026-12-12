@@ -182,6 +182,7 @@ jobs:
 
       - name: Preserve Xcode build log
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v5
         with:
           name: SpendMate-build-log
@@ -408,6 +409,7 @@ jobs:
 
       - name: Upload build log
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v5
         with:
           name: SpendMate-Build-Log

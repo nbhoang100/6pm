@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { Image, Platform, Text, View, useWindowDimensions } from 'react-native';
+import { Image, Platform, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useI18n } from '../../i18n/i18n';
@@ -25,13 +25,14 @@ import {
 import { CancelSaveRow, CategoryBadge, NumericKeypad, v2Pal, type V2Pal } from './spendmate-v2-ui';
 
 /**
- * One category tile in the sheet's 4×2 grid: a tap picks it. The grid is static —
- * no drag, no spring — so the icons sit still when the sheet opens.
+ * One category tile in the sheet's 2-row pager (4 across × 2 down per page):
+ * a tap picks it, a horizontal swipe turns the page.
  */
 function CategoryTile({
   category,
   selected,
   badgeSize,
+  tileWidth,
   dark,
   pal,
   onSelect,
@@ -39,6 +40,7 @@ function CategoryTile({
   readonly category: ResolvedV2Category;
   readonly selected: boolean;
   readonly badgeSize: number;
+  readonly tileWidth: number;
   readonly dark: boolean;
   readonly pal: V2Pal;
   readonly onSelect: (key: string) => void;
@@ -52,8 +54,7 @@ function CategoryTile({
       accessibilityLabel={category.spec.labelKey ? t(category.spec.labelKey) : category.spec.label}
       onPress={() => onSelect(category.spec.key)}
       style={{
-        flexGrow: 1,
-        flexBasis: '23%',
+        width: tileWidth,
         minHeight: 72,
         borderRadius: 18,
         paddingVertical: 9,
@@ -93,8 +94,8 @@ function formatAmount(amount: number): string {
 
 /**
  * Item 1's Add Expense sheet: a fitted bottom sheet (never full screen) with the amount, a
- * photo preview that shows the whole photo, the categories in a 4×2 grid, the compact
- * numeric keypad, Hủy left / Lưu Chi tiêu right. The day is the day it opened for — today
+ * square photo preview (cover, rounded corners), the categories in a 2-row swipe
+ * pager, the compact numeric keypad, Hủy left / Lưu Chi tiêu right. The day is the day it opened for — today
  * unless a day was picked on the calendar — and is not shown or changed here. A photo taken
  * or chosen before the sheet opened waits attached; Hủy lets it go without saving anything.
  */
@@ -129,10 +130,18 @@ export function AddExpenseV2({
   );
   const [saving, setSaving] = useState(false);
   const [retryPhotos, setRetryPhotos] = useState(false);
+  const [categoryPage, setCategoryPage] = useState(0);
   const savingRef = useRef(false);
   const savedSpend = useRef<string | null>(null);
   const waitingPhoto = useWaitingPhoto(savingRef, savedSpend, initialPhoto ?? null);
   const amount = amountOfDigits(digits);
+  // 2 rows × 4 across per page; swipe sideways for the rest.
+  const pageWidth = windowWidth - 36;
+  const tileWidth = (pageWidth - 24) / 4;
+  const categoryPages: ResolvedV2Category[][] = [];
+  for (let i = 0; i < categories.length; i += 8) {
+    categoryPages.push(categories.slice(i, i + 8));
+  }
   const chosen = categories.find((category) => category.spec.key === categoryKey) ?? categories[0];
   const date = dateOfDay(day);
   // Standing on the bottom edge, Keep stays clear of the home indicator; on Android the sheet
@@ -313,7 +322,7 @@ export function AddExpenseV2({
           >
             <Image
               source={{ uri: waitingPhoto.photo }}
-              resizeMode="contain"
+              resizeMode="cover"
               style={{ width: '100%', height: '100%' }}
             />
             <PressScale
@@ -338,18 +347,60 @@ export function AddExpenseV2({
           </View>
         ) : null}
 
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {categories.map((category) => (
-            <CategoryTile
-              key={category.spec.key}
-              category={category}
-              selected={category.spec.key === categoryKey}
-              badgeSize={waitingPhoto.photo ? 28 : 38}
-              dark={dark}
-              pal={pal}
-              onSelect={selectCategory}
-            />
-          ))}
+        <View style={{ gap: 8 }}>
+          <ScrollView
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            scrollEventThrottle={16}
+            onMomentumScrollEnd={(event) =>
+              setCategoryPage(Math.round(event.nativeEvent.contentOffset.x / pageWidth))
+            }
+            style={{ width: pageWidth, alignSelf: 'center' }}
+          >
+            {categoryPages.map((page, pageIndex) => (
+              <View
+                key={pageIndex}
+                style={{
+                  width: pageWidth,
+                  flexDirection: 'row',
+                  flexWrap: 'wrap',
+                  gap: 8,
+                }}
+              >
+                {page.map((category) => (
+                  <CategoryTile
+                    key={category.spec.key}
+                    category={category}
+                    selected={category.spec.key === categoryKey}
+                    badgeSize={waitingPhoto.photo ? 28 : 38}
+                    tileWidth={tileWidth}
+                    dark={dark}
+                    pal={pal}
+                    onSelect={selectCategory}
+                  />
+                ))}
+              </View>
+            ))}
+          </ScrollView>
+          {categoryPages.length > 1 ? (
+            <View
+              style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }}
+              accessibilityElementsHidden
+            >
+              {categoryPages.map((_, pageIndex) => (
+                <View
+                  key={pageIndex}
+                  style={{
+                    width: pageIndex === categoryPage ? 16 : 6,
+                    height: 6,
+                    borderRadius: 3,
+                    backgroundColor: pageIndex === categoryPage ? pal.amber : pal.line,
+                  }}
+                />
+              ))}
+            </View>
+          ) : null}
         </View>
       </EdgeSheetScroll>
 

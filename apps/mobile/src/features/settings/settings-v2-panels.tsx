@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type ElementRef } from 'react';
 import {
   findNodeHandle,
   KeyboardAvoidingView,
@@ -763,8 +763,8 @@ export function AnalysisPanel({
   const [s2, setS2] = useState(stored?.s2 ?? t('v2.analysis.sentence2'));
   const [s3, setS3] = useState(stored?.s3 ?? t('v2.analysis.sentence3'));
   const [trial, setTrial] = useState<1 | 2 | 3>(1);
-  const scrollRef = useRef<ScrollView>(null);
-  const fieldRefs = useRef<(View | null)[]>([]);
+  const scrollRef = useRef<ElementRef<typeof ScrollView> | null>(null);
+  const fieldRefs = useRef<(ElementRef<typeof View> | null)[]>([]);
   // Keep the sentence field being edited above the keyboard: measure it inside
   // the scroll content and scroll it into view on focus.
   const scrollToField = (index: number) => {

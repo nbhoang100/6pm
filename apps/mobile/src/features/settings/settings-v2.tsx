@@ -164,6 +164,12 @@ export function SettingsContent({
     if (shown) void refreshReminderPermission();
   }, [shown]);
 
+  // Leaving the Settings tab closes any open sub-screen: coming back lands on the
+  // Settings list, not on the panel left open (Boss's list, item 9).
+  useEffect(() => {
+    if (!shown) setPanels([]);
+  }, [shown]);
+
   /**
    * A name given in the opening flow belongs on the plan, where this row and Home read
    * it from. If it never landed there — the row would read "Chưa đặt" for a name Boss

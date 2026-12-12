@@ -440,8 +440,8 @@ export function V2Slogan({
   const stops = onAmber
     ? {
         colors: dark
-          ? ['#FFF6DE', '#FFD97E', '#FFBE78', '#FFABC2', '#FFE3A3', '#FFF6DE']
-          : ['#FFF9EA', '#FFE29A', '#FFC98F', '#FFC2D1', '#FFEDBE', '#FFF9EA'],
+          ? ['#FFF3D6', '#FFDF9E', '#FFC98F', '#FFB3C6', '#FFE9B8', '#FFF3D6']
+          : ['#5C3A06', '#7A4A08', '#8A4B12', '#7C2D3E', '#6B4208', '#5C3A06'],
         positions: [0, 0.24, 0.46, 0.66, 0.84, 1],
       }
     : {
@@ -455,7 +455,7 @@ export function V2Slogan({
     () => vec(2.2 * width - 1.2 * width * shine.value, height),
     [height, shine, width],
   );
-  const sparkColor = onAmber ? '#FFF7E0' : dark ? '#f6bd60' : '#dd8a0b';
+  const sparkColor = onAmber ? (dark ? '#FFF7E0' : '#7A4A08') : dark ? '#f6bd60' : '#dd8a0b';
   return (
     <Animated.View
       style={[{ width, height, alignItems: lines.length === 1 ? 'center' : 'flex-start' }, style]}

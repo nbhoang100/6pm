@@ -1,5 +1,13 @@
-import { useMemo, useState } from 'react';
-import { ScrollView, Text, TextInput, View } from 'react-native';
+import { useMemo, useRef, useState } from 'react';
+import {
+  findNodeHandle,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import Animated, {
   Easing,
   FadeInUp,
@@ -755,6 +763,22 @@ export function AnalysisPanel({
   const [s2, setS2] = useState(stored?.s2 ?? t('v2.analysis.sentence2'));
   const [s3, setS3] = useState(stored?.s3 ?? t('v2.analysis.sentence3'));
   const [trial, setTrial] = useState<1 | 2 | 3>(1);
+  const scrollRef = useRef<ScrollView>(null);
+  const fieldRefs = useRef<(View | null)[]>([]);
+  // Keep the sentence field being edited above the keyboard: measure it inside
+  // the scroll content and scroll it into view on focus.
+  const scrollToField = (index: number) => {
+    const field = fieldRefs.current[index];
+    const scroll = scrollRef.current;
+    if (!field || !scroll) return;
+    const node = findNodeHandle(scroll);
+    if (node === null) return;
+    field.measureLayout(
+      node,
+      (_x, y) => scroll.scrollTo({ y: Math.max(0, y - 16), animated: true }),
+      () => undefined,
+    );
+  };
   const [badThreshold, setBadThreshold] = useState(false);
   const n1 = Number(digitsOf(t1) || 0);
   const n2 = Number(digitsOf(t2) || 0);
@@ -791,6 +815,10 @@ export function AnalysisPanel({
 
   return (
     <PanelContainer pal={pal}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
       <PanelFade delay={100}>
         <PanelHeader
           pal={pal}
@@ -801,6 +829,7 @@ export function AnalysisPanel({
         />
       </PanelFade>
       <ScrollView
+        ref={scrollRef}
         style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
@@ -901,27 +930,54 @@ export function AnalysisPanel({
         </PanelFade>
         <PanelFade delay={160}>
           <View style={{ gap: 12 }}>
-            <SentenceField
-              pal={pal}
-              label={tierLabels[0] ?? ''}
-              value={s1}
-              onChange={setS1}
-              onFocus={() => setTrial(1)}
-            />
-            <SentenceField
-              pal={pal}
-              label={tierLabels[1] ?? ''}
-              value={s2}
-              onChange={setS2}
-              onFocus={() => setTrial(2)}
-            />
-            <SentenceField
-              pal={pal}
-              label={tierLabels[2] ?? ''}
-              value={s3}
-              onChange={setS3}
-              onFocus={() => setTrial(3)}
-            />
+            <View
+              ref={(element) => {
+                fieldRefs.current[0] = element;
+              }}
+            >
+              <SentenceField
+                pal={pal}
+                label={tierLabels[0] ?? ''}
+                value={s1}
+                onChange={setS1}
+                onFocus={() => {
+                  setTrial(1);
+                  scrollToField(0);
+                }}
+              />
+            </View>
+            <View
+              ref={(element) => {
+                fieldRefs.current[1] = element;
+              }}
+            >
+              <SentenceField
+                pal={pal}
+                label={tierLabels[1] ?? ''}
+                value={s2}
+                onChange={setS2}
+                onFocus={() => {
+                  setTrial(2);
+                  scrollToField(1);
+                }}
+              />
+            </View>
+            <View
+              ref={(element) => {
+                fieldRefs.current[2] = element;
+              }}
+            >
+              <SentenceField
+                pal={pal}
+                label={tierLabels[2] ?? ''}
+                value={s3}
+                onChange={setS3}
+                onFocus={() => {
+                  setTrial(3);
+                  scrollToField(2);
+                }}
+              />
+            </View>
           </View>
         </PanelFade>
       </ScrollView>
@@ -935,6 +991,7 @@ export function AnalysisPanel({
           />
         </PanelFooter>
       </PanelFade>
+      </KeyboardAvoidingView>
     </PanelContainer>
   );
 }

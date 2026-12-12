@@ -159,9 +159,9 @@ export function HomeV2() {
     height: interpolate(scrollY.value, [0, 162], [HERO_OPEN_HEIGHT, HERO_MIN_HEIGHT], 'clamp'),
   }));
   const heroCardStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(scrollY.value, [12, 80], [1, 0], 'clamp'),
+    opacity: interpolate(scrollY.value, [0, 64], [1, 0], 'clamp'),
     transform: [
-      { translateY: interpolate(scrollY.value, [0, 162], [0, -12], 'clamp') },
+      { translateY: interpolate(scrollY.value, [0, 162], [0, -178], 'clamp') },
       { scale: interpolate(scrollY.value, [0, 162], [1, 0.97], 'clamp') },
     ],
   }));
@@ -412,7 +412,7 @@ export function HomeV2() {
       >
         <Animated.View
           pointerEvents={collapsed ? 'none' : 'auto'}
-          style={[{ overflow: 'hidden' }, heroWrapStyle]}
+          style={[{ overflow: 'hidden', position: 'relative', zIndex: 2 }, heroWrapStyle]}
         >
           <Animated.View style={heroCardStyle}>
             <PressScale
@@ -466,7 +466,7 @@ export function HomeV2() {
                 <V2Slogan
                   dark={dark}
                   onAmber
-                  size={36}
+                  size={30}
                   wrapWidth={Math.max(140, windowWidth - 180)}
                 />
               </View>

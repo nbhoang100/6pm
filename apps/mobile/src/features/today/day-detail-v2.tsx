@@ -1,5 +1,11 @@
 import { useState } from 'react';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
+import Animated, {
+  Easing,
+  FadeIn,
+  ReduceMotion,
+  SlideInDown,
+} from 'react-native-reanimated';
 
 import type { CategoryRow, SpendRow } from '@6pm/domain';
 
@@ -129,8 +135,11 @@ export function DayDetail({
   const title = dayLabel(date, language);
 
   return (
-    <View
+    <Animated.View
       accessibilityViewIsModal
+      entering={FadeIn.duration(460)
+        .easing(Easing.bezier(0.32, 0.72, 0.24, 1))
+        .reduceMotion(ReduceMotion.System)}
       style={{
         position: 'absolute',
         inset: 0,
@@ -145,7 +154,10 @@ export function DayDetail({
         onPress={onClose}
         style={{ position: 'absolute', inset: 0 }}
       />
-      <View
+      <Animated.View
+        entering={SlideInDown.duration(460)
+          .easing(Easing.bezier(0.32, 0.72, 0.24, 1))
+          .reduceMotion(ReduceMotion.System)}
         style={{
           backgroundColor: pal.surface,
           borderTopLeftRadius: 28,
@@ -426,8 +438,8 @@ export function DayDetail({
             </Text>
           </PressScale>
         </View>
-      </View>
+      </Animated.View>
       {viewing ? <PhotoViewer {...viewing} onClose={() => setViewing(null)} /> : null}
-    </View>
+    </Animated.View>
   );
 }

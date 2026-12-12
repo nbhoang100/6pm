@@ -44,6 +44,10 @@ export const devicePhotoFiles: PhotoFiles = {
   write: async (name, base64) => {
     await prepare();
     await fileOf(name).write(base64, { encoding: 'base64' });
+    // The native folder preparation also applies complete file protection to the
+    // photos in it; run it again so a just-restored photo is covered at once, not
+    // only from the next write. Best-effort: the photo is already safely written.
+    await scanCamera?.preparePhotoFolder(folder().uri).catch(() => undefined);
   },
   keep: async (from, name) => {
     await keepPhotoAt(from, fileOf(name).uri);

@@ -49,11 +49,23 @@ enum KeptPhoto {
     try jpeg.write(to: target, options: .atomic)
   }
 
-  /// Makes the folder a kept photo goes in, left out of device backups.
+  /// Makes the folder a kept photo goes in, left out of device backups. The kept
+  /// photos' own folder (`Documents/photos`) also gets complete file protection —
+  /// unreadable while the phone is locked, like the encrypted database — applied to
+  /// the folder and to photos already in it, so older photos are covered too.
   static func prepare(folder: URL) throws {
     let manager = FileManager.default
     if !manager.fileExists(atPath: folder.path) {
       try manager.createDirectory(at: folder, withIntermediateDirectories: true)
+    }
+    if folder.lastPathComponent == "photos" {
+      try protect(folder)
+      let contents = (try? manager.contentsOfDirectory(
+        at: folder, includingPropertiesForKeys: nil
+      )) ?? []
+      for file in contents {
+        try? protect(file)
+      }
     }
     // Caches are already excluded from device backups.
     let caches = manager.urls(
@@ -72,11 +84,21 @@ enum KeptPhoto {
     try folder.setResourceValues(values)
   }
 
+  /// Complete file protection: the file is encrypted with a key that leaves memory
+  /// when the phone locks, so it cannot be read until the next unlock.
+  private static func protect(_ url: URL) throws {
+    try FileManager.default.setAttributes(
+      [.protectionKey: FileProtectionType.complete],
+      ofItemAtPath: url.path
+    )
+  }
+
   /// A picture's data (any format ImageIO reads) kept at `url`.
   static func keep(_ data: Data, to url: URL) throws -> [String: Any] {
     if let kept = alreadyKept(data) {
       try prepare(folder: url.deletingLastPathComponent())
       try data.write(to: url, options: .atomic)
+      try protect(url)
       return ["width": kept.width, "height": kept.height, "bytes": data.count]
     }
     guard let image = ReceiptPhoto.upright(data, pixels: pixels) else {
@@ -124,6 +146,7 @@ enum KeptPhoto {
     guard let jpeg else { throw ScanCameraException("encode") }
     try prepare(folder: url.deletingLastPathComponent())
     try jpeg.write(to: url, options: .atomic)
+    try protect(url)
     let width = picture.cgImage?.width ?? Int(picture.size.width)
     let height = picture.cgImage?.height ?? Int(picture.size.height)
     return ["width": width, "height": height, "bytes": jpeg.count]

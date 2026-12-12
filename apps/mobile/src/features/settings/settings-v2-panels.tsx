@@ -772,7 +772,7 @@ export function AnalysisPanel({
     const scroll = scrollRef.current;
     if (!field || !scroll) return;
     const node = findNodeHandle(scroll);
-    if (node === null) return;
+    if (node === null || node === undefined) return;
     field.measureLayout(
       node,
       (_x, y) => scroll.scrollTo({ y: Math.max(0, y - 16), animated: true }),

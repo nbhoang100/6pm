@@ -8,9 +8,8 @@ import { useMoneyFormat } from '../../money/use-money-format';
 import { Companion } from '../../ui/companion/companion';
 import { body, display, leading } from '../../ui/type/fonts';
 import { HEADING_BREAKS, headingWords, WordFitText } from '../../ui/type/word-fit-text';
-import { MoneyCameInCard } from '../today/money-came-in-card';
 import { DashedMeter } from '../today/landed-hero';
-import { fadeEntering, popEntering, riseEntering, ease } from './onboarding-motion';
+import { fadeEntering, popEntering, ease } from './onboarding-motion';
 import type { OnboardingPalette } from './onboarding-palette';
 
 /**
@@ -23,7 +22,6 @@ export function StepFirstLanded({
   firstDue,
   closeAt,
   reminded,
-  onGotPaid,
 }: {
   readonly pal: OnboardingPalette;
   readonly billsStillNeed: number;
@@ -69,15 +67,6 @@ export function StepFirstLanded({
           ) : null}
         </View>
       </View>
-      <Animated.View entering={riseEntering(500, 600, reduceMotion)}>
-        <MoneyCameInCard
-          bg={pal.cell}
-          ink={pal.ink}
-          inkSoft={pal.inkSoft}
-          shadow={pal.cardShadow}
-          onGotPaid={onGotPaid}
-        />
-      </Animated.View>
       <Text
         {...HEADING_BREAKS}
         style={{
